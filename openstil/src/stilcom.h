@@ -1,0 +1,109 @@
+/* $Revision$ */
+
+/* $Id$ */
+
+/*******************************************************************************
+ * Copyright (c) 2006 International Business Machines Corporation
+ * All rights reserved. This program and the accompanying materials
+ * are made available under the terms of the Common Public License v1.0
+ * which accompanies this distribution, and is available at
+ * http://www.opensource.org/licenses/cpl1.0.php
+ *
+ * Contributors:
+ *    Douglas Sprague, Joel Wheeler - initial API and implementation
+ *
+ * Modification Log:
+ *     $Log$
+ *     Revision 1.1  2006/01/10 18:53:39  joel1234567
+ *     Initial revision
+ *
+ *
+ *****************************************************************************/
+
+#ifndef COM_H
+#define COM_H
+
+/*=== C Libraries ===========================================================*/
+#include <iostream>
+#include <fstream>
+#include <netinet/in.h>  // network byte order & host byte order routines
+
+
+typedef int                    BOOLEAN;
+#define TRUE           1
+#define FALSE          0
+typedef char                    *STRING;
+typedef unsigned char            UCHAR;
+typedef signed char              SCHAR;
+
+// if linux/gcc 64bit or AIX/xlC 64bit
+#if defined(__LP64__) || defined(__64BIT__)
+typedef unsigned int             ULONG;            // 64 bits
+typedef signed int               LONG;
+#else
+typedef unsigned long int        ULONG;            // 32 bits
+typedef signed long int          LONG;
+#endif
+typedef unsigned short int       USHORT;           // 16 bits
+typedef signed short int         SHORT;
+typedef signed long long int     LONG_LONG;        // 64 bits
+typedef unsigned long long int   LONG_ULONG;
+typedef float                    FLOAT;
+typedef double                   DOUBLE;
+typedef long double              LDOUBLE;
+
+typedef LONG_LONG                TIME_T;
+
+/*=== Macros ================================================================*/
+
+//#ifdef _LARGE_FILES
+//#define fseek   fseeko
+//#endif
+
+#ifndef MIN
+#define MIN(X,Y)       ((X) < (Y) ? (X) : (Y))
+#endif
+
+#ifndef MAX
+#define MAX(X,Y)       ((X) > (Y) ? (X) : (Y))
+#endif
+
+#ifndef ABS
+#define ABS(X)         ((X) < 0 ? -(X) : (X))
+#endif
+
+#ifndef INRANGE
+#define INRANGE(X,Y,Z) ((X) >= (Y) && (X) <= (Z))
+#endif
+
+/* the types of messages                                                     */
+enum   MSG_LEV_ {SEV_T,SEV_S,SEV_E,SEV_W,SEV_I,NOID,FLUSH,STATS,SEV_1,SEV_2,SEV_3,SEV_4,SEV_5};
+
+/*=== Global Variables=======================================================*/
+extern LONG      COM_RC;
+extern LONG      COM_SRC;
+extern LONG      COM_ABORT_RC;
+extern LONG      COM_DBGLEV;
+extern LONG      COM_MSGFLUSH;
+
+/* generate a severity level trace message                                   */
+#define TRACEID(FNAME,TRACELEV)\
+          LONG SRC = 0;\
+          const char* FUNCNAME = FNAME;\
+          MSG(TRACELEV,("entering ..."));
+
+#define MSGSTR  com_msgstr
+
+/* common message handler/formatter (-6 for the T,S,E,W,I,NOID & STATS msgs) */
+#define MSG(SEVLEV,PRINTFARG) \
+          if (SEVLEV-6 <= COM_DBGLEV) \
+            com_msg(SEVLEV,(const char*)FUNCNAME,&SRC,(const char*)com_msgstr PRINTFARG);
+
+
+/*=== Common Function Prototypes ============================================*/
+LONG    com_abortrc(STRING);
+LONG    com_debuglevel(STRING);
+void    com_msg(MSG_LEV_, const char*, LONG *, const char*);
+const char*  com_msgstr(const char*,...);
+
+#endif /* COM_H */
