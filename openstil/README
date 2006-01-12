@@ -20,7 +20,9 @@ This project is distributed under the Common Public License (CPL)
 
 OpenSTIL will be hosted on sourceforge.net at:
 
-  http://sourceforge.net/projects/openstil 
+  http://sourceforge.net/projects/openstil
+
+For building/installing, see the INSTALL file.
 
 The current source includes the API itself as well as two programs which
 help demonstrate the usage of the API.  The two programs are: 
