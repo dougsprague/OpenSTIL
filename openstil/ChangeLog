@@ -1,3 +1,7 @@
+2006-01-12  Joel J.  Wheeler   <jwheeler@tux>
+
+	* Created tag/branch v1_0_1- addition of INSTALL, README, testSuite, and Makefile updates
+
 2006-01-12  Douglas E. Sprague  <dsprague@mainiac.ibm.com>
 
 	* Added testcase and support for "make test"
