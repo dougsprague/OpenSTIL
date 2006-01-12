@@ -1,0 +1,9 @@
+2006-01-12  Douglas E. Sprague  <dsprague@mainiac.ibm.com>
+
+	* Added testcase and support for "make test"
+
+2006-01-10  Joel J.  Wheeler   <jwheeler@tux>
+
+	* Initial checkin. Created tag/branch v1_0_0
+
+
