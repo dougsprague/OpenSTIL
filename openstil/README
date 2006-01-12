@@ -1,0 +1,50 @@
+
+Welcome to project OpenSTIL!!
+
+OpenSTIL is an open source API for STIL (IEEE 1450) data streams. 
+
+The current support is for a common subset of the 1450 specification with plans
+to add support for other extensions of the 1450 specification based on 
+community feedback, usage, and participation.
+
+This first release is made possible through an initial contribution by IBM.
+We are hopeful that other companies, educational institutions, and individuals
+in the test community will embrace and utilize this project.  We are very 
+interested in users trying this software out and letting us know what they 
+think.   Also, parties interested in contributing to this project would be 
+very welcome.
+
+This project is distributed under the Common Public License (CPL)
+
+  http://www.opensource.org/licenses/cpl1.0.php
+
+OpenSTIL will be hosted on sourceforge.net at:
+
+  http://sourceforge.net/projects/openstil 
+
+The current source includes the API itself as well as two programs which
+help demonstrate the usage of the API.  The two programs are: 
+
+  stilverify
+  stileval
+
+The stilverify program does a simple syntactic check of the STIL file
+but does not do any evaluation or semantic checking. The command line
+syntax is: 
+
+   stilverify  -I<stil input file> 
+
+        -I<stil input file>   STIL file to process (default is STDIN).
+
+The stileval program does more involved evaluation of the STIL file and
+shows the use of the API's evaluation engine.  The command line syntax
+for is: 
+
+   stileval [-h] -I<stil input file> [-P<pattern name>] [-O<eval output file>]
+    
+        -h                    Help (show command syntax)
+        -I<stil input file>   STIL file to process. Required.
+        -O<eval output file>  Evaluated vector data file. Optional.
+        -P<pattern name>      Pattern block to evaluate. Optional.
+                               If undefined, process first PatternExec block)
+ 
