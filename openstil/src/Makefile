@@ -14,14 +14,17 @@
 #
 #  Modification Log:
 #      $Log$
-#      Revision 1.1  2006/01/10 18:53:38  joel1234567
-#      Initial revision
+#      Revision 1.2  2006/01/12 20:51:15  dsprague
+#      Add test case and allow now for "make test"
+#
+#      Revision 1.1.1.1  2006/01/10 18:53:38  joel1234567
+#      Initial checkin
 #
 #
 # *****************************************************************************/
 
 
-SYSNAME	:= $(shell fs sysname |	cut -f2	-d"'")
+SYSNAME	:= $(shell sys)
 
 ifeq ($(SYSNAME),rs_aix51)
   CXX=xlC
@@ -59,7 +62,7 @@ ifeq ($(DEPS),TRUE)
 endif
 
 all:\
-	stilverifymain \
+	stilverify \
 	stileval
 
 OBJS=\
@@ -138,8 +141,8 @@ OBJS=\
 	stilcomyacc.o
 
 
-stilverifymain:	\
-	stilverifymain.o \
+stilverify:	\
+	stilverify.o \
 	$(OBJS)
 
 stileval: \
@@ -151,7 +154,7 @@ stileval: \
 ## To regenerate	the dependencies file:
 ## gmake	clean	    (to	clean out files)
 ## DEPS=TRUE gmake   (to	rebuild	stil.deps file)
-## gmake		    (to	rebuild	stilverifymain)
+## gmake		    (to	rebuild	stilverify)
 #ifeq ($(DEPS),TRUE)
 #	cat *.o	> stil.deps
 #	rm *.o
@@ -181,7 +184,11 @@ stiltok.o: \
 clean:
 	rm -f *.o
 	rm -f *_yacc* *_lex* stilgmr.h
-	rm -f stilverifymain
+	rm -f stilverify
 	rm -f stileval
+
+test: 
+	./stilverify -I../testSuite/simple.stil
+	./stileval   -I../testSuite/simple.stil
 
 
