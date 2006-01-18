@@ -14,8 +14,11 @@
  *
  * Modification Log:
  *     $Log$
- *     Revision 1.1  2006/01/10 18:53:41  joel1234567
- *     Initial revision
+ *     Revision 1.2  2006/01/18 19:58:12  joel1234567
+ *     Fixed include file path & line comments issues
+ *
+ *     Revision 1.1.1.1  2006/01/10 18:53:41  joel1234567
+ *     Initial checkin
  *
  *
  *****************************************************************************/
@@ -60,6 +63,7 @@ char *    stiltok_grab_annotation();
 char *    stiltok_strip_lt(char *);
 char *    stiltok_getfilename(char *);
 void      stiltok_set_file(FILE *);
+void      stiltok_setbase_path(sstring bp);
 
 #ifdef __GNUC__
 void      stiltok_parse_prev_file (YY_BUFFER_STATE);
@@ -73,7 +77,8 @@ char      stiltok_tracebuf[2048];
 BOOLEAN   stiltok_trace = TRUE;
 char      fn[2048];
 FILE *    p_orig_file = NULL;
-string    basepath;
+string    basepath = "";       // Always has a '/' tacked on the end. Use to determine relative paths.
+string    origpath;            // The first base path
 stack<STILIncludeFile, list<STILIncludeFile> > inc_file_stack;
 STILIncludeFile inc_file;
 
@@ -90,7 +95,7 @@ STILIncludeFile inc_file;
 #else
   #ifdef TRACE_ON
   #  define TRACE(PRINTFARG) \
-            MSG(FLUSH,("");                                      \
+            std::cout << std::flush;                                     \
             fflush(stdout);                                      \
             fflush(stderr);                                      \
             fflush(NULL);                                        \
@@ -153,7 +158,8 @@ TAG             "<"{IDENTIFIER}">"
 
 ANYTHING        ({ALPHA_CHAR}|"_"|{DIGIT}|{WHITESPACE}|"."|{STRING})*
 
-EOL_CMT         "//"[^\n]*\n
+EOL_CMT         "//"[^\n]*\n*
+
 START_BLK_CMT   "/*"
 START_BLK_ANN   "{*"
 
@@ -226,6 +232,22 @@ POUND_SIGN      "#"
                                  //       "}" for the user keyword block
                                }
 <ENDINCLUDE>{USER_STMT2}       { TRACE(("<ENDINCLUDE>SEMI \n"));
+                                 // If there is a '/' in the path, the current
+                                 //  include file basepath will need to be reset.
+                                 if (strchr(fn,'/'))
+                                 {
+                                   string fnStr = fn;
+                                   sstring dir  = fnStr.substr(0,fnStr.rfind('/')+1);;
+                                   fnStr = fnStr.substr(fnStr.rfind('/')+1);
+                                   if (strchr(fn,'/') == fn) { // An absoluate path
+                                     stiltok_setbase_path(dir);
+                                   }
+                                   else { // A relative path
+                                     stiltok_setbase_path(basepath + dir);
+                                   }
+                                   strcpy(fn, fnStr.c_str());
+
+                                 }
                                  inc_file.setBasePath(basepath);
                                  inc_file.setFile(fn);
                                  inc_file.setLastLineNumber(yylineno);
@@ -420,7 +442,9 @@ POUND_SIGN      "#"
                                  return(token(_BKSLASH_L_INT ));
                                }
 
-{EOL_CMT}                      ; /* strip out line comments */
+{EOL_CMT}                      ; /* throw away comment */
+
+
 {WHITESPACE}                   ; /* throw away any whitespace */
 %%
 
@@ -516,10 +540,14 @@ int yywrap() {
     if (inc_file_stack.empty())  {  // if last file left on stack
       // Set to original file
       stiltok_set_file(p_orig_file);
+      // Reset the base path to the initial path
+      basepath = origpath;
     }
     else  {
       // Set to previous include file on the stack
       stiltok_set_file(inc_file_stack.top().getFilePtr());
+      // Reset the base include path
+      basepath = inc_file_stack.top().getBasePath();
     }
 
     return 0;                           // continue processing original or include'd files
@@ -530,7 +558,10 @@ int yywrap() {
 // Function to store base path where the file is being parsed
 void stiltok_setbase_path(string bp) {
   TRACEID("stiltok_setbase_path",SEV_4);
-  MSG(SEV_I,("Base directory: %s", bp.c_str()));
+  if (basepath == "") {
+    origpath = bp;
+    MSG(SEV_I,("Base STIL directory: %s", origpath.c_str()));
+  }
   basepath = bp;
 }
 
