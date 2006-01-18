@@ -11,6 +11,9 @@
 #
 #  Modification Log:
 #      $Log$
+#      Revision 1.3  2006/01/18 21:58:07  joel1234567
+#      Added filenaming convention
+#
 #      Revision 1.2  2006/01/18 20:54:21  joel1234567
 #      Updated guidelines
 #
@@ -76,6 +79,9 @@ As long as the general coding style that is already out there is reapplied to
  *
  * Modification Log:
  *     $Log$
+ *     Revision 1.3  2006/01/18 21:58:07  joel1234567
+ *     Added filenaming convention
+ *
  *     Revision 1.2  2006/01/18 20:54:21  joel1234567
  *     Updated guidelines
  *
@@ -193,6 +199,7 @@ const sstring & STILClass::myFunc(LONG a, const sstring & b)
  Korn shell scripts will use the suffix ".k"
  Any makefiles, other than "Makefile", will use the suffix ".mk"
 
+ Filenames will contain all lowercase letters (with the exception of Makefile)
 
 ---------------------------------------------------------------------------
 (3) Variable naming conventions -
