@@ -1,0 +1,26 @@
+#!/bin/ksh
+
+if [[ -z $STILROOT ]]; then
+  echo "Environment variable STILROOT must be set prior to execution."
+  echo "It needs to be set to the directory in which the 'openstil' directory exists."
+  echo "For example, if openstil is in /tmp/mystil/openstil, then you can execute"
+  echo "   STILROOT=/tmp/mystil doxit.k"
+  exit 16
+fi
+
+DOX=$STILROOT/openstil/docs/dox
+LOG=$DOX/stildox.log
+echo "Running doxygen..."
+cd $DOX
+doxygen stildox.config > $LOG 2>&1
+echo "Doxygen complete. RC=$?. Log in $LOG"
+
+# Add links to the STILEval code example
+sed "s/<p>/<p>\n\n<b>Programming example:<\/b> <a href=stilevaldoc.html>STILEval<\/a>\n/g" gen/html/index.html > gen/html/index.html.new
+mv gen/html/index.html.new gen/html/index.html
+
+cp -p stilevaldoc/* gen/html
+echo "Output at $DOX/gen/html/index.html"
+
+
+

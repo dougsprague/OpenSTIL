@@ -1,0 +1,21 @@
+I- Opening (input)  STIL File: example.stil [STIL::open]
+I- Base directory: /afs/btv.ibm.com/u4/jwheeler/v1/stil/src/ [stiltok_setbase_path]
+I- Adding procedures block:  [STIL::addProcedures]
+I- Adding macrodefs block:  [STIL::addMacroDefs]
+I- Reading Pattern: samplePattern [stilgmr]
+I- End of STIL File. [stilgmr]
+I- Global SignalGroups loaded into the STIL Environment [STILEvalEngine::loadSignalGroups]
+I- Loading global procedures block: [STILEvalEngine::loadProcedures]
+      Loading procedure...: scanProc
+I- Loading global macrodefs block: [STILEvalEngine::loadMacroDefs]
+      Loading macro........: sampleSetup
+I- Searching for clock pins. [stilevalProcessPattern]
+I- Clocks: [STILEvalEngine::findClocks]
+          4(+)
+          5(+)
+   
+   
+I- Clocks: [STILEvalEngine::findScanClocks]
+   
+   
+I- Closing STIL file: example.stil [STIL::close]
