@@ -14,6 +14,9 @@
 #
 #  Modification Log:
 #      $Log$
+#      Revision 1.3  2006/01/24 19:27:11  dsprague
+#      * Updates for building on RHEL4 & Ubuntu
+#
 #      Revision 1.2  2006/01/12 20:51:15  dsprague
 #      Add test case and allow now for "make test"
 #
@@ -24,28 +27,31 @@
 # *****************************************************************************/
 
 
-SYSNAME	:= $(shell sys)
+OSTYPE=$(shell uname -s)
 
-ifeq ($(SYSNAME),rs_aix51)
+ifeq ($(OSTYPE),AIX)
+  CPUTYPE=$(shell uname -m)
+endif
+
+ifeq ($(OSTYPE),AIX)
   CXX=xlC
   CC=xlC
   CXXFLAGS=-q64	-qnolm
   LDFLAGS=-lpthread -q64
   LEX_OPTS=-t
 endif
-ifeq ($(SYSNAME),amd64_linux24)
+ifeq ($(OSTYPE),Linux)
   CXX=g++
   CC=g++
-  CXXFLAGS=-Wno-deprecated -m64
-  LDFLAGS=-lpthread -m64
   LEX_OPTS=-t -l
-endif
-ifeq ($(SYSNAME),i386_linux24)
-  CXX=g++
-  CC=g++
-  #CXXFLAGS=-Wno-deprecated
-  LDFLAGS=-lpthread
-  LEX_OPTS=-t -l
+  CPUTYPE=$(shell uname -m)
+  ifeq ($(CPUTYPE),x86_64)
+    CXXFLAGS=-Wno-deprecated -m64
+    LDFLAGS=-lpthread -m64
+  else
+    #CXXFLAGS=-Wno-deprecated 
+    LDFLAGS=-lpthread
+  endif
 endif
 
 ifeq ($(OPT),TRUE)
@@ -172,14 +178,14 @@ stilgmr.o: \
 	sed "s/yy/stil_yy/g" stilgmr_yacc.tab.c	> stilgmr_yacc.cpp
 	sed "s/yy/stil_yy/g" stilgmr_yacc.tab.h	> stilgmr.h
 	chmod +w stilgmr.h    #	allow to overwrite
-	${CXX} ${CXXFLAGS} -c stilgmr_yacc.cpp -ostilgmr.o
+	${CXX} ${CXXFLAGS} -c stilgmr_yacc.cpp -o stilgmr.o
 
 
 stiltok.o: \
 	stiltok.l
 	lex $(LEX_OPTS)	stiltok.l > stiltok_lex.tmp
 	sed "s/yy/stil_yy/g" stiltok_lex.tmp > stiltok_lex.cpp
-	${CXX} ${CXXFLAGS} -c stiltok_lex.cpp -ostiltok.o
+	${CXX} ${CXXFLAGS} -c stiltok_lex.cpp -o stiltok.o
 
 clean:
 	rm -f *.o

@@ -14,6 +14,9 @@
  *
  * Modification Log:
  *     $Log$
+ *     Revision 1.3  2006/01/24 19:27:11  dsprague
+ *     * Updates for building on RHEL4 & Ubuntu
+ *
  *     Revision 1.2  2006/01/18 19:58:12  joel1234567
  *     Fixed include file path & line comments issues
  *
@@ -207,14 +210,14 @@ POUND_SIGN      "#"
                                  yylval.string = stiltok_strip_lt(yytext);
                                  return(token(_USER_TEXT));
                                }
-<USERKW>{ANYTHING}             { TRACE(("<USERKW>USER_ANYTHING \n"));
+<USERKW>{INTEGER}            { TRACE(("<USERKW>USER_INTEGER \n"));
                                  BEGIN 0; /* back to normal state to grab ";" */
                                  // Strip leading/trailing whitespace and pass
                                  // to yacc
                                  yylval.string = stiltok_strip_lt(yytext);
                                  return(token(_USER_TEXT));
                                }
-<USERKW>{INTEGER}            { TRACE(("<USERKW>USER_INTEGER \n"));
+<USERKW>{ANYTHING}             { TRACE(("<USERKW>USER_ANYTHING \n"));
                                  BEGIN 0; /* back to normal state to grab ";" */
                                  // Strip leading/trailing whitespace and pass
                                  // to yacc

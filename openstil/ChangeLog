@@ -1,3 +1,7 @@
+2006-01-24  Doug Sprague,,,  <dsprague@gmail.com>
+
+	* Updates for building on RHEL4 & Ubuntu
+
 2006-01-12  Joel J.  Wheeler   <jwheeler@tux>
 
 	* Created tag/branch v1_0_1- addition of INSTALL, README, testSuite, and Makefile updates
