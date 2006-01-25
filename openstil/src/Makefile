@@ -14,12 +14,14 @@
 #
 #  Modification Log:
 #      $Log$
+#      Revision 1.5  2006/01/25 06:25:35  dsprague
+#      Fix "make test" to run a new script, stiltest.sh
+#
 #      Revision 1.4  2006/01/25 01:09:49  joel1234567
 #      Minor updates- makefile, docs
 #
 #      Revision 1.3  2006/01/24 19:27:11  dsprague
-#
-#      * Updates for building on RHEL4 & Ubuntu
+#      Updates for building on RHEL4 & Ubuntu
 #
 #      Revision 1.2  2006/01/12 20:51:15  dsprague
 #      Add test case and allow now for "make test"
@@ -197,8 +199,7 @@ clean:
 	rm -f stil.deps
 
 test:
-	./stilverify -I../testSuite/simple.stil
-	./stileval   -I../testSuite/simple.stil
+	./stiltest.sh
 
 docs:
 	STILROOT=../.. ../docs/dox/doxit.k
