@@ -14,6 +14,9 @@
 #
 #  Modification Log:
 #      $Log$
+#      Revision 1.2  2006/01/25 00:33:33  joel1234567
+#      Fixed AIX flag
+#
 #      Revision 1.1  2006/01/18 21:57:44  joel1234567
 #      Added dependencies make
 #
@@ -26,7 +29,7 @@ SYSNAME	:= $(shell sys)
 ifeq ($(SYSNAME),rs_aix51)
   CXX=xlC
   CC=xlC
-  CXXFLAGS=-qnolm -M
+  CXXFLAGS=-qnolm -P
   LEX_OPTS=-t
 endif
 ifeq ($(SYSNAME),amd64_linux24)
@@ -74,4 +77,5 @@ stiltok.u: \
 clean:
 	rm -f *.deps
 	rm -f *.u
+	rm -f *.i
 
