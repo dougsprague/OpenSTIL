@@ -14,7 +14,11 @@
 #
 #  Modification Log:
 #      $Log$
+#      Revision 1.4  2006/01/25 01:09:49  joel1234567
+#      Minor updates- makefile, docs
+#
 #      Revision 1.3  2006/01/24 19:27:11  dsprague
+#
 #      * Updates for building on RHEL4 & Ubuntu
 #
 #      Revision 1.2  2006/01/12 20:51:15  dsprague
@@ -39,17 +43,20 @@ ifeq ($(OSTYPE),AIX)
   CXXFLAGS=-q64	-qnolm
   LDFLAGS=-lpthread -q64
   LEX_OPTS=-t
+  LIBEXT=a
 endif
 ifeq ($(OSTYPE),Linux)
   CXX=g++
   CC=g++
   LEX_OPTS=-t -l
+  LIBEXT=so
   CPUTYPE=$(shell uname -m)
   ifeq ($(CPUTYPE),x86_64)
-    CXXFLAGS=-Wno-deprecated -m64
+    CXXFLAGS=-Wno-deprecated -m64 -shared -fPIC
     LDFLAGS=-lpthread -m64
   else
-    #CXXFLAGS=-Wno-deprecated 
+    #CXXFLAGS=-Wno-deprecated
+    CXXFLAGS=-shared -fPIC
     LDFLAGS=-lpthread
   endif
 endif
@@ -58,14 +65,10 @@ ifeq ($(OPT),TRUE)
   CXXFLAGS:=$(CXXFLAGS) -O3
   LDFLAGS:=$(LDFLAGS) -O3
 else
-  CXXFLAGS:=$(CXXFLAGS) -g
+  CXXFLAGS:=$(CXXFLAGS) -g -shared
   LDFLAGS:=$(LDFLAGS) -g
 endif
 
-ifeq ($(DEPS),TRUE)
-  # How	do I change the	output name from .o to .deps ??
-  CXXFLAGS:=$(CXXFLAGS)	-M
-endif
 
 all:\
 	stilverify \
@@ -146,30 +149,29 @@ OBJS=\
 	stilcomstr.o \
 	stilcomyacc.o
 
+libstil.a:  \
+	  $(OBJS)
+	ar rs libstil.a $(OBJS)
+
+libstil.so:  \
+	  $(OBJS)
+	${CXX} ${CXXFLAGS} -o libstil.$(LIBEXT) \
+	  $(OBJS)
 
 stilverify:	\
-	stilverify.o \
-	$(OBJS)
+	  stilverify.o \
+	  libstil.$(LIBEXT)
 
 stileval: \
-	stileval.o \
-	$(OBJS)
+	  stileval.o \
+	  libstil.$(LIBEXT)
 
 
-# Not working yet-
-## To regenerate	the dependencies file:
-## gmake	clean	    (to	clean out files)
-## DEPS=TRUE gmake   (to	rebuild	stil.deps file)
-## gmake		    (to	rebuild	stilverify)
-#ifeq ($(DEPS),TRUE)
-#	cat *.o	> stil.deps
-#	rm *.o
-#endif
-
-include	stil.deps
+include stil.deps
 
 stil.deps:
 	# If stil.deps does not	exist, just create a dummy dependencies	file
+	# Eventually, do a "gmake -f make.deps", when that is working (portably)
 	touch stil.deps
 
 stilgmr.o: \
@@ -192,9 +194,13 @@ clean:
 	rm -f *_yacc* *_lex* stilgmr.h
 	rm -f stilverify
 	rm -f stileval
+	rm -f stil.deps
 
-test: 
+test:
 	./stilverify -I../testSuite/simple.stil
 	./stileval   -I../testSuite/simple.stil
+
+docs:
+	STILROOT=../.. ../docs/dox/doxit.k
 
 

@@ -3,21 +3,25 @@ How to build the OpenSTIL project:
 - download the source from www.sourceforge.net/projects/openstil
 - cd to the directory where the tar.gz file exists
 - unpack the tarball
-    tar zxvf openstil-VERSION.tar.gz 
+    tar zxvf openstil-VERSION.tar.gz
 - cd to the "src" directory
 - build the code with gmake
     gmake
-- now test the code by running the executable 
+- now test the code by running the executable
     gmake test
-- you now have all the executables as well as the .o files for the 
+- you now have all the executables as well as the .o files for the
   API so you can write your own code against this API and link in the
   .o files to run.
 
 
-NOTE: This is a very simple build/install procedure and Makefile. 
-We plan to update this relatively soon such that an actual library
-file gets built and clean up the build to not place the .o's in the
-src dir.  That will come in time.  Sooner if someone out there wants
-to do it :-)
+- To generate the API documentation into your own sandbox, you can execute
+    gmake docs
+
+
+NOTE: This is a very simple build/install procedure and Makefile.
+      We plan to update this relatively soon to
+       clean up the build and not place the lib & .o's in the
+       src dir.  That will come in time.
+      Sooner if someone out there wants to do it :-)
 
 
