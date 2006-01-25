@@ -9,11 +9,11 @@ if [[ -z $STILROOT ]]; then
 fi
 
 DOX=$STILROOT/openstil/docs/dox
-LOG=$DOX/stildox.log
+LOG=stildox.log
 echo "Running doxygen..."
 cd $DOX
 doxygen stildox.config > $LOG 2>&1
-echo "Doxygen complete. RC=$?. Log in $LOG"
+echo "Doxygen complete. RC=$?. Log in $DOX/$LOG"
 
 # Add links to the STILEval code example
 sed "s/<p>/<p>\n\n<b>Programming example:<\/b> <a href=stilevaldoc.html>STILEval<\/a>\n/g" gen/html/index.html > gen/html/index.html.new
