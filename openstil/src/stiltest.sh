@@ -1,6 +1,6 @@
 #!/bin/sh
 #
-# $Revision:  
+# $Revision$
 #
 
 ################################################################################# Copyright (c) 2006 International Business Machines Corporation
@@ -11,7 +11,10 @@
 #
 #
 # Modification Log:
-#     $Log: 
+#     $Log$
+#     Revision 1.2  2006/01/27 16:53:23  joel1234567
+#     Fixed CVS header
+#
 #
 # *****************************************************************************/
 
