@@ -14,8 +14,11 @@
  *
  * Modification Log:
  *     $Log$
- *     Revision 1.1  2006/01/10 18:53:40  joel1234567
- *     Initial revision
+ *     Revision 1.2  2006/01/27 16:58:32  joel1234567
+ *     Fixed some STIL grammar errors.
+ *
+ *     Revision 1.1.1.1  2006/01/10 18:53:40  joel1234567
+ *     Initial checkin
  *
  *
  *****************************************************************************/
@@ -194,7 +197,7 @@ STILNumber & STILNumber::operator=(const sstring &defs_string) {
 
   // Check for an integer (no easy way to do this)
   i = 0;
-  while ( (isdigit(defs[i])) || (defs[i] == '.') ) {
+  while ( (isdigit(defs[i])) || (defs[i] == '.') || (defs[i] == '-') ) {
     strValue += defs[i];
     ++i;
   }
