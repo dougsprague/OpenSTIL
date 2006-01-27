@@ -1,10 +1,25 @@
-#!/bin/ksh
+#!/bin/sh
+#
+# $Revision:
+#
+
+################################################################################# Copyright (c) 2006 International Business Machines Corporation
+# All rights reserved. This program and the accompanying materials
+# are made available under the terms of the Common Public License v1.0
+# which accompanies this distribution, and is available at
+# http://www.opensource.org/licenses/cpl1.0.php
+#
+#
+# Modification Log:
+#     $Log:
+#
+# *****************************************************************************/
 
 if [[ -z $STILROOT ]]; then
   echo "Environment variable STILROOT must be set prior to execution."
   echo "It needs to be set to the directory in which the 'openstil' directory exists."
   echo "For example, if openstil is in /tmp/mystil/openstil, then you can execute"
-  echo "   STILROOT=/tmp/mystil doxit.k"
+  echo "   STILROOT=/tmp/mystil doxit.sh"
   exit 16
 fi
 
