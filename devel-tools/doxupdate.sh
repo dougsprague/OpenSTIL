@@ -1,4 +1,22 @@
 #!/bin/sh
+#
+# $Revision$
+#
+################################################################################# Copyright (c) 2006 International Business Machines Corporation
+# All rights reserved. This program and the accompanying materials
+# are made available under the terms of the Common Public License v1.0
+# which accompanies this distribution, and is available at
+# http://www.opensource.org/licenses/cpl1.0.php
+#
+#
+# Modification Log:
+#     $Log$
+#     Revision 1.2  2006/01/27 17:13:48  joel1234567
+#     Add CVS header
+#
+#
+#
+# *****************************************************************************/
 
 # This script will pull the openstil files from the SF CVS tree into temp space,
 # re-run doxygen on the files, tar up the doxygen output and ship it back up
