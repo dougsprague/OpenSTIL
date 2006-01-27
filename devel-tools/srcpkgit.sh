@@ -1,0 +1,47 @@
+#!/bin/sh
+
+TAG=$1
+RELEASE=$2
+
+if [[ -z $TAG || -z $RELEASE ]]; then
+  echo "Need TAG and RELEASE values on the command line!!"
+  echo
+  echo "Syntax:"
+  echo "   srcpkgit.sh <tag> <release>"
+  echo
+  echo " where <tag> is the CVS tag to retrieve files from, and"
+  echo "       <release> is the name given to the created package."
+  echo " Ex:  srcpkgit.sh v1_0_1 1.01-1"
+  echo "       This pulls all files with the CVS tag 'v1_0_1',"
+  echo "        and creates an output source package named openstil-1.01-1.tar.gz"
+  exit 16
+fi
+
+. varcheck.sh
+
+PKG=$(date +%m%d%y)
+mkdir -p $STILROOT/pkgs
+rm -rf $STILROOT/pkgs/srcpkg_${PKG}
+mkdir -p $STILROOT/pkgs/srcpkg_${PKG}
+cd $STILROOT/pkgs/srcpkg_${PKG}
+CVS_RSH=ssh cvs -d :ext:joel1234567@cvs.sourceforge.net:/cvsroot/openstil export -r ${TAG} openstil
+if [[ $? -gt 0 ]]; then
+  echo "Error getting files from CVS. Maybe you used the wrong tag? Aborting."
+  exit 16
+fi
+
+cd ..
+tar -hcvf- -C $STILROOT/pkgs/srcpkg_${PKG} openstil  | gzip > $STILROOT/pkgs/srcpkg_${PKG}/openstil-${RELEASE}.tar.gz
+
+echo "anonymous" > /tmp/ftp.cmds
+echo "" >> /tmp/ftp.cmds
+echo "cd /incoming" >> /tmp/ftp.cmds
+echo "bin" >> /tmp/ftp.cmds
+echo "put $STILROOT/pkgs/srcpkg_${PKG}/openstil-${RELEASE}.tar.gz openstil-${RELEASE}.tar.gz" >> /tmp/ftp.cmds
+echo "When prompted for your password, just hit enter (or enter your email address)"
+
+ftp upload.sourceforge.net < /tmp/ftp.cmds
+
+echo "Now you need to update the pkg on the SF site."
+echo "Go to Admin->FileReleases on the OpenSTIL webpage to release the new pkg."
+
