@@ -1,0 +1,62 @@
+#!/bin/sh
+
+# This script will pull the openstil files from the SF CVS tree into temp space,
+# re-run doxygen on the files, tar up the doxygen output and ship it back up
+#  to the SF homepage server, and finally uncompress it.
+# It could be added to a nightly cronjob, or for now I run it manually.
+
+# Execute from the 'tools' dir
+
+# Maybe I should update "index.html" (Sf/openstil homepage) as well here?? (from CVS)
+
+# Reset STILROOT to some temp value here...
+export STILROOT=/tmp/stil
+mkdir -p $STILROOT
+
+. varcheck.sh
+
+# This assumes auto-authentication has been setup for ssh.
+# This can be done by running
+#    ssh-keygen -t dsa -C "USERNAME@shell.sourceforge.net"
+# Leave the passphrase blank when prompted.
+# This will generate a public key in
+#   /afs/btv.ibm.com/u4/jwheeler/.ssh/id_dsa.pub (the default)
+# This key contained in this file must be entered on the "Account" page within
+#  the sourceforge.net website. It will be uploaded to the CVS & Shell servers
+#  at sourceforge within 10-30 minutes.
+#
+# (note: an alternate file could be created instead of the default, if
+#   necessary, but ssh will need to be invoked with the -i flag, as
+#   "ssh -i <alternate_file>)
+#
+
+# Remove the old documentation
+ssh $STILUSER@shell.sourceforge.net rm -rf /home/groups/o/op/openstil/htdocs/dox/*
+ssh $STILUSER@shell.sourceforge.net mkdir /home/groups/o/op/openstil/htdocs/dox/gen
+
+# Always grab everything to the last possible date (if todays date is used, it
+#  will not pick up the changes made today- so run to end of the year)
+cd $STILROOT
+rm -rf openstil
+cvs -z3 -d:ext:joel1234567@cvs.sourceforge.net:/cvsroot/openstil export -D $(date +%Y-12-31) openstil
+
+# Run the script to execute doxygen for OpenSTIL
+$STILROOT/openstil/docs/dox/doxit.sh
+
+tar -hcvf- -C $STILROOT/openstil/docs/dox/gen html  | gzip > $STILROOT/openstil-html.tar.gz
+
+
+FTPBATCH=$STILROOT/ftpbatch
+echo "cd /home/groups/o/op/openstil/htdocs/dox/gen" > $FTPBATCH
+echo "lcd $STILROOT" >> $FTPBATCH
+echo "put openstil-html.tar.gz" >> $FTPBATCH
+echo "cd /home/groups/o/op/openstil/htdocs" >> $FTPBATCH
+echo "lcd $STILROOT/openstil/docs" >> $FTPBATCH
+echo "put index.html" >> $FTPBATCH
+
+sftp -b $FTPBATCH $STILUSER@shell.sourceforge.net
+
+ssh $STILUSER@shell.sourceforge.net "cd /home/groups/o/op/openstil/htdocs/dox/gen; tar -xzvf openstil-html.tar.gz"
+
+
+
