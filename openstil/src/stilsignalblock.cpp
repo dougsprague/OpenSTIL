@@ -14,8 +14,11 @@
  *
  * Modification Log:
  *     $Log$
- *     Revision 1.1  2006/01/10 18:53:40  joel1234567
- *     Initial revision
+ *     Revision 1.2  2006/01/30 19:25:30  dsprague
+ *     Partial fix for Hex pattern data support ... more coming
+ *
+ *     Revision 1.1.1.1  2006/01/10 18:53:40  joel1234567
+ *     Initial checkin
  *
  *
  *****************************************************************************/
@@ -443,21 +446,21 @@ const sstring STILSignalBlock::WFC2Bin(const char wfc) const  {
   sstring hex_expand;
 
   switch (wfc)  {
-    case '0'  :  hex_expand = "0";
+    case '0'  :  hex_expand = "0000";
                  break;
-    case '1'  :  hex_expand = "1";
+    case '1'  :  hex_expand = "0001";
                  break;
-    case '2'  :  hex_expand = "10";
+    case '2'  :  hex_expand = "0010";
                  break;
-    case '3'  :  hex_expand = "11";
+    case '3'  :  hex_expand = "0011";
                  break;
-    case '4'  :  hex_expand = "100";
+    case '4'  :  hex_expand = "0100";
                  break;
-    case '5'  :  hex_expand = "101";
+    case '5'  :  hex_expand = "0101";
                  break;
-    case '6'  :  hex_expand = "110";
+    case '6'  :  hex_expand = "0110";
                  break;
-    case '7'  :  hex_expand = "111";
+    case '7'  :  hex_expand = "0111";
                  break;
     case '8'  :  hex_expand = "1000";
                  break;
@@ -496,6 +499,9 @@ const sstring STILSignalBlock::Bin2WFC(const sstring bs) const  {
 
   TRACEID("STILSignalBlock::Bin2WFC",SEV_4);
 
+  return "[" + bs + "]";
+
+/*
   LONG i = bs.size()-1;
   int  power = 0;
   LONG curr_val = 0;
@@ -527,7 +533,7 @@ const sstring STILSignalBlock::Bin2WFC(const sstring bs) const  {
   }
 
   return binstr;
-
+*/
 }
 
 //--------------------------------------------------------------------------
@@ -552,6 +558,7 @@ char STILSignalBlock::evalTrans(sstring& tstr, LONG linenum) const {
   LONG idx, i;
   BOOLEAN found;
   LONG  esc_idx;
+  LONG  rbracket_idx;
 
   //! Ensure that the incoming sstring has at least one character
   if (tstr.length() == 0) {
@@ -579,14 +586,27 @@ char STILSignalBlock::evalTrans(sstring& tstr, LONG linenum) const {
     idx = 0;
     //! Expand the WFCs until we have enough bits to evaluate the
     while (hex_expand.size() < m_numbits)  {
-      c = tstr[idx];
-      //! Make sure that a hex char is not used for a decimal based signal
-      if ( (!isdigit(c)) && (m_base == Dec) )  {
-        MSG(SEV_E,("Evaluation of Decimal based Signal/SignalGroup '%s' does not\n"
-               "     allow WFC '%c' to be evaluated.", getName().c_str(), c ));
+      //! If there is some left over bits from a previous eval, grab them
+      if (tstr[0] == '[') {
+        if ( (rbracket_idx = tstr.find(']')) != -1) {
+          hex_expand = tstr.substr(1,rbracket_idx-1);
+          tstr = tstr.substr(rbracket_idx+1);
+        }
+        else {
+          MSG(SEV_T,("Unexpected mismatched closing right bracket ']'"));
+        }
       }
-      hex_expand += WFC2Bin(c);
-      ++idx;
+      else {
+        c = tstr[idx];
+        //! Make sure that a hex char is not used for a decimal based signal
+        if ( (!isdigit(c)) && (m_base == Dec) )  {
+          MSG(SEV_E,("Evaluation of Decimal based Signal/SignalGroup '%s' does not\n"  
+                 "     allow WFC '%c' to be evaluated.", getName().c_str(), c ));
+        }
+
+        hex_expand += WFC2Bin(c);
+        ++idx;
+      }
     }
 
     //! The sstring to translate is m_numbits long
