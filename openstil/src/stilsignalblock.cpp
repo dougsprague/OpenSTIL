@@ -14,6 +14,9 @@
  *
  * Modification Log:
  *     $Log$
+ *     Revision 1.3  2006/01/31 04:27:04  dsprague
+ *     Update support for Hex pattern data
+ *
  *     Revision 1.2  2006/01/30 19:25:30  dsprague
  *     Partial fix for Hex pattern data support ... more coming
  *
@@ -486,6 +489,11 @@ const sstring STILSignalBlock::WFC2Bin(const char wfc) const  {
 
 }
 
+/****************************************************************************
+ *  Following code commented as we no longer convert back to integer values.
+ *  We now keep any binary strings around and tack them on the front of the
+ *  current WFCS string
+ ****************************************************************************
 //--------------------------------------------------------------------------
 //!
 //!\brief   Convert binary sstring into a Hex/Dec based WFC
@@ -499,9 +507,6 @@ const sstring STILSignalBlock::Bin2WFC(const sstring bs) const  {
 
   TRACEID("STILSignalBlock::Bin2WFC",SEV_4);
 
-  return "[" + bs + "]";
-
-/*
   LONG i = bs.size()-1;
   int  power = 0;
   LONG curr_val = 0;
@@ -533,8 +538,8 @@ const sstring STILSignalBlock::Bin2WFC(const sstring bs) const  {
   }
 
   return binstr;
-*/
 }
+***************************** above function obsolete **********************/
 
 //--------------------------------------------------------------------------
 //!
@@ -619,8 +624,12 @@ char STILSignalBlock::evalTrans(sstring& tstr, LONG linenum) const {
       //! If a match is found:
       if (m_WFCSTransVec[i].binstr == cmp_str)  {
         //! Remove the WFCs that were evaluated, & tack remaining bits onto
-        //! fronst of
-        tstr = Bin2WFC(rem_str) + tstr.substr(idx);
+        //! front of the rest of the WFCS
+        //! NOTE: Wrap the binary string with brackets "[<bin-string>]" so
+        //! to easily bring them back in as straight binary on next call.
+        if (rem_str.size()) { temp_str = "[" + rem_str + "]"; }
+        else                { temp_str = "";                  }
+        tstr = temp_str + tstr.substr(idx);
 
         //! Return the translation
         return m_WFCSTransVec[i].wfc;
