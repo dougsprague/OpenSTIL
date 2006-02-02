@@ -14,8 +14,11 @@
  *
  * Modification Log:
  *     $Log$
- *     Revision 1.1  2006/01/10 18:53:39  joel1234567
- *     Initial revision
+ *     Revision 1.2  2006/02/02 01:45:58  dsprague
+ *     Fix segmentation faults related to no PatternExec in the STIL stream
+ *
+ *     Revision 1.1.1.1  2006/01/10 18:53:39  joel1234567
+ *     Initial checkin
  *
  *
  *****************************************************************************/
@@ -1128,7 +1131,8 @@ void    STIL::buildPatternPaths(const sstring& patname) {
   // Clear all paths for a previous pattern
   m_paths.clear();
   paths_end=m_paths.end();   // keep track of what the current end point is
-
+  paths_iter=m_paths.end();  // default iter to end incase no paths exist
+  
   // while we have a Pattern or PatternBurst name to find
   while (searchname.size()) {
 

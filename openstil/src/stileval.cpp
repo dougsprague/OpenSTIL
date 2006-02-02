@@ -14,8 +14,11 @@
  *
  * Modification Log:
  *     $Log$
- *     Revision 1.1  2006/01/10 18:53:39  joel1234567
- *     Initial revision
+ *     Revision 1.2  2006/02/02 01:45:58  dsprague
+ *     Fix segmentation faults related to no PatternExec in the STIL stream
+ *
+ *     Revision 1.1.1.1  2006/01/10 18:53:39  joel1234567
+ *     Initial checkin
  *
  *
  *****************************************************************************/
@@ -230,7 +233,11 @@ void stilevalProcessPatternBlock(const STILPatternBlock * pPatternBlock,
   patternIter = pPatternBlock->constIterator();
 
   LONG envsToProcess = maxEnvIdx;
-  if (maxEnvIdx == 0) envsToProcess = 1;
+ 
+  // NOTE: following line causes a pass through the loop below which will
+  //       cause a segmenetation fault when no pattern paths exist.
+  //       i.e. no PatternExec
+  //if (maxEnvIdx == 0) envsToProcess = 1;
 
 
   // While there is valid pattern data to process
