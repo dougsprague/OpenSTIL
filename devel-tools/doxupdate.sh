@@ -3,6 +3,7 @@
 # $Revision$
 #
 ################################################################################# Copyright (c) 2006 International Business Machines Corporation
+# Copyright (c) 2006 International Business Machines Corporation
 # All rights reserved. This program and the accompanying materials
 # are made available under the terms of the Common Public License v1.0
 # which accompanies this distribution, and is available at
@@ -11,27 +12,35 @@
 #
 # Modification Log:
 #     $Log$
-#     Revision 1.2  2006/01/27 17:13:48  joel1234567
-#     Add CVS header
+#     Revision 1.3  2006/02/07 20:35:46  joel1234567
+#     Tool updates, added initial regressions
 #
 #
+################################################################################# Copyright (c) 2006 International Business Machines Corporation
+
+
+# *****************************************************************************
+# Syntax:
+#   doxupdate.sh
 #
-# *****************************************************************************/
+# Purpose:
+#   This script will pull the openstil files from the SF CVS tree into temp space,
+#   re-run doxygen on the files, tar up the doxygen output and ship it back up
+#   to the SF homepage server, and finally uncompress it.
+#   It could be added to a nightly cronjob, or for now I run it manually.
+# *****************************************************************************
 
-# This script will pull the openstil files from the SF CVS tree into temp space,
-# re-run doxygen on the files, tar up the doxygen output and ship it back up
-#  to the SF homepage server, and finally uncompress it.
-# It could be added to a nightly cronjob, or for now I run it manually.
+#set -x
 
-# Execute from the 'tools' dir
-
-# Maybe I should update "index.html" (Sf/openstil homepage) as well here?? (from CVS)
 
 # Reset STILROOT to some temp value here...
 export STILROOT=/tmp/stil
 mkdir -p $STILROOT
 
-. varcheck.sh
+varcheck.sh
+if [[ $? -gt 0 ]]; then
+  exit 16
+fi
 
 # This assumes auto-authentication has been setup for ssh.
 # This can be done by running
@@ -48,20 +57,24 @@ mkdir -p $STILROOT
 #   "ssh -i <alternate_file>)
 #
 
-# Remove the old documentation
-ssh $STILUSER@shell.sourceforge.net rm -rf /home/groups/o/op/openstil/htdocs/dox/*
-ssh $STILUSER@shell.sourceforge.net mkdir /home/groups/o/op/openstil/htdocs/dox/gen
-
 # Always grab everything to the last possible date (if todays date is used, it
 #  will not pick up the changes made today- so run to end of the year)
 cd $STILROOT
-rm -rf openstil
-cvs -z3 -d:ext:joel1234567@cvs.sourceforge.net:/cvsroot/openstil export -D $(date +%Y-12-31) openstil
+rm -rf $STILROOT/openstil
+CVS_RSH=ssh cvs -z3 -d:ext:joel1234567@cvs.sourceforge.net:/cvsroot/openstil export -D $(date +%Y-12-31) openstil
+if [[ $? -gt 0 ]]; then
+  echo "Error grabbing openstil module. Aborting."
+  exit 16
+fi
 
 # Run the script to execute doxygen for OpenSTIL
 $STILROOT/openstil/docs/dox/doxit.sh
 
 tar -hcvf- -C $STILROOT/openstil/docs/dox/gen html  | gzip > $STILROOT/openstil-html.tar.gz
+
+# Remove the old documentation
+ssh $STILUSER@shell.sourceforge.net rm -rf /home/groups/o/op/openstil/htdocs/dox/*
+ssh $STILUSER@shell.sourceforge.net mkdir /home/groups/o/op/openstil/htdocs/dox/gen
 
 
 FTPBATCH=$STILROOT/ftpbatch
@@ -75,6 +88,5 @@ echo "put index.html" >> $FTPBATCH
 sftp -b $FTPBATCH $STILUSER@shell.sourceforge.net
 
 ssh $STILUSER@shell.sourceforge.net "cd /home/groups/o/op/openstil/htdocs/dox/gen; tar -xzvf openstil-html.tar.gz"
-
 
 

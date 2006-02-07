@@ -3,6 +3,7 @@
 # $Revision$
 #
 ################################################################################# Copyright (c) 2006 International Business Machines Corporation
+# Copyright (c) 2006 International Business Machines Corporation
 # All rights reserved. This program and the accompanying materials
 # are made available under the terms of the Common Public License v1.0
 # which accompanies this distribution, and is available at
@@ -11,17 +12,30 @@
 #
 # Modification Log:
 #     $Log$
+#     Revision 1.3  2006/02/07 20:35:46  joel1234567
+#     Tool updates, added initial regressions
+#
 #     Revision 1.2  2006/01/27 17:13:48  joel1234567
 #     Add CVS header
 #
+################################################################################# Copyright (c) 2006 International Business Machines Corporation
+
+# *****************************************************************************
+# Syntax:
+#   srcpkgit.sh <tag> <release>
 #
+# Purpose:
+#   This script package up a tar.gz of the 'openstil' module for distribution
+#   on the openstil SF page.
+#   (*) See Usage below
 #
-# *****************************************************************************/
+# *****************************************************************************
 
 
 TAG=$1
 RELEASE=$2
 
+# (*) Usage:
 if [[ -z $TAG || -z $RELEASE ]]; then
   echo "Need TAG and RELEASE values on the command line!!"
   echo
@@ -36,7 +50,10 @@ if [[ -z $TAG || -z $RELEASE ]]; then
   exit 16
 fi
 
-. varcheck.sh
+varcheck.sh
+if [[ $? -gt 0 ]]; then
+  exit 16
+fi
 
 PKG=$(date +%m%d%y)
 mkdir -p $STILROOT/pkgs

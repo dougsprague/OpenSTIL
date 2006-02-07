@@ -3,6 +3,7 @@
 # $Revision$
 #
 ################################################################################# Copyright (c) 2006 International Business Machines Corporation
+# Copyright (c) 2006 International Business Machines Corporation
 # All rights reserved. This program and the accompanying materials
 # are made available under the terms of the Common Public License v1.0
 # which accompanies this distribution, and is available at
@@ -11,29 +12,40 @@
 #
 # Modification Log:
 #     $Log$
+#     Revision 1.3  2006/02/07 20:35:46  joel1234567
+#     Tool updates, added initial regressions
+#
 #     Revision 1.2  2006/01/27 17:13:48  joel1234567
 #     Add CVS header
 #
+################################################################################# Copyright (c) 2006 International Business Machines Corporation
+
+
+# *****************************************************************************
+# Syntax:
+#   varcheck.sh
 #
+# Purpose:
+#   This script does a quick check to make sure that the env is setup to run
+#   the tools in the devel-tools directory. It could be enhanced to also
+#   check the users PATH and LD_LIBRARY_PATH variables.
+#   See 'README' file in devel-tools for info on what needs to be setup prior
+#   to successfully running openstil tools.
 #
-# *****************************************************************************/
-
-
-# This is setup for me (Joel), but the defaults can be overridden at the
-#  env level for another user.
-
-# User's PATH should include a path to the 'tools' dir in order for these
-#  scripts to work correctly.
+# Returns:
+#  0  on success
+#  16 on error
+# *****************************************************************************
 
 if [[ -z $STILROOT ]]; then
-  export STILROOT=/local/stil
-  echo "STILROOT is undefined. Defaulting to $STILROOT."
+  echo "STILROOT is undefined. Aborting."
+  exit 16
 fi
 
 if [[ -z $STILUSER ]]; then
-  export STILUSER=joel1234567
-  echo "STILUSER is undefined. Defaulting to joel1234567."
+  echo "STILUSER is undefined. Aborting."
+  exit 16
 fi
 
-export CVS_RSH=ssh
+exit 0
 
