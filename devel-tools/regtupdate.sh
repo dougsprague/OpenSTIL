@@ -12,6 +12,9 @@
 #
 # Modification Log:
 #     $Log$
+#     Revision 1.2  2006/02/07 20:39:24  joel1234567
+#     *** empty log message ***
+#
 #     Revision 1.1  2006/02/07 20:35:46  joel1234567
 #     Tool updates, added initial regressions
 #
@@ -33,6 +36,12 @@
 #   - create html for the build/regress results and ship to SF/Openstil homepage.
 #   It is run with a nightly cronjob, or can also be executed at the command line.
 # *****************************************************************************
+# To Do:
+#  To make this complete, I also need to download all of the scripts and testcases
+#  in addition to the openstil code...
+# For now, I've just copied the testcases and it picks up the scripts from my
+#  $PATH in my sandbox...
+# ****************************************************************************
 
 # Reset STILROOT to some temp value here...
 export STILROOT=/tmp/stil
