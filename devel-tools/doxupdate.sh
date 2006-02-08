@@ -12,6 +12,9 @@
 #
 # Modification Log:
 #     $Log$
+#     Revision 1.4  2006/02/08 02:59:06  joel1234567
+#     *** empty log message ***
+#
 #     Revision 1.3  2006/02/07 20:35:46  joel1234567
 #     Tool updates, added initial regressions
 #
@@ -30,7 +33,7 @@
 #   It could be added to a nightly cronjob, or for now I run it manually.
 # *****************************************************************************
 
-#set -x
+set -x
 
 
 # Reset STILROOT to some temp value here...

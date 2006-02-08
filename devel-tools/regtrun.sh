@@ -12,6 +12,9 @@
 #
 # Modification Log:
 #     $Log$
+#     Revision 1.2  2006/02/08 02:59:06  joel1234567
+#     *** empty log message ***
+#
 #     Revision 1.1  2006/02/07 20:35:46  joel1234567
 #     Tool updates, added initial regressions
 #
@@ -62,13 +65,50 @@ sed "s/\/.*\//(dir)/g"  $REGROOT/output/eval.log >  $REGROOT/output/eval.log.mod
 \mv -f $REGROOT/output/verify.log.mod $REGROOT/output/verify.log
 \mv -f $REGROOT/output/eval.log.mod $REGROOT/output/eval.log
 
-diff $REGROOT/output $REGROOT/gold > $REGROOT/diffs 2>&1
-RC=$?
-echo "Diff RC=$RC"
-if [[ $RC -gt 0 ]]; then
+#diff $REGROOT/output $REGROOT/gold > $REGROOT/diffs 2>&1
+#MAXRC=$?
+
+\rm -f $REGROOT/diffs
+FILES=$(ls -1 $REGROOT/gold)
+MAXRC=0
+for FILE in $FILES; do
+
+  echo "-----------------------------------------------------" >> $REGROOT/diffs
+  echo "FILE=$FILE" >> $REGROOT/diffs
+
+  # Get the filesizes
+  FILESIZE_GOLD=$(stat -c %s $REGROOT/gold/$FILE 2>/dev/null)
+  FILESIZE_OUT=$(stat -c %s $REGROOT/output/$FILE 2>/dev/null)
+
+  # Protect running diff against files > 50M - can use a lot of memory...
+  if [[ $FILESIZE_GOLD -gt 50000000 || $FILESIZE_OUT -gt 50000000 ]]; then
+    # If files are large, use cksum instead of diff
+    CKSUM_GOLD=$(cksum $REGROOT/gold/$FILE | cut -f1 -d' ')
+    CKSUM_OUT=$(cksum $REGROOT/output/$FILE | cut -f1 -d' ')
+    if [[ $CKSUM_GOLD -ne $CKSUM_OUT ]]; then
+      echo "cksum shows differences exist. Check output (files are too large to show here)" >> $REGROOT/diffs
+      RC=16
+    fi
+  else
+    # If files are small, just do a diff
+    diff $REGROOT/output/$FILE $REGROOT/gold/$FILE >> $REGROOT/diffs
+    RC=$?
+  fi
+
+  if [[ $RC -eq 0 ]]; then
+    echo "Files match." >> $REGROOT/diffs
+  fi
+  # Save the maxrc
+  if [[ $RC -gt $MAXRC ]]; then
+    MAXRC=$RC
+  fi
+done
+
+echo "Diff RC=$MAXRC"
+if [[ $MAXRC -gt 0 ]]; then
   echo "Test failed. There are diffs. Check file $REGROOT/diffs"
 else
   echo "Test passed. No diffs exist."
 fi
-exit $RC
+exit $MAXRC
 
