@@ -14,8 +14,11 @@
  *
  * Modification Log:
  *     $Log$
- *     Revision 1.1  2006/01/10 18:53:41  joel1234567
- *     Initial revision
+ *     Revision 1.2  2006/02/20 13:34:22  dsprague
+ *     Support backslash l in WFCS objects
+ *
+ *     Revision 1.1.1.1  2006/01/10 18:53:41  joel1234567
+ *     Initial checkin
  *
  *
  *****************************************************************************/
@@ -40,6 +43,9 @@
 class STILWFCS : public STILEntity {
 
   public :
+
+    //! Various Types of STIL objects
+    enum Type { UndefinedBackSlashL = -1 }; 
 
     // - Default constructor
     STILWFCS();
@@ -73,8 +79,10 @@ class STILWFCS : public STILEntity {
     //   [1] = PXX0
     //   [2] = /wNP
     //   [3] = X
-    std::vector<STILWFCSItem> m_WFCItemList;
+    std::vector<STILWFCSItem> m_WFCItemList; 
 
+    // if this WFCS has a \l then this is it's value (-1 == undefined)
+    LONG m_backSlashLCount;
 };
 
 //--------------------------------------------------------------------------
@@ -86,6 +94,9 @@ class STILWFCS : public STILEntity {
 //!\return (void)
 //!
 //-------------------------------------------------------------------------
-inline    void STILWFCS::addWFCSItem (const STILWFCSItem& wfcsi) { m_WFCItemList.push_back(wfcsi); }
+inline    void STILWFCS::addWFCSItem (const STILWFCSItem& wfcsi) { 
+  m_WFCItemList.push_back(wfcsi); 
+  if (wfcsi.getEscapeType() == STILWFCSItem::DBC) { m_backSlashLCount = atol(wfcsi.getValue().c_str());}
+}
 
 #endif

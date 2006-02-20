@@ -14,8 +14,11 @@
  *
  * Modification Log:
  *     $Log$
- *     Revision 1.1  2006/01/10 18:53:41  joel1234567
- *     Initial revision
+ *     Revision 1.2  2006/02/20 13:34:22  dsprague
+ *     Support backslash l in WFCS objects
+ *
+ *     Revision 1.1.1.1  2006/01/10 18:53:41  joel1234567
+ *     Initial checkin
  *
  *
  *****************************************************************************/
@@ -38,7 +41,8 @@ using std::vector;
 //------------------------------------------------------------------
 STILWFCS::STILWFCS()
 : STILEntity(STILEntity::WFCS),
-  m_WFCItemList()
+  m_WFCItemList(),
+  m_backSlashLCount(UndefinedBackSlashL)
 {
   TRACEID("STILWFCS::STILWFCS_ctor",SEV_4);
 }
@@ -54,7 +58,8 @@ STILWFCS::STILWFCS()
 //-------------------------------------------------------------------
 STILWFCS::STILWFCS(const STILWFCS & w)
 : STILEntity(w),
-  m_WFCItemList(w.m_WFCItemList)
+  m_WFCItemList(w.m_WFCItemList),
+  m_backSlashLCount(w.m_backSlashLCount)
 {
   TRACEID("STILWFCS::STILWFCS_copyctor",SEV_4);
 }
@@ -87,7 +92,8 @@ STILWFCS & STILWFCS::operator=(const STILWFCS & w)
   TRACEID("STILWFCS::operator=",SEV_4);
 
   STILEntity::operator=(w);
-  m_WFCItemList = w.m_WFCItemList;
+  m_WFCItemList     = w.m_WFCItemList;
+  m_backSlashLCount = w.m_backSlashLCount;
 
   return *this;
 }
@@ -108,6 +114,7 @@ void STILWFCS::init()
   STILEntity::init(STILEntity::WFCS);
   setValue("");
   m_WFCItemList.clear();
+  m_backSlashLCount = UndefinedBackSlashL;
 
 }
 
@@ -129,10 +136,10 @@ const sstring STILWFCS::expand(void) const  {
   static BOOLEAN  msgflag(false);
 
   while (iter != last_iter)  {
-    if ((*iter).getEscapeType() != STILWFCSItem::DBC) {
+    if ((*iter).getEscapeType() == STILWFCSItem::Repeat) {
       expanded += (*iter).expandRepeat();
     }
-    else {
+    else if (((*iter).getEscapeType() == STILWFCSItem::DBC) ) {
       if (!msgflag) {
         // NOTE: for now...just ignore this \l construct but ultimately we
         //       will need to process this and make it available to the API
@@ -141,10 +148,15 @@ const sstring STILWFCS::expand(void) const  {
         //       As part of processing this construct...we need to switch our
         //       WFCS processing over to fulling processing the wfcs object
         //       and not processing the wfcs sstring (and re-parsing).
-        MSG(SEV_W,("STUBBED: Ignoring \\l flag in WFCS %s. Subsequent messages suppressed.",
+        MSG(SEV_W,("STUBBED: Ignoring \\l flag in WFCS %s. Subsequent messages suppressed. \n"
+                   "Remove this message once \l processing of WRCS objects is supported in the API.",
                    getParseInfo().c_str()));
         msgflag = true;
       }
+    }
+    else {
+      // No expansion required on this WFCS Item
+      MSG(SEV_T,("Encountered unrecognized WFCS entry: %s ",(*iter).getValue()));
     }
     ++iter;
   }
