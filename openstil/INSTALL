@@ -5,7 +5,7 @@ How to build the OpenSTIL project:
 - unpack the tarball
     tar zxvf openstil-VERSION.tar.gz
 - cd to the "src" directory
-- build the code with gmake
+- build the code with gmake (*)
     gmake
 - now test the code by running the executable
     gmake test
@@ -23,5 +23,10 @@ NOTE: This is a very simple build/install procedure and Makefile.
        clean up the build and not place the lib & .o's in the
        src dir.  That will come in time.
       Sooner if someone out there wants to do it :-)
+
+(*) By default, this will build everything in a debuggable mode (-g).
+    To build using optimization, execute "OPT=TRUE gmake".
+    We plan to set this up using autoconf/config in the future, so this
+    would be more straightforward (another item for the to-do list...)
 
 
