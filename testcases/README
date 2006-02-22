@@ -1,0 +1,18 @@
+
+ Every testcase should be setup in the following way:
+
+
+  $STILROOT/testcases/              - testcases module home (under STILROOT)
+                     /testN/        - testcase N base dir
+                           /gold/   - The 'gold' data to compare to
+                           /input/  - The input STIL files
+                           /desc    - * Optional description of what the testcase is and/or checks for
+
+  After running test, the following will be created:
+                           /output/ - The resultant files from running the testcase
+                           /diffs   - A file containing diffs between 'gold' and 'output' dirs
+
+
+ Any testcase output will be removed with the regtclean.sh script.
+ DO NOT INSTALL TEMPORARY OUTPUT FILES INTO CVS!! Clean them up before doing
+ any importing.

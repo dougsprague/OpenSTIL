@@ -1,0 +1,5 @@
+STIL 1.00;
+
+Include "stil.include3.test";
+
+Ann {* ANN #include2 *}

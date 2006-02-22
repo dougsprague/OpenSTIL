@@ -1,0 +1,21 @@
+I- Opening (input)  STIL File: (dir)test1.input.stil [STIL::open]
+I- Base STIL directory: (dir) [stiltok_setbase_path]
+I- INCLUDE "includeDir/stil.include2.test" [stiltok_getfilename]
+I- INCLUDE "stil.include3.test" [stiltok_getfilename]
+I- INCLUDE "(dir)stil.include5.test" [stiltok_getfilename]
+I- INCLUDE "stil.include4.test" [stiltok_getfilename]
+I- Category List Item: cat1 [STIL::addPatternExec]
+I- Reading Pattern: "testpat1" [stilgmr]
+   
+   
+I- Pattern #1 = "testpat1" [stilevalProcessPatterns]
+I- Global SignalGroups loaded into the STIL Environment [STILEvalEngine::loadSignalGroups]
+I- No global procedures block to be loaded. [STILEvalEngine::loadProcedures]
+I- No global macrodefs block to be loaded. [STILEvalEngine::loadMacroDefs]
+I- Stubbed function [STILEvalEngine::loadCategory]
+I- Stubbed function [STILEvalEngine::loadSelector]
+I- EvalEngine for env #1 loaded. [stilevalProcessPatterns]
+I- Output will be written to (dir)evalout.pat1.env1 [stilevalProcessPatterns]
+   
+I- End of STIL File. [stilgmr]
+I- Closing STIL file: (dir)test1.input.stil [STIL::close]

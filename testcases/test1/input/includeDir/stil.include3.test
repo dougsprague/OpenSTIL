@@ -1,0 +1,5 @@
+STIL 1.00;
+
+Include "/local/stil/samples/stil.include5.test";
+
+Ann {* ANN #include3 *}
