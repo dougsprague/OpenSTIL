@@ -12,6 +12,9 @@
 #
 # Modification Log:
 #     $Log$
+#     Revision 1.3  2006/02/22 19:31:13  joel1234567
+#     Minor fixes
+#
 #     Revision 1.2  2006/02/08 02:59:06  joel1234567
 #     *** empty log message ***
 #
@@ -65,13 +68,10 @@ sed "s/\/.*\//(dir)/g"  $REGROOT/output/eval.log >  $REGROOT/output/eval.log.mod
 \mv -f $REGROOT/output/verify.log.mod $REGROOT/output/verify.log
 \mv -f $REGROOT/output/eval.log.mod $REGROOT/output/eval.log
 
-#diff $REGROOT/output $REGROOT/gold > $REGROOT/diffs 2>&1
-#MAXRC=$?
-
 \rm -f $REGROOT/diffs
-FILES=$(ls -1 $REGROOT/gold)
+FILES_GOLD=$(ls -1 $REGROOT/gold)
 MAXRC=0
-for FILE in $FILES; do
+for FILE in $FILES_GOLD; do
 
   echo "-----------------------------------------------------" >> $REGROOT/diffs
   echo "FILE=$FILE" >> $REGROOT/diffs
@@ -102,6 +102,7 @@ for FILE in $FILES; do
   if [[ $RC -gt $MAXRC ]]; then
     MAXRC=$RC
   fi
+
 done
 
 echo "Diff RC=$MAXRC"
