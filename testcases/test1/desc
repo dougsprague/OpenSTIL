@@ -1,0 +1,6 @@
+This testcase will show that the relative include file path and the absolute
+include file path mechanism is working correctly.
+
+It could be enhanced to use .gz files as well, and verify that include
+mechanism. I believe that any include of a file also needs to check to see
+whether a .gz file exists if the non-.gz filename cannot be found.
