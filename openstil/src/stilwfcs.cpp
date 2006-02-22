@@ -14,6 +14,9 @@
  *
  * Modification Log:
  *     $Log$
+ *     Revision 1.4  2006/02/22 21:55:54  joel1234567
+ *     Fixed vector processing error
+ *
  *     Revision 1.3  2006/02/22 20:43:51  joel1234567
  *     segfault due to missing c_str() in err msg
  *
@@ -137,33 +140,46 @@ const sstring STILWFCS::expand(void) const  {
   vector<STILWFCSItem>::const_iterator  last_iter(m_WFCItemList.end());
   sstring expanded = "";
   static BOOLEAN  msgflag(false);
+  STILWFCSItem::STILESC_TYPE escType;
 
   while (iter != last_iter)  {
-    if ((*iter).getEscapeType() == STILWFCSItem::Repeat) {
-      expanded += (*iter).expandRepeat();
-    }
-    else if (((*iter).getEscapeType() == STILWFCSItem::DBC) ) {
-      if (!msgflag) {
-        // NOTE: for now...just ignore this \l construct but ultimately we
-        //       will need to process this and make it available to the API
-        //       interface in some fashion.  Don't see the need for this
-        //       in general for STIL processing so must investigate.
-        //       As part of processing this construct...we need to switch our
-        //       WFCS processing over to fulling processing the wfcs object
-        //       and not processing the wfcs sstring (and re-parsing).
-        MSG(SEV_W,("STUBBED: Ignoring \\l flag in WFCS %s. Subsequent messages suppressed. \n"
-                   "Remove this message once \\l processing of WRCS objects is supported in the API.",
-                   getParseInfo().c_str()));
-        msgflag = true;
-      }
-    }
-    else {
-      // No expansion required on this WFCS Item
-      MSG(SEV_T, ("Encountered unrecognized WFCS entry: %s (type=%d)",
-                 (*iter).getValue().c_str(),
-                 (*iter).getEscapeType() ));
+
+    escType = (*iter).getEscapeType();
+    switch (escType) {
+      // no escape type
+      case STILWFCSItem::Undefined :
+        // No expansion required on this WFCS Item
+        expanded += (*iter).getValue();
+        break;
+
+      case STILWFCSItem::Repeat :
+        expanded += (*iter).expandRepeat();
+        break;
+
+      case STILWFCSItem::DBC :
+        if (!msgflag) {
+          // NOTE: for now...just ignore this \l construct but ultimately we
+          //       will need to process this and make it available to the API
+          //       interface in some fashion.  Don't see the need for this
+          //       in general for STIL processing so must investigate.
+          //       As part of processing this construct...we need to switch our
+          //       WFCS processing over to fulling processing the wfcs object
+          //       and not processing the wfcs sstring (and re-parsing).
+          MSG(SEV_W,("STUBBED: Ignoring \\l flag in WFCS %s. Subsequent messages suppressed. \n"
+                     "Remove this message once \\l processing of WRCS objects is supported in the API.",
+                     getParseInfo().c_str()));
+          msgflag = true;
+        }
+        break;
+
+      default:
+        MSG(SEV_T, ("Encountered unrecognized WFCS entry: %s (type=%d)",
+                   (*iter).getValue().c_str(),
+                   (*iter).getEscapeType() ));
+
     }
     ++iter;
+
   }
 
   return expanded;

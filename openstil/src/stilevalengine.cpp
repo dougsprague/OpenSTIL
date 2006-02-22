@@ -14,8 +14,11 @@
  *
  * Modification Log:
  *     $Log$
- *     Revision 1.1  2006/01/10 18:53:40  joel1234567
- *     Initial revision
+ *     Revision 1.2  2006/02/22 21:55:54  joel1234567
+ *     Fixed vector processing error
+ *
+ *     Revision 1.1.1.1  2006/01/10 18:53:40  joel1234567
+ *     Initial checkin
  *
  *
  *****************************************************************************/
@@ -1255,8 +1258,6 @@ const STILVectorEventList*  STILEvalEngine::evalWFCS(const STILWFCS& wfcs_obj,
   char            wfc(' ');      // The WFC sitting on front of the WFCS
   char            wfc_real(' '); // The real WFC to replace a % or #
   char            wfctr(' ');    // The WFC after translation
-  STILVectorEvent ve_unknown;    // Unknown vector event used for error recovery
-  //STILVectorEvent ve;            // Current VectorEvent (added to VectorEventList)
   const STILVectorEvent* p_ve;            // Pointer to current VectorEvent (added to VectorEventList)
   LONG            count;         // Counter- for each of Signals on siglist
   sstring          wfc_list;      // WFC sstring (WFC or WFC List) from WI
@@ -1290,13 +1291,6 @@ const STILVectorEventList*  STILEvalEngine::evalWFCS(const STILWFCS& wfcs_obj,
   if (m_currWFTName == "")  {
     MSG(SEV_T,("No WaveformTable has been loaded: WFCS cannot be evaluated: %s", wfcs_obj.getParseInfo().c_str() ));
   }
-
-  //! Build an "Unknown" vector event for error recovery
-  ve_unknown.init();
-  ve_unknown.addEvent(Unknown);
-  STILTimeExpr te;
-  te.addNumber("0ns");
-  ve_unknown.addTime(te);
 
   //debug code
   //MSG(SEV_S,("SigRefText: %s {%s}",siglist.getSigRefText().c_str(),wfcs_obj.getParseInfo().c_str()));

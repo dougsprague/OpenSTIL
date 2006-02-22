@@ -14,8 +14,11 @@
  *
  * Modification Log:
  *     $Log$
- *     Revision 1.1  2006/01/10 18:53:41  joel1234567
- *     Initial revision
+ *     Revision 1.2  2006/02/22 21:55:54  joel1234567
+ *     Fixed vector processing error
+ *
+ *     Revision 1.1.1.1  2006/01/10 18:53:41  joel1234567
+ *     Initial checkin
  *
  *
  *****************************************************************************/
@@ -123,11 +126,6 @@ void STILWFCSItem::init()
 const sstring STILWFCSItem::expandRepeat (void) const  {
 
   TRACEID("STILWFCSItem:expandRepeat",SEV_4);
-
-  if (m_escType != Repeat) {
-//    MSG(SEV_W,("Expanding sstring without any repeats: %s",getParseInfo().c_str() ));
-    return getValue();
-  }
 
   sstring expanded = "";
   for (LONG i = 0; i < m_rc; ++i)  expanded += getValue();
