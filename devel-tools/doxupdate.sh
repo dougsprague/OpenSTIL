@@ -12,6 +12,9 @@
 #
 # Modification Log:
 #     $Log$
+#     Revision 1.5  2006/02/22 20:04:42  joel1234567
+#     Added comment
+#
 #     Revision 1.4  2006/02/08 02:59:06  joel1234567
 #     *** empty log message ***
 #
@@ -79,7 +82,8 @@ tar -hcvf- -C $STILROOT/openstil/docs/dox/gen html  | gzip > $STILROOT/openstil-
 ssh $STILUSER@shell.sourceforge.net rm -rf /home/groups/o/op/openstil/htdocs/dox/*
 ssh $STILUSER@shell.sourceforge.net mkdir /home/groups/o/op/openstil/htdocs/dox/gen
 
-
+# Grab the latest index.html file from CVS,
+#  and upload it to the SF-OpenSTIL homepage.
 FTPBATCH=$STILROOT/ftpbatch
 echo "cd /home/groups/o/op/openstil/htdocs/dox/gen" > $FTPBATCH
 echo "lcd $STILROOT" >> $FTPBATCH
