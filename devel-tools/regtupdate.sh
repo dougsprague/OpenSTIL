@@ -12,6 +12,9 @@
 #
 # Modification Log:
 #     $Log$
+#     Revision 1.3  2006/02/22 20:04:28  joel1234567
+#     Added auto-download of testcases
+#
 #     Revision 1.2  2006/02/07 20:39:24  joel1234567
 #     *** empty log message ***
 #
@@ -53,6 +56,7 @@ if [[ $? -gt 0 ]]; then
 fi
 
 . regtvars.sh
+export CVS_RSH=ssh
 
 # This assumes auto-authentication has been setup for ssh.
 
@@ -63,7 +67,7 @@ if [[ "$DOWNLOAD" = "TRUE" ]]; then
   #  will not pick up the changes made today- so run to end of the year)
   cd $STILROOT
   rm -rf $STILROOT/openstil
-  CVS_RSH=ssh cvs -z3 -d:ext:joel1234567@cvs.sourceforge.net:/cvsroot/openstil export -D $(date +%Y-12-31) openstil
+  cvs -z3 -d:ext:joel1234567@cvs.sourceforge.net:/cvsroot/openstil export -D $(date +%Y-12-31) openstil
 else
   echo "Skipping download."
 fi
@@ -89,8 +93,12 @@ fi
 
 echo "<br>View the <a href=../out/make.log>build log</a><br>" >> $HTMLPAGE
 
+# If successful,
 if [[ $RC -eq 0 ]]; then
-  # If successful, run regression tests
+  # download all of the regression tests from CVS
+  cd $STILROOT && cvs -f -d :ext:joel1234567@cvs.sourceforge.net:/cvsroot/openstil export -D $(date +%Y-12-31) testcases
+
+  # and then run all the regression tests
   regtrunall.sh
   echo "<br><a href=results.regressions.html>Regression results</a><br>" >> $HTMLPAGE
 fi
