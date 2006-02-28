@@ -14,6 +14,9 @@
  *
  * Modification Log:
  *     $Log$
+ *     Revision 1.3  2006/02/28 21:05:36  joel1234567
+ *     Added stub for \j
+ *
  *     Revision 1.2  2006/01/27 16:58:32  joel1234567
  *     Fixed some STIL grammar errors.
  *
@@ -233,7 +236,7 @@ LONG   SRC      = 0;
 %token _ENG_INTEGER _ENG_DOT _ENG_EXP _ENG_DOT_EXP
 %token _WFCS
 %token _POUND_SIGN
-%token _BKSLASH_W _BKSLASH_H _BKSLASH_H_WFCS _BKSLASH_D _BKSLASH_D_WFCS
+%token _BKSLASH_W _BKSLASH_H _BKSLASH_H_WFCS _BKSLASH_D _BKSLASH_D_WFCS _BKSLASH_J
 %token _BKSLASH_R_INT _BKSLASH_L_INT
 
 %token _STIL
@@ -1530,12 +1533,18 @@ wfcs_block :            wfcs
                           wf_item.init();
                           p_block = &wf_item;
 
+                          wfcsItem.init();
+                          wfcsItem.setLineNumber(yylineno);
+                          wfcsItem.setFileName(stilgmr_curr_filename().c_str());
+                          wfcsItem.setEscapeType(STILWFCSItem::Undefined);
+                          wfcsItem.setValue($1);
 
                           /*wf_item.setWFCList($1);*/
                           wfcs_obj.init();
                           wfcs_obj.setLineNumber(yylineno);
                           wfcs_obj.setFileName(stilgmr_curr_filename().c_str());
-                          wfcs_obj.setValue($1);
+                          wfcs_obj.setValue($1); /* redundant with wfcsItem.setValue() ?? */
+                          wfcs_obj.addWFCSItem(wfcsItem);
 
                           wf_item.setWFCList(wfcs_obj);
                           el.init();
@@ -2889,6 +2898,10 @@ vec_data_item         : wfcs   /* may be wfcs, hexdigits, or integer */
                           // wfcsItem.setValue($2); wont work, no LONG->string
                           wfcsItem.setValue(string(wfcs.substr(2)));
                           wfcs_obj.addWFCSItem(wfcsItem);
+                        }
+                      | _BKSLASH_J
+                        {
+                          MSG(SEV_E,("Unsupported STIL statement '\\j'"));
                         }
                       | _BKSLASH_D_WFCS integer
                         {
