@@ -14,8 +14,11 @@
  *
  * Modification Log:
  *     $Log$
- *     Revision 1.1  2006/01/10 18:53:41  joel1234567
- *     Initial revision
+ *     Revision 1.2  2006/02/28 21:05:00  joel1234567
+ *     Fixed problem evaluating signals arrays arranged in decreasing order
+ *
+ *     Revision 1.1.1.1  2006/01/10 18:53:41  joel1234567
+ *     Initial checkin
  *
  *
  *****************************************************************************/
@@ -33,6 +36,21 @@
 //! The STILWFCSItem class holds a sstring of WFC characters, with a desciption
 //! of the escape character and the WFC's. A List of these objects make up a
 //! completed vector data line(s).
+//!
+//! Example:
+//! <pre>
+//! Pattern ABCPattern {
+//!    W waveformsExample;
+//!                 +------+-------+--------+
+//!    V { ALLIOS = | \r5 0|001100;| \r10 1;| }
+//!                 +------+-------+--------+
+//!                    /|\    /|\     /|\
+//!                     |      |       |
+//!          Each of these is an individual STILWFCSItem.
+//!          Altogether, they make up a single STILWFCS.
+//!
+//! }
+//! </pre>
 //!
 //!
 //---------------------------------------------------------------------------

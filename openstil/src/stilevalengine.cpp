@@ -14,6 +14,9 @@
  *
  * Modification Log:
  *     $Log$
+ *     Revision 1.3  2006/02/28 21:05:00  joel1234567
+ *     Fixed problem evaluating signals arrays arranged in decreasing order
+ *
  *     Revision 1.2  2006/02/22 21:55:54  joel1234567
  *     Fixed vector processing error
  *
@@ -1273,14 +1276,16 @@ const STILVectorEventList*  STILEvalEngine::evalWFCS(const STILWFCS& wfcs_obj,
   STILWaveformItem::Iterator wfi_iter; // WaveformItem Block iter
 
   sstring  wfcs("");            // plain sstring version of WFCS
-  STILSignalBlock::STILBase    base;  // Signal base (Hex, Dec or Undefined(==WFC) )
-  LONG numbits;
+  //STILSignalBlock::STILBase    base;  // Signal base (Hex, Dec or Undefined(==WFC) )
+  //LONG numbits;
 
   bool wfcs_is_scan(false);    // flag indicating if wfcs is scan data
   bool wfc_special(false);     // is the current wfc special ('#' or '%')
 
   const STILEntity* p_matching_parm(NULL);
   sstring matching_parm_wfcs("");
+
+  long sigListCnt = siglist.getCount(); // Save the # of signals in the list- this gets used a lot
 
   BOOLEAN scan_eval = FALSE;  // whether or not we're evaluating a scan
 
@@ -1308,9 +1313,9 @@ const STILVectorEventList*  STILEvalEngine::evalWFCS(const STILWFCS& wfcs_obj,
     matching_parm_wfcs = ((STILWFCS *)p_matching_parm)->expand();
     MSG(SEV_1,("Matching parm: %s = %s",siglist.getSigRefText().c_str(),
                 matching_parm_wfcs.c_str()));
-    if (matching_parm_wfcs.size() != siglist.getCount()) {
+    if (matching_parm_wfcs.size() != sigListCnt) {
       MSG(SEV_T,("Count of signals mismatch (%d != %d) for parm: %s",
-                matching_parm_wfcs.size(),siglist.getCount(),
+                matching_parm_wfcs.size(),sigListCnt,
                 siglist.getSigRefText().c_str()));
 
     }
@@ -1322,7 +1327,7 @@ const STILVectorEventList*  STILEvalEngine::evalWFCS(const STILWFCS& wfcs_obj,
   //! If we need to expand a single # or % to fit the number of signals
   if (wfcs == "#" || wfcs == "%") {
     //! expand the WFCS based on the count of signals
-    for (count=1; count < siglist.getCount(); count++) { wfcs += wfcs[0]; }
+    for (count=1; count < sigListCnt; count++) { wfcs += wfcs[0]; }
   }
 
   //! Evaluate the WFC for each of the Signals on the list
@@ -1483,9 +1488,9 @@ const STILVectorEventList*  STILEvalEngine::evalWFCS(const STILWFCS& wfcs_obj,
 
 
     //! Get the Signal base, and the number of bits for the base
-    base = siglist[count].getBase();
-    numbits = siglist[count].getBaseNumBits();
-    if (numbits == 0) numbits = 1; //default is 0- for UndefinedBase(WFC)
+    //base = siglist[count].getBase();
+    //numbits = siglist[count].getBaseNumBits();
+    //if (numbits == 0) numbits = 1; //default is 0- for UndefinedBase(WFC)
 
 
     //! Translate the current WFC representation(wfc/hex/dec) to a wfc
@@ -1523,7 +1528,7 @@ const STILVectorEventList*  STILEvalEngine::evalWFCS(const STILWFCS& wfcs_obj,
 //-------------------------------------------------------------------
 //  //! If we have a single signal in the signal list (per STIL spec)
 //  //!  & there still remains WFCs to interpret
-//  if (   (siglist.getCount() == 1)
+//  if (   (sigListCnt == 1)
 //      && (wfcs.size()) )  {
 //
 //    //! If the single signal is a ScanIn or ScanOut
@@ -1537,23 +1542,30 @@ const STILVectorEventList*  STILEvalEngine::evalWFCS(const STILWFCS& wfcs_obj,
 //  } // if single signal and remaining WFCs
 
     //! Ensure that we have more signals to associate WFC's with
-    if (wfcs.size() && count >= siglist.getCount()) {
-      MSG(SEV_S,("There are remaining WFC's which weren't evaluated: %s  %s",
-                wfcs.c_str(),wfcs_obj.getParseInfo().c_str() ));
-      MSG(NOID ,("Current signal index: %d   Total signal count: %d:",
-                count, siglist.getCount() ));
-
+    if ( wfcs.size() && (count >= sigListCnt) )
+    {
+      // Only audit when base is undefined, not when base is hex or dec-
+      //  with hex/dec there can typically be a lot of padding bits that get
+      //  dropped that will not be evaluated. That is not an error.
+      //if (siglist[count].getBase() == STILSignalBlock::UndefinedBase) {
+      // INSTEAD: This should perform the same check, but presumably faster:
+      if (count < sigListCnt) {
+        MSG(SEV_S,("There are remaining WFC's which weren't evaluated: %s  %s",
+                  wfcs.c_str(),wfcs_obj.getParseInfo().c_str() ));
+        MSG(NOID ,("Current signallist index: %d of %d",
+                  count, sigListCnt ));
+      }
       wfcs = "";  // cause while loop to stop
     }
 
   } // end of while loop until wfcs is empty
 
   //! Ensure the have matching # of events and # of signals
-  if (   (siglist.getCount() != p_eventlist->getCount())
+  if (   (sigListCnt != p_eventlist->getCount())
       && (!no_audits) ) {
 
     MSG(SEV_S,("Evaluation resulted in a mismatch in #signals(%d) and #events(%d).",
-              siglist.getCount(),p_eventlist->getCount()))
+              sigListCnt, p_eventlist->getCount()))
     MSG(NOID ,("WFCS: '%s'  %s",wfcs_obj.getValue().c_str(),wfcs_obj.getParseInfo().c_str()))
 
   }

@@ -14,8 +14,11 @@
  *
  * Modification Log:
  *     $Log$
- *     Revision 1.1  2006/01/10 18:53:41  joel1234567
- *     Initial revision
+ *     Revision 1.2  2006/02/28 21:05:00  joel1234567
+ *     Fixed problem evaluating signals arrays arranged in decreasing order
+ *
+ *     Revision 1.1.1.1  2006/01/10 18:53:41  joel1234567
+ *     Initial checkin
  *
  *
  *****************************************************************************/
@@ -212,6 +215,12 @@ const STILVectorEvent& STILWaveformEval::getVectorEvent(const LONG id, const cha
   if (vem_iter == m_VEMArray[id].end()) {
     if (audit)  {
       MSG(SEV_E,("WFC \"%c\" is not defined in the current WaveformTable for SignalID=%d", wfc, id));
+      // debug...
+      //MSG(NOID, ("  Valid WFCS:"));
+      //for (vem_iter = m_VEMArray[id].begin(); vem_iter != m_VEMArray[id].end(); ++vem_iter) {
+      //  MSG(NOID,("    %c", (*vem_iter).first));
+      //}
+      // ...end debug
     }
     return empty_ve;
   }
