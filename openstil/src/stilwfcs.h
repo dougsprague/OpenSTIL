@@ -14,6 +14,9 @@
  *
  * Modification Log:
  *     $Log$
+ *     Revision 1.4  2006/03/01 16:09:10  joel1234567
+ *     Small fix to doxygen generated output formatting
+ *
  *     Revision 1.3  2006/02/28 21:05:00  joel1234567
  *     Fixed problem evaluating signals arrays arranged in decreasing order
  *
@@ -66,7 +69,7 @@
 //! Pattern ABCPattern {
 //!    W waveformsExample;
 //!                 +--------------+             +----+
-//!    V { ALLIOS = | \r5 0 001100;|  MOREPINS = |XXX;| }
+//!    V { ALLIOS = | \\r5 0 001100;|  MOREPINS = |XXX;| }
 //!                 +--------------+             +----+
 //!                       /|\                      /|\
 //!                        |                        |
