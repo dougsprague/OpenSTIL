@@ -14,6 +14,9 @@
  *
  * Modification Log:
  *     $Log$
+ *     Revision 1.4  2006/03/02 22:43:35  joel1234567
+ *     Incorrectly formatted saved WFCS string value
+ *
  *     Revision 1.3  2006/02/28 21:05:36  joel1234567
  *     Added stub for \j
  *
@@ -2918,7 +2921,8 @@ vec_data_item         : wfcs   /* may be wfcs, hexdigits, or integer */
                       | _BKSLASH_R_INT wfcs
                         {
                           wfcs += "\\r";
-                          wfcs += $1;
+                          wfcs += NUM_STR($1);
+                          wfcs += " ";
                           wfcs += $2;
 
                           wfcsItem.init();
