@@ -14,6 +14,9 @@
  *
  * Modification Log:
  *     $Log$
+ *     Revision 1.3  2006/04/10 13:09:14  joel1234567
+ *     Removed duplicate m_filename variable
+ *
  *     Revision 1.2  2006/02/02 01:45:58  dsprague
  *     Fix segmentation faults related to no PatternExec in the STIL stream
  *
@@ -93,7 +96,6 @@ extern FILE *    p_orig_file;
 //--------------------------------------------------------------------------
 STIL::STIL() :
                STILBlock(Main),
-               m_filename(""),
                m_openmode(OPEN_NONE),
                m_pFile(NULL),
                m_patternBufferSize(0),
@@ -111,7 +113,7 @@ STIL::STIL() :
                m_proceduresList(),
                m_macroDefsList(),
                m_stilExts()
-             {
+{
 
   TRACEID("STIL::STIL",SEV_4);
 
@@ -129,7 +131,6 @@ STIL::STIL() :
 //--------------------------------------------------------------------------
 STIL::STIL(const STIL & stil) :
                STILBlock(stil),
-               m_filename(stil.m_filename + "_copy"),
                m_openmode(OPEN_WRITE),
                m_pFile(NULL),
                m_patternBufferSize(stil.m_patternBufferSize),
@@ -147,9 +148,12 @@ STIL::STIL(const STIL & stil) :
                m_proceduresList(stil.m_proceduresList),
                m_macroDefsList(stil.m_macroDefsList),
                m_stilExts(stil.m_stilExts)
-             {
+{
 
   TRACEID("STIL::STIL(const STIL &)",SEV_4);
+
+  //setFileName(getFileName() + "_copy");
+  m_filename = m_filename + "_copy";
 
   //! Update all complex entries in the entity list
   updateEntityList();
@@ -175,7 +179,6 @@ STIL::STIL(const sstring &filename_arg,
            OPENMODE omode,
            ULONG pbsize) :
                                    STILBlock(Main),
-                                   m_filename(filename_arg),
                                    m_openmode(omode),
                                    m_patternBufferSize(pbsize),
                                    m_pFile(NULL),
@@ -1132,7 +1135,7 @@ void    STIL::buildPatternPaths(const sstring& patname) {
   m_paths.clear();
   paths_end=m_paths.end();   // keep track of what the current end point is
   paths_iter=m_paths.end();  // default iter to end incase no paths exist
-  
+
   // while we have a Pattern or PatternBurst name to find
   while (searchname.size()) {
 
