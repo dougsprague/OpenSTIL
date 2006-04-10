@@ -14,6 +14,9 @@
  *
  * Modification Log:
  *     $Log$
+ *     Revision 1.5  2006/04/10 13:10:05  joel1234567
+ *     Added dummy eval when no pattern block exists
+ *
  *     Revision 1.4  2006/02/28 21:05:00  joel1234567
  *     Fixed problem evaluating signals arrays arranged in decreasing order
  *
@@ -103,45 +106,6 @@ int main(LONG argc, char *argv[])
 ///////////////////////////////////////////////////////////////////////////////
 // Iterate thru high-level STIL blocks to locate the desired STIL Pattern block
 ///////////////////////////////////////////////////////////////////////////////
-//STILPattern* stilevalGetPattern(const sstring & patternName, const STIL & stilobj)
-//{
-//
-//  TRACEID("stilevalGetPattern",SEV_2);
-//
-//  // Setup an overall iterator for the entire STIL file
-//  STIL::ConstIterator stilIter;
-//
-//  // Get an instance
-//  stilIter = stilobj.constIterator();
-//
-//  sstring quotedPatternName = "\"" + patternName + "\"";
-//
-//  // Iterate through top-level STIL blocks in STIL object until named block
-//  //   is located
-//  while (stilIter.isValid()) {
-//    if ( ((*stilIter).getType() == STIL::Pattern) &&
-//         ((*stilIter).getName() == patternName) )
-//    {
-//      return ((STILPattern*)(&(*stilIter)));
-//    }
-//    else if ( ((*stilIter).getType() == STIL::Pattern) &&
-//              ((*stilIter).getName() == quotedPatternName) )
-//    {
-//      MSG(SEV_I,("Found matching pattern name in quotes (%s == %s).", patternName.c_str(), quotedPatternName.c_str()));
-//      globals.options.patName = quotedPatternName;
-//      return ((STILPattern*)(&(*stilIter)));
-//    }
-//
-//    stilIter++;   // iterate to next STIL block entry
-//  }
-//
-//  return NULL;
-//
-//}
-
-///////////////////////////////////////////////////////////////////////////////
-// Iterate thru high-level STIL blocks to locate the desired STIL Pattern block
-///////////////////////////////////////////////////////////////////////////////
 STILPattern* stilevalGetPattern(LONG patNum, const STIL & stilobj)
 {
 
@@ -168,7 +132,6 @@ STILPattern* stilevalGetPattern(LONG patNum, const STIL & stilobj)
       //ignore the pattern number if name specified
       if (globals.options.patName != "") {
         if (globals.options.patName == (*stilIter).getName()) {
-          //MSG(SEV_I,("MATCH! (%s == %s)", globals.options.patName.c_str(), quotedPatternName.c_str() ));
           done = true;
           return ((STILPattern*)(&(*stilIter)));
         }
@@ -538,6 +501,19 @@ void stilevalProcessPatterns(STIL & stilobj)
   //  // Process the Pattern block statements
   //  stilevalProcessPatternBlock(pPattern, 1);
   //}
+
+  // If no patterns existed, no environment was ever loaded so very little
+  //  validation occurred on the data in the file. We need to create a dummy
+  //  environment in that case, so that whatever data did exist can be at least
+  //  somewhat verified (doing whatever default validation occurs during the
+  //  environment load).
+  if (patIdx == 0) {
+    MSG(SEV_I,("There were no Pattern blocks in the file. Creating a dummy evaluator to validate file contents..."));
+    pEE = new STILEvalEngine();
+    pEE->init(&stilobj);  // loads any global data, and verifies it's integrity
+    delete pEE;
+  }
+
 
 } // end process patterns
 
