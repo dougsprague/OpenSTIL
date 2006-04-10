@@ -14,6 +14,9 @@
 #
 #  Modification Log:
 #      $Log$
+#      Revision 1.6  2006/04/10 13:08:13  joel1234567
+#      Added stil2wave
+#
 #      Revision 1.5  2006/01/25 06:25:35  dsprague
 #      Fix "make test" to run a new script, stiltest.sh
 #
@@ -74,7 +77,8 @@ endif
 
 all:\
 	stilverify \
-	stileval
+	stileval \
+	stil2wave
 
 OBJS=\
 	stilgmr.o \
@@ -88,6 +92,7 @@ OBJS=\
 	stil.o \
 	stilentity.o \
 	stilevalengine.o \
+	stilpatterneval.o \
 	stilevent.o \
 	stileventlist.o	\
 	stilfixed.o \
@@ -168,6 +173,11 @@ stileval: \
 	  stileval.o \
 	  libstil.$(LIBEXT)
 
+stil2wave: \
+	  stil2wave.o \
+	  stil2wavepatterneval.o \
+	  libstil.$(LIBEXT)
+
 
 include stil.deps
 
@@ -196,7 +206,9 @@ clean:
 	rm -f *_yacc* *_lex* stilgmr.h
 	rm -f stilverify
 	rm -f stileval
+	rm -f stil2wave
 	rm -f stil.deps
+	rm -f libstil.$(LIBEXT)
 
 test:
 	./stiltest.sh
