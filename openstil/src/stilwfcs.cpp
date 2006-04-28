@@ -14,6 +14,9 @@
  *
  * Modification Log:
  *     $Log$
+ *     Revision 1.5  2006/04/28 05:24:56  dsprague
+ *     * Finish off support for backslash L functionality
+ *
  *     Revision 1.4  2006/02/22 21:55:54  joel1234567
  *     Fixed vector processing error
  *
@@ -139,7 +142,6 @@ const sstring STILWFCS::expand(void) const  {
   vector<STILWFCSItem>::const_iterator  iter(m_WFCItemList.begin());
   vector<STILWFCSItem>::const_iterator  last_iter(m_WFCItemList.end());
   sstring expanded = "";
-  static BOOLEAN  msgflag(false);
   STILWFCSItem::STILESC_TYPE escType;
 
   while (iter != last_iter)  {
@@ -157,20 +159,7 @@ const sstring STILWFCS::expand(void) const  {
         break;
 
       case STILWFCSItem::DBC :
-        if (!msgflag) {
-          // NOTE: for now...just ignore this \l construct but ultimately we
-          //       will need to process this and make it available to the API
-          //       interface in some fashion.  Don't see the need for this
-          //       in general for STIL processing so must investigate.
-          //       As part of processing this construct...we need to switch our
-          //       WFCS processing over to fulling processing the wfcs object
-          //       and not processing the wfcs sstring (and re-parsing).
-          MSG(SEV_W,("STUBBED: Ignoring \\l flag in WFCS %s. Subsequent messages suppressed. \n"
-                     "Remove this message once \\l processing of WRCS objects is supported in the API.",
-                     getParseInfo().c_str()));
-          msgflag = true;
-        }
-        break;
+        break;  // NO OP for \l during expand
 
       default:
         MSG(SEV_T, ("Encountered unrecognized WFCS entry: %s (type=%d)",

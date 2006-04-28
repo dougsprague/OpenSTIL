@@ -14,8 +14,11 @@
  *
  * Modification Log:
  *     $Log$
- *     Revision 1.1  2006/01/10 18:53:41  joel1234567
- *     Initial revision
+ *     Revision 1.2  2006/04/28 05:24:56  dsprague
+ *     * Finish off support for backslash L functionality
+ *
+ *     Revision 1.1.1.1  2006/01/10 18:53:41  joel1234567
+ *     Initial checkin
  *
  *
  *****************************************************************************/
@@ -239,7 +242,7 @@ void STILVectorEvent::print() const {
         MSG(NOID,("\tevent[%d]: N (ForceUnknown) @ %s",i,getTime(i).getText().c_str() ));
         break;
       default:
-        MSG(NOID,("\tevent[%d]: -??OTHER??-",i));
+        MSG(NOID,("\tevent[%d]: --?OTHER?--",i));
     } // end switch
     ++i;
   } // end while events

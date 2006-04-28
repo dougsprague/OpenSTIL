@@ -14,6 +14,9 @@
  *
  * Modification Log:
  *     $Log$
+ *     Revision 1.5  2006/04/28 05:24:56  dsprague
+ *     * Finish off support for backslash L functionality
+ *
  *     Revision 1.4  2006/03/01 16:09:10  joel1234567
  *     Small fix to doxygen generated output formatting
  *
@@ -115,6 +118,9 @@ class STILWFCS : public STILEntity {
     // - Expand the sstring, removing all /r repeats, and return it
     const sstring expand(void) const;
 
+    // - Get the backslash L count (if any) for this WFCS
+    LONG getBackSlashLCount(void) const;
+
   private:
 
     // - List of STILWFCSItems. Each item represents a grouping: for example,
@@ -131,16 +137,30 @@ class STILWFCS : public STILEntity {
 
 //--------------------------------------------------------------------------
 //!
-//!\brief
+//!\brief STILWFCS::addWFCSItem()
 //!
-//!\param
+//!\param const STILWFCSItem &
 //!
 //!\return (void)
 //!
 //-------------------------------------------------------------------------
 inline    void STILWFCS::addWFCSItem (const STILWFCSItem& wfcsi) {
   m_WFCItemList.push_back(wfcsi);
-  if (wfcsi.getEscapeType() == STILWFCSItem::DBC) { m_backSlashLCount = atol(wfcsi.getValue().c_str());}
+  if (wfcsi.getEscapeType() == STILWFCSItem::DBC) { 
+    m_backSlashLCount = atol(wfcsi.getValue().substr(2).c_str());
+  }
 }
 
+//--------------------------------------------------------------------------
+//!
+//!\brief STILWFCS::getBackSlashLCount()
+//!
+//!\param (void)
+//!
+//!\return (LONG)
+//!
+//-------------------------------------------------------------------------
+inline LONG STILWFCS::getBackSlashLCount() const {
+  return m_backSlashLCount;
+}
 #endif

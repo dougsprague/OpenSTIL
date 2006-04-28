@@ -14,6 +14,9 @@
  *
  * Modification Log:
  *     $Log$
+ *     Revision 1.4  2006/04/28 05:24:56  dsprague
+ *     * Finish off support for backslash L functionality
+ *
  *     Revision 1.3  2006/02/28 21:05:00  joel1234567
  *     Fixed problem evaluating signals arrays arranged in decreasing order
  *
@@ -1292,6 +1295,19 @@ const STILVectorEventList*  STILEvalEngine::evalWFCS(const STILWFCS& wfcs_obj,
   //! expand the text and repeats from the STILWFCS object
   wfcs = wfcs_obj.expand();
 
+  //! Audit for a \l value which does not equal the wfcs length
+  //! When this happens, we'll need to deal with it but for now, when
+  //! the \l N value is identical to wfcs.size(), then things work 
+  //! properly
+  if (wfcs_obj.getBackSlashLCount() != STILWFCS::UndefinedBackSlashL) {
+    if (wfcs_obj.getBackSlashLCount() != wfcs.size()) {
+      MSG(SEV_T,("Unsupported \\l specification. Mismatch in length values: "
+                 "WFCS(%s) WFCS.size(%d) \\l.size(%d) %s",wfcs.c_str(),wfcs.size(),
+                 wfcs_obj.getBackSlashLCount(), wfcs_obj.getParseInfo().c_str()));
+    }
+  }
+
+
   //! Verify that a WaveformTable has been loaded
   if (m_currWFTName == "")  {
     MSG(SEV_T,("No WaveformTable has been loaded: WFCS cannot be evaluated: %s", wfcs_obj.getParseInfo().c_str() ));
@@ -1802,6 +1818,18 @@ void STILEvalEngine::setupProcedure(STILProcedure & pro,
         //! Expand out and \r constructs and get it to a pure
         wfcs = p_wfcs->expand();
 
+        //! Audit for a \l value which does not equal the wfcs length
+        //! When this happens, we'll need to deal with it but for now, when
+        //! the \l N value is identical to wfcs.size(), then things work 
+        //! properly
+        if (p_wfcs->getBackSlashLCount() != STILWFCS::UndefinedBackSlashL) {
+          if (p_wfcs->getBackSlashLCount() != wfcs.size()) {
+            MSG(SEV_T,("Unsupported \\l specification. Mismatch in length values: "
+                       "WFCS(%s) WFCS.size(%d) \\l.size(%d) %s", wfcs.c_str(), wfcs.size(),
+                       p_wfcs->getBackSlashLCount(), p_wfcs->getParseInfo().c_str()));
+          }
+        }
+
         //! For all scan data events associated with this signal
         for (i=0; i<wfcs.size(); i++) {
 
@@ -2089,6 +2117,18 @@ void STILEvalEngine::setupMacroDef(const STILMacroDef & md,
 
         //! Expand out and \r constructs and get it to a pure
         wfcs = p_wfcs->expand();
+
+        //! Audit for a \l value which does not equal the wfcs length
+        //! When this happens, we'll need to deal with it but for now, when
+        //! the \l N value is identical to wfcs.size(), then things work 
+        //! properly
+        if (p_wfcs->getBackSlashLCount() != STILWFCS::UndefinedBackSlashL) {
+          if (p_wfcs->getBackSlashLCount() != wfcs.size()) {
+            MSG(SEV_T,("Unsupported \\l specification. Mismatch in length values: "
+                       "WFCS(%s) WFCS.size(%d) \\l.size(%d) %s", wfcs.c_str(), wfcs.size(),
+                       p_wfcs->getBackSlashLCount(), p_wfcs->getParseInfo().c_str()));
+          }
+        }
 
         //! For all scan data events associated with this signal
         for (i=0; i<wfcs.size(); i++) {
@@ -2914,7 +2954,7 @@ LONG STILEvalEngine::clockType(LONG idx)  {
 #ifdef STIL_DEBUG
   //! If out of range, or no waveform table loaded then return FALSE
   if (idx >= m_wfArraySize)  {
-    MSG(SEV_S,("Out of range. Desired element[%d], acceptable range[0..%d] (findClocks/findScanClocks not called??)", idx, m_wfArraySize));
+    MSG(SEV_S,("Out of range. Desired element[%d], acceptable range[0..%d] (findClocks/findScanClocks not called?)", idx, m_wfArraySize));
     return NOT_A_CLOCK;
   }
   else {
