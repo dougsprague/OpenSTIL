@@ -1,0 +1,81 @@
+# $Revision$
+
+# $Id$
+
+# *******************************************************************************
+#  Copyright (c) 2006 International Business Machines Corporation
+#  All rights reserved. This program and the accompanying materials
+#  are made available under the terms of the Common Public License v1.0
+#  which accompanies this distribution, and is available at
+#  http://www.opensource.org/licenses/cpl1.0.php
+#
+#  Contributors:
+#     Douglas Sprague, Joel Wheeler - initial API and implementation
+#
+#  Modification Log:
+#      $Log$
+#      Revision 1.2  2006/01/25 00:33:33  joel1234567
+#      Fixed AIX flag
+#
+#      Revision 1.1  2006/01/18 21:57:44  joel1234567
+#      Added dependencies make
+#
+#
+# *****************************************************************************/
+
+
+SYSNAME	:= $(shell sys)
+
+ifeq ($(SYSNAME),rs_aix51)
+  CXX=xlC
+  CC=xlC
+  CXXFLAGS=-qnolm -P
+  LEX_OPTS=-t
+endif
+ifeq ($(SYSNAME),amd64_linux24)
+  CXX=g++
+  CC=g++
+  CXXFLAGS=-Wno-deprecated -P
+  LEX_OPTS=-t -l
+endif
+ifeq ($(SYSNAME),i386_linux24)
+  CXX=g++
+  CC=g++
+  CXXFLAGS=-Wno-deprecated -P
+  LEX_OPTS=-t -l
+endif
+
+CXXFLAGS:=$(CXXFLAGS) -M
+
+%.u : %.cpp
+	$(CXX) $(CXXFLAGS) $< -o $@
+
+
+DEPS:=$(patsubst %.cpp,%.u,$(wildcard *.cpp))
+
+stil.deps:\
+	make.depend \
+	$(DEPS)
+	cat *.u > stil.deps
+	rm *.u
+
+stilgmr.u: \
+	stilgmr.y
+	yacc -d	-b stilgmr_yacc	stilgmr.y
+	sed "s/yy/stil_yy/g" stilgmr_yacc.tab.c	> stilgmr_yacc.cpp
+	sed "s/yy/stil_yy/g" stilgmr_yacc.tab.h	> stilgmr.h
+	chmod +w stilgmr.h    #	allow to overwrite
+	${CXX} ${CXXFLAGS} stilgmr_yacc.cpp -o stilgmr.u
+
+stiltok.u: \
+	stiltok.l
+	lex $(LEX_OPTS)	stiltok.l > stiltok_lex.tmp
+	sed "s/yy/stil_yy/g" stiltok_lex.tmp > stiltok_lex.cpp
+	${CXX} ${CXXFLAGS} stiltok_lex.cpp -o stiltok.u
+
+
+clean:
+	rm -f *.deps
+	rm -f *.u
+	rm -f *.i
+

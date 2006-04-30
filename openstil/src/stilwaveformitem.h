@@ -14,8 +14,11 @@
  *
  * Modification Log:
  *     $Log$
- *     Revision 1.1  2006/01/10 18:53:41  joel1234567
- *     Initial revision
+ *     Revision 1.2  2006/02/28 21:05:00  joel1234567
+ *     Fixed problem evaluating signals arrays arranged in decreasing order
+ *
+ *     Revision 1.1.1.1  2006/01/10 18:53:41  joel1234567
+ *     Initial checkin
  *
  *
  *****************************************************************************/
@@ -35,7 +38,25 @@
 //---------------------------------------------------------------------------
 //!\brief STILWaveformItem Class Interface
 //!
+//! example:
+//! <pre>
+//! Timing ABCTiming {
+//!    WaveformTable waveformsExample {
+//!       Period '100ns';
+//!       Waveforms {
+//!          ALLIOS {
+//!            +------------------+
+//!            |01 { '0ns' D/U; } |<----- This is a WaveformItem
+//!            +------------------+
 //!
+//!            +---------------------------+
+//!            |LH { '0ns' Z; '25ns' L/H; }|<-- This is another WaveformItem
+//!            +---------------------------+
+//!          }
+//!       }
+//!    }
+//! }
+//! </pre>
 //!
 //!
 //---------------------------------------------------------------------------

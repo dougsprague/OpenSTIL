@@ -14,8 +14,11 @@
  *
  * Modification Log:
  *     $Log$
- *     Revision 1.1  2006/01/10 18:53:40  joel1234567
- *     Initial revision
+ *     Revision 1.2  2006/02/28 21:05:00  joel1234567
+ *     Fixed problem evaluating signals arrays arranged in decreasing order
+ *
+ *     Revision 1.1.1.1  2006/01/10 18:53:40  joel1234567
+ *     Initial checkin
  *
  *
  *****************************************************************************/
@@ -481,7 +484,7 @@ void  STILSigRefExpr::write(FILE * p_fout) const {
 //!\return  STILSignalList
 //------------------------------------------------------------------------
 STILSignalList STILSigRefExpr::eval(const STILEvalEngine * eval_eng,
-                                    const STILSigRefExpr_Node * p_tree)  {
+                                    const STILSigRefExpr_Node * p_tree) {
 
   TRACEID("STILSigRefExpr::eval",SEV_4);
                                                 // function:
@@ -490,11 +493,6 @@ STILSignalList STILSigRefExpr::eval(const STILEvalEngine * eval_eng,
   STILSigRefExpr* embedded_sre;
   STILSignalGroup* p_sg;
   STILSignal sig;                             // for adding indexed signals
-//  bool needs_eval = true;                   // This seems to be a remnant of
-               // when the evaluated SignalList was stored with this object, so
-               // that re-evaluation wasnt necessary.This is no longer the case;
-               // needs_eval could probably be removed now- keep for a bit just
-               //  in case jjw092601
   char indexed_signame[1024];                  // holds Signal name and index
   sstring tmpSymName;                         // convert char*'s to sstrings
 
@@ -508,99 +506,101 @@ STILSignalList STILSigRefExpr::eval(const STILEvalEngine * eval_eng,
 
   //! If we are at the top of the tree then setup to recurse the tree
   if (p_tree == NULL) {
-    //needs_eval = !getReferenced();
     p_tree = m_exprTree;
   }
 
-//  if (needs_eval)  {
-    //! If top of the tree is NULL then tree is empty so don't continue
-    if (p_tree != NULL) {
+  //! If top of the tree is NULL then tree is empty so don't continue
+  if (p_tree != NULL) {
 
-      //! Current node is an Operator *****************************
-      if (p_tree->data.type == Op) {
-        if (p_tree->l_tree != NULL)  { sl_left = eval(eval_eng, p_tree->l_tree); }
-        if (p_tree->r_tree != NULL)  { sl_right = eval(eval_eng, p_tree->r_tree); }
+    //! Current node is an Operator *****************************
+    if (p_tree->data.type == Op) {
+      if (p_tree->l_tree != NULL)  { sl_left = eval(eval_eng, p_tree->l_tree); }
+      if (p_tree->r_tree != NULL)  { sl_right = eval(eval_eng, p_tree->r_tree); }
 
-        if      (p_tree->data.op == Plus)  {
-          //! If plus,append results of evaluating right tree to eval of left tree
-          sl = sl_left + sl_right;
-        }
-        else if (p_tree->data.op == Minus) {
-          sl = sl_left - sl_right;
-        }
-        else {
-           MSG(SEV_S,("Found some type of strange operator in the SigRefExpr!"));
-        }
-        //! If at an Op, then the current SignalList could be the evaluated
-        //! SignalList for this SigRefExpr- store this list as the
-        //! evaluated signal list, and set the evaluated flag to true
-        //! Set referenced to true, even though processing may not be complete
-        //setReferenced(true);
-      } // end data.type == Op
-
-      //! Current node is an Identifier *****************************
-      else if (p_tree->data.type == Id) {
-        //! Get the first and last indexes for this SRE
-        first_index = p_tree->data.idx1;
-        last_index  = p_tree->data.idx2;
-        //! If a single signal, set the indexes to the same value
-        if (last_index == -1) last_index = first_index;
-        increasing = (p_tree->data.idx1 < p_tree->data.idx2);    //determine if increasing or decreasing
-        all_added = FALSE;
-        sl.init();
-        //! For all of the Signals in the index range:
-        while (!all_added)  {
-          tmpSymName = p_tree->data.identifier;
-
-          if (first_index != -1)  { // assume:last_index also != -1, must be an indexed Signal
-            if (increasing) curr_index = first_index;
-            else            curr_index = last_index;
-            //! Create a symbol name with index if the SRE is indexed
-            sprintf(indexed_signame,"%s[%d]",tmpSymName.c_str(), curr_index);
-            tmpSymName = indexed_signame;
-          }
-
-          //! Get the existing SignalList for this peice of the SRE
-          if ( (idx = eval_eng->getSymtabStackIdx(tmpSymName)) == -1)  {
-            //! If there is no existing signal list then this peice of SRE is undefined
-            MSG(SEV_E,("The symbol [%s] cannot be evaluated- it is never defined:\n      (Returning empty SignalList) %s",tmpSymName.c_str(), this->getParseInfo().c_str() ));
-            sl.init();
-            return sl;
-          }
-
-          //! Get a pointer to the SignalList
-          //if (p_sym = eval_eng->m_signalSymtabs[idx].locateSymbol(tmpSymName))  {
-          std::map<sstring, STILSignalList*>::const_iterator slIter = eval_eng->m_signalSymtabs[idx].find(tmpSymName);
-          std::map<sstring, STILSignalList*>::const_iterator slIterEnd = eval_eng->m_signalSymtabs[idx].end();
-          if (slIter != slIterEnd) {
-            //sl = sl + (*((STILSignalList*)(p_sym->p_val)));
-            sl = sl + *((*slIter).second);
-          }
-          else  {
-            //! Clear the SignalList so that an error can be detected in the calling code
-            m_errInEval = true;
-            MSG(SEV_S,("Signal or SignalGroup %s is referenced in a Signal Refence expression but is never defined.",p_tree->data.identifier));
-            //** The above error should get caught by getSymtabStackIdx above **//
-          }
-
-          //! If the indexes are now at the same point, we're done
-          if (first_index == last_index) all_added = TRUE;
-          //! Else change the indexes
-          else {
-            if (increasing) ++first_index;
-            else            --first_index;
-          }
-        } // end while (!all indexes added)
-
-      } // end node==Id
-
-      else  {
-        MSG(SEV_S,("Error processing expression: %s : %s",m_exprText.c_str(),
-                   this->getParseInfo().c_str()));
-        MSG(SEV_T,("Invalid node type: %d",p_tree->data.type))
+      if      (p_tree->data.op == Plus)  {
+        //! If plus,append results of evaluating right tree to eval of left tree
+        sl = sl_left + sl_right;
       }
-    }  // end if p_tree != NULL
-//  }  // end if needs_eval
+      else if (p_tree->data.op == Minus) {
+        sl = sl_left - sl_right;
+      }
+      else {
+         MSG(SEV_S,("Found some type of strange operator in the SigRefExpr!"));
+      }
+      //! If at an Op, then the current SignalList could be the evaluated
+      //! SignalList for this SigRefExpr- store this list as the
+      //! evaluated signal list, and set the evaluated flag to true
+      //! Set referenced to true, even though processing may not be complete
+      //setReferenced(true);
+    } // end data.type == Op
+
+    //! Current node is an Identifier *****************************
+    else if (p_tree->data.type == Id) {
+      //! Get the first and last indexes for this SRE
+      first_index = p_tree->data.idx1;
+      last_index  = p_tree->data.idx2;
+
+      //! If a single signal, set the indexes to the same value
+      if (last_index == -1) last_index = first_index;
+      increasing = (p_tree->data.idx1 < p_tree->data.idx2);    //determine if increasing or decreasing
+      all_added = FALSE;
+      sl.init();
+      //! For all of the Signals in the index range:
+      while (!all_added)  {
+        tmpSymName = p_tree->data.identifier;
+
+        if (first_index != -1)  { // assume:last_index also != -1, must be an indexed Signal
+          //if (increasing) curr_index = first_index;
+          //else            curr_index = last_index;
+          curr_index = first_index;
+
+          //! Create a symbol name with index if the SRE is indexed
+          sprintf(indexed_signame,"%s[%d]",tmpSymName.c_str(), curr_index);
+          tmpSymName = indexed_signame;
+        }
+
+        //! Get the existing SignalList for this peice of the SRE
+        if ( (idx = eval_eng->getSymtabStackIdx(tmpSymName)) == -1)  {
+          //! If there is no existing signal list then this peice of SRE is undefined
+          MSG(SEV_E,("The symbol [%s] cannot be evaluated- it is never defined:\n      (Returning empty SignalList) %s",tmpSymName.c_str(), this->getParseInfo().c_str() ));
+          sl.init();
+          return sl;
+        }
+
+        //! Get a pointer to the SignalList
+        //if (p_sym = eval_eng->m_signalSymtabs[idx].locateSymbol(tmpSymName))  {
+        std::map<sstring, STILSignalList*>::const_iterator slIter = eval_eng->m_signalSymtabs[idx].find(tmpSymName);
+        std::map<sstring, STILSignalList*>::const_iterator slIterEnd = eval_eng->m_signalSymtabs[idx].end();
+        if (slIter != slIterEnd) {
+          //sl = sl + (*((STILSignalList*)(p_sym->p_val)));
+          sl = sl + *((*slIter).second);
+        }
+        else  {
+          //! Clear the SignalList so that an error can be detected in the calling code
+          m_errInEval = true;
+          MSG(SEV_S,("Signal or SignalGroup %s is referenced in a Signal Refence expression but is never defined.",p_tree->data.identifier));
+          //** The above error should get caught by getSymtabStackIdx above **//
+        }
+
+        //! If the indexes are now at the same point, we're done
+        if (first_index == last_index) all_added = TRUE;
+        //! Else change the indexes
+        else {
+          if (increasing) ++first_index;
+          else            --first_index;
+        }
+      } // end while (!all indexes added)
+      for (int i = 0; i < sl.getCount(); ++i) {
+      }
+    } // end node==Id
+
+    else  {
+      MSG(SEV_S,("Error processing expression: %s : %s",m_exprText.c_str(),
+                 this->getParseInfo().c_str()));
+      MSG(SEV_T,("Invalid node type: %d",p_tree->data.type))
+    }
+  }  // end if p_tree != NULL
+
   if (m_errInEval) {
     sl.init();
   }

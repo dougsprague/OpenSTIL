@@ -14,8 +14,11 @@
  *
  * Modification Log:
  *     $Log$
- *     Revision 1.1  2006/01/10 18:53:40  joel1234567
- *     Initial revision
+ *     Revision 1.2  2006/01/18 19:58:12  joel1234567
+ *     Fixed include file path & line comments issues
+ *
+ *     Revision 1.1.1.1  2006/01/10 18:53:40  joel1234567
+ *     Initial checkin
  *
  *
  *****************************************************************************/
@@ -84,8 +87,9 @@ class STILIncludeFile {
     void           setLastLineNumber(const unsigned int);
     const unsigned int getLastLineNumber();
 
-    // - Set the base path
-    void           setBasePath (sstring &);
+    // - Get/Set the base path
+    void            setBasePath (sstring &);
+    const sstring & getBasePath ();
 
   // Private members
   private:
@@ -155,5 +159,16 @@ inline void STILIncludeFile::setLastLineNumber(const unsigned int ln) { m_lineNu
 //!
 //--------------------------------------------------------------------------
 inline void STILIncludeFile::setBasePath(sstring & bp) { m_basepath = bp; }
+
+//--------------------------------------------------------------------------
+//!
+//!\brief
+//!
+//!\param
+//!
+//!\return (void)
+//!
+//--------------------------------------------------------------------------
+inline const sstring & STILIncludeFile::getBasePath() { return m_basepath; }
 
 #endif

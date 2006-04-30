@@ -1,0 +1,176 @@
+// $Revision 
+
+// $Id 
+
+// *******************************************************************************
+// * Copyright (c) 2006 International Business Machines Corporation
+// * All rights reserved. This program and the accompanying materials
+// * are made available under the terms of the Common Public License v1.0
+// * which accompanies this distribution, and is available at
+// * http://www.opensource.org/licenses/cpl1.0.php
+// *
+// * Contributors:
+// *    Douglas Sprague, Joel Wheeler - initial API and implementation
+// *
+// * Modification Log:
+// *     $Log
+// *
+// *
+// *****************************************************************************/
+                                                                                                                                                               
+
+STIL 1.00;
+
+Header {
+    Title "Simple STIL File";
+    Date "Wed Apr 21 12:15:32 1999";
+    Source "/home/dsprague/openstil/testSuite";
+    History {
+       Ann {* PN=12H2345 *}
+       Ann {* EC=E78900 *}
+       Ann {* PNEUC=AL2200 *}
+       Ann {* First ran this file on may 15 1999 *}
+       Ann {* Next modified this file on may 17 1999 *}
+       Ann {* Next modified this file on june 20 1999 *}
+    }
+} // end Header
+
+Ann {* ANN #0 *}
+
+UserKeywords IBM_PINUSE IBM_PATTERN_TYPE IBM_X IBM_FC;
+
+IBM_FC G DC 7000;
+IBM_FC G AC 7000;
+IBM_FC G Para 277320;
+IBM_FC G Iddq 277320;
+
+Signals {
+     Ann {* ANN #1 *}
+     DIR  In {
+        IBM_PINUSE BDY;
+        IBM_PINUSE A_CLK ForceUp;
+    }
+     OE_  In {
+        IBM_PINUSE BDY;
+        IBM_PINUSE B_CLK ForceDown;
+    }
+     A0      In;
+     A1      In;
+     A2      In;
+     A3      In;
+     A4      In;
+     A5      In;
+     A6      In;
+     A7      In;
+     B0      Out;
+     B1      Out;
+     B2      Out;
+     B3      Out;
+     B4      Out;
+     B5      Out;
+     B6      Out;
+     B7      Out;
+     Cxx[1..3] In;
+} // end Signals
+
+Spec tester_spec  {
+  Category cat1 {
+    sp1 = '40ns';
+  }
+}
+
+Selector sel1 {
+  sp1  Typ;
+}
+
+    Ann {* ANN #2 *}
+SignalGroups     {
+    Ann {* ANN #3 *}
+    INS   = 'A0 + A1 + A2 + A3 + A4 + A5 + A6 + A7';
+    OUTS  = 'B0 + B1 + B2 + B3 + B4 + B5 + B6 + B7';
+    RANGE = 'Cxx[1..3]';
+    ALL   = 'DIR + OE_ + INS + OUTS + RANGE';
+    CLKS  = 'DIR + OE_';
+} // end SignalGroups
+
+SignalGroups new {
+    Ann {* ANN #3a *}
+    INS  = 'A0 + A1 + A2 + A3 + A4 + A5 + A6 + A7';
+    OUTS = 'B0 + B1 + B2 + B3 + B4 + B5 + B6 + B7';
+    ALL  = 'DIR + OE_ + INS + OUTS + RANGE';
+    CLKS = 'DIR + OE_';
+} // end SignalGroups
+
+    Ann {* ANN #4 *}
+
+Timing basic  {
+  Ann {* ANN #5 *}
+  WaveformTable one {
+    Period '500ns';
+      Waveforms  {
+        DIR   {  01  { '0ns'  ForceDown/ForceUp; }
+                 P   { '0ns'  ForceDown; '25ns' ForceUp;   '75ns' ForceDown; }}
+        OE_   {  01  { '0ns'  ForceDown/ForceUp; }
+                 N   { '0ns'  ForceUp;   '25ns' ForceDown; '75ns' ForceUp; }}
+        INS   {  01  { '10ns' D/U; }}
+        OUTS  {  01  { '10ns' D/U; }
+                 LHZX{ '0ns' ForceOff; '0ns' CompareUnknown;
+                       '260ns' l/h/t/X;}}
+        RANGE {  01  { '10ns' D/U; }}
+     } // end waveforms
+  } // end waveform table one
+} // end timing basic
+
+Ann {* ANN #6 *}
+PatternBurst "testerburst1"  {
+  Ann {* ANN #7 *}
+//SignalGroups new;
+  PatList { "testpat1"; }
+}
+
+
+Ann {* ANN #8 *}
+//pattern exec
+PatternExec "testerexec1" {
+  Ann {* ANN #9 *}
+  Timing basic;
+  Category cat1;
+  Selector sel1;
+  PatternBurst "testerburst1";
+}
+
+Ann {* ANN #10 *}
+Pattern "testpat1"  {
+    Ann {* ANN #11 *}
+    WaveformTable one;
+    IBM_PATTERN_TYPE FLUSH;
+    IBM_X   11.22.33.44.55;
+    IBM_FC   P   AC   3500;
+        V { ALL=0110000000XXXXXXXX111; }
+Harry1: V { CLKS=PN; INS=10000000; OUTS=LLLLLLLL; RANGE=111;}
+Loopx:
+Loop 10 {
+        V { CLKS=PN; INS=10000000; OUTS=HXXXXXXX; RANGE=111; }
+        V { CLKS=PN; INS=10000000; OUTS=LLLLLLLL; RANGE=000; }
+        V { CLKS=PN; INS=10000000; OUTS=HHHHHHHH; RANGE=111; }
+
+        V { CLKS=PN; INS=10000000; OUTS=LXXXXXXX; RANGE=000; }
+        V { CLKS=PN; INS=10000000; OUTS=HHHHHHHH; RANGE=111; }
+        V { CLKS=PN; INS=10000000; OUTS=LLLLLLLL; RANGE=000; }
+} // end outer loop
+
+        Ann {* In the patterns *}
+        V { CLKS=PN; INS=10000000; OUTS=HLLLLLLL; RANGE=111; }
+//      Stop;
+BreakPoint;
+        V { CLKS=PN; INS=01000000; OUTS=LHLLLLLL; RANGE=000; }
+Harry5: V { CLKS=PN; INS=00100000; OUTS=LLHLLLLL; RANGE=000; }
+        V { CLKS=PN; INS=00010000; OUTS=LLLHLLLL; RANGE=000; }
+IBM_FC  P   Para   4277;
+        V { CLKS=PN; INS=00001000; OUTS=LLLLHLLL; RANGE=111; }
+        V { CLKS=PN; INS=00000100; OUTS=LLLLLHLL; RANGE=111; }
+Harry6: IddqTestPoint;
+        V { CLKS=PN; INS=00000010; OUTS=LLLLLLHL; RANGE=000; }
+Goto HARRYM;
+        V { ALL=0000000001LLLLLLLH111; }
+} // end Pattern

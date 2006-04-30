@@ -1,0 +1,38 @@
+2006-04-28  Douglas E. Sprague  <dsprague@mainiac.btv.ibm.com>
+
+ * Finish off support for backslash L functionality
+
+
+2006-03-22  Joel J.  Wheeler   <jwheeler@tux>
+
+ * Added stil2wave functionality.
+
+2006-02-01  Douglas E. Sprague  <dsprague@mainiac.ibm.com>
+
+ * Fix segmentation faults related to no PatternExec in the STIL stream
+
+2006-01-30  Douglas E. Sprague  <dsprague@mainiac.ibm.com>
+
+ * Updated support for Hex pattern data
+
+2006-01-27  Joel J.  Wheeler   <jwheeler@tux>
+
+	* Updated grammar to handle STIL-UserGroup testcases
+
+2006-01-24  Doug Sprague,,,  <dsprague@gmail.com>
+
+	* Updates for building on RHEL4 & Ubuntu
+
+2006-01-12  Joel J.  Wheeler   <jwheeler@tux>
+
+	* Created tag/branch v1_0_1- addition of INSTALL, README, testSuite, and Makefile updates
+
+2006-01-12  Douglas E. Sprague  <dsprague@mainiac.ibm.com>
+
+	* Added testcase and support for "make test"
+
+2006-01-10  Joel J.  Wheeler   <jwheeler@tux>
+
+	* Initial checkin. Created tag/branch v1_0_0
+
+

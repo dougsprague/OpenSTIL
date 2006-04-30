@@ -14,53 +14,71 @@
 #
 #  Modification Log:
 #      $Log$
-#      Revision 1.1  2006/01/10 18:53:38  joel1234567
-#      Initial revision
+#      Revision 1.6  2006/04/10 13:08:13  joel1234567
+#      Added stil2wave
+#
+#      Revision 1.5  2006/01/25 06:25:35  dsprague
+#      Fix "make test" to run a new script, stiltest.sh
+#
+#      Revision 1.4  2006/01/25 01:09:49  joel1234567
+#      Minor updates- makefile, docs
+#
+#      Revision 1.3  2006/01/24 19:27:11  dsprague
+#      Updates for building on RHEL4 & Ubuntu
+#
+#      Revision 1.2  2006/01/12 20:51:15  dsprague
+#      Add test case and allow now for "make test"
+#
+#      Revision 1.1.1.1  2006/01/10 18:53:38  joel1234567
+#      Initial checkin
 #
 #
 # *****************************************************************************/
 
 
-SYSNAME	:= $(shell fs sysname |	cut -f2	-d"'")
+OSTYPE=$(shell uname -s)
 
-ifeq ($(SYSNAME),rs_aix51)
+ifeq ($(OSTYPE),AIX)
+  CPUTYPE=$(shell uname -m)
+endif
+
+ifeq ($(OSTYPE),AIX)
   CXX=xlC
   CC=xlC
   CXXFLAGS=-q64	-qnolm
   LDFLAGS=-lpthread -q64
   LEX_OPTS=-t
+  LIBEXT=a
 endif
-ifeq ($(SYSNAME),amd64_linux24)
+ifeq ($(OSTYPE),Linux)
   CXX=g++
   CC=g++
-  CXXFLAGS=-Wno-deprecated -m64
-  LDFLAGS=-lpthread -m64
   LEX_OPTS=-t -l
-endif
-ifeq ($(SYSNAME),i386_linux24)
-  CXX=g++
-  CC=g++
-  #CXXFLAGS=-Wno-deprecated
-  LDFLAGS=-lpthread
-  LEX_OPTS=-t -l
+  LIBEXT=so
+  CPUTYPE=$(shell uname -m)
+  ifeq ($(CPUTYPE),x86_64)
+    CXXFLAGS=-Wno-deprecated -m64 -shared -fPIC
+    LDFLAGS=-lpthread -m64
+  else
+    #CXXFLAGS=-Wno-deprecated
+    CXXFLAGS=-shared -fPIC
+    LDFLAGS=-lpthread
+  endif
 endif
 
 ifeq ($(OPT),TRUE)
   CXXFLAGS:=$(CXXFLAGS) -O3
   LDFLAGS:=$(LDFLAGS) -O3
 else
-  CXXFLAGS:=$(CXXFLAGS) -g
+  CXXFLAGS:=$(CXXFLAGS) -g -shared
   LDFLAGS:=$(LDFLAGS) -g
 endif
 
-ifeq ($(DEPS),TRUE)
-  # How	do I change the	output name from .o to .deps ??
-  CXXFLAGS:=$(CXXFLAGS)	-M
-endif
 
 all:\
-	stilverifymain \
-	stileval
+	stilverify \
+	stileval \
+	stil2wave
 
 OBJS=\
 	stilgmr.o \
@@ -74,6 +92,7 @@ OBJS=\
 	stil.o \
 	stilentity.o \
 	stilevalengine.o \
+	stilpatterneval.o \
 	stilevent.o \
 	stileventlist.o	\
 	stilfixed.o \
@@ -137,30 +156,34 @@ OBJS=\
 	stilcomstr.o \
 	stilcomyacc.o
 
+libstil.a:  \
+	  $(OBJS)
+	ar rs libstil.a $(OBJS)
 
-stilverifymain:	\
-	stilverifymain.o \
-	$(OBJS)
+libstil.so:  \
+	  $(OBJS)
+	${CXX} ${CXXFLAGS} -o libstil.$(LIBEXT) \
+	  $(OBJS)
+
+stilverify:	\
+	  stilverify.o \
+	  libstil.$(LIBEXT)
 
 stileval: \
-	stileval.o \
-	$(OBJS)
+	  stileval.o \
+	  libstil.$(LIBEXT)
+
+stil2wave: \
+	  stil2wave.o \
+	  stil2wavepatterneval.o \
+	  libstil.$(LIBEXT)
 
 
-# Not working yet-
-## To regenerate	the dependencies file:
-## gmake	clean	    (to	clean out files)
-## DEPS=TRUE gmake   (to	rebuild	stil.deps file)
-## gmake		    (to	rebuild	stilverifymain)
-#ifeq ($(DEPS),TRUE)
-#	cat *.o	> stil.deps
-#	rm *.o
-#endif
-
-include	stil.deps
+include stil.deps
 
 stil.deps:
 	# If stil.deps does not	exist, just create a dummy dependencies	file
+	# Eventually, do a "gmake -f make.deps", when that is working (portably)
 	touch stil.deps
 
 stilgmr.o: \
@@ -169,19 +192,28 @@ stilgmr.o: \
 	sed "s/yy/stil_yy/g" stilgmr_yacc.tab.c	> stilgmr_yacc.cpp
 	sed "s/yy/stil_yy/g" stilgmr_yacc.tab.h	> stilgmr.h
 	chmod +w stilgmr.h    #	allow to overwrite
-	${CXX} ${CXXFLAGS} -c stilgmr_yacc.cpp -ostilgmr.o
+	${CXX} ${CXXFLAGS} -c stilgmr_yacc.cpp -o stilgmr.o
 
 
 stiltok.o: \
 	stiltok.l
 	lex $(LEX_OPTS)	stiltok.l > stiltok_lex.tmp
 	sed "s/yy/stil_yy/g" stiltok_lex.tmp > stiltok_lex.cpp
-	${CXX} ${CXXFLAGS} -c stiltok_lex.cpp -ostiltok.o
+	${CXX} ${CXXFLAGS} -c stiltok_lex.cpp -o stiltok.o
 
 clean:
 	rm -f *.o
 	rm -f *_yacc* *_lex* stilgmr.h
-	rm -f stilverifymain
+	rm -f stilverify
 	rm -f stileval
+	rm -f stil2wave
+	rm -f stil.deps
+	rm -f libstil.$(LIBEXT)
+
+test:
+	./stiltest.sh
+
+docs:
+	STILROOT=../.. ../docs/dox/doxit.k
 
 

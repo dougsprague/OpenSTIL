@@ -14,8 +14,17 @@
  *
  * Modification Log:
  *     $Log$
- *     Revision 1.1  2006/01/10 18:53:40  joel1234567
- *     Initial revision
+ *     Revision 1.4  2006/04/28 05:24:56  dsprague
+ *     * Finish off support for backslash L functionality
+ *
+ *     Revision 1.3  2006/02/28 21:05:00  joel1234567
+ *     Fixed problem evaluating signals arrays arranged in decreasing order
+ *
+ *     Revision 1.2  2006/02/22 21:55:54  joel1234567
+ *     Fixed vector processing error
+ *
+ *     Revision 1.1.1.1  2006/01/10 18:53:40  joel1234567
+ *     Initial checkin
  *
  *
  *****************************************************************************/
@@ -1255,8 +1264,6 @@ const STILVectorEventList*  STILEvalEngine::evalWFCS(const STILWFCS& wfcs_obj,
   char            wfc(' ');      // The WFC sitting on front of the WFCS
   char            wfc_real(' '); // The real WFC to replace a % or #
   char            wfctr(' ');    // The WFC after translation
-  STILVectorEvent ve_unknown;    // Unknown vector event used for error recovery
-  //STILVectorEvent ve;            // Current VectorEvent (added to VectorEventList)
   const STILVectorEvent* p_ve;            // Pointer to current VectorEvent (added to VectorEventList)
   LONG            count;         // Counter- for each of Signals on siglist
   sstring          wfc_list;      // WFC sstring (WFC or WFC List) from WI
@@ -1272,8 +1279,8 @@ const STILVectorEventList*  STILEvalEngine::evalWFCS(const STILWFCS& wfcs_obj,
   STILWaveformItem::Iterator wfi_iter; // WaveformItem Block iter
 
   sstring  wfcs("");            // plain sstring version of WFCS
-  STILSignalBlock::STILBase    base;  // Signal base (Hex, Dec or Undefined(==WFC) )
-  LONG numbits;
+  //STILSignalBlock::STILBase    base;  // Signal base (Hex, Dec or Undefined(==WFC) )
+  //LONG numbits;
 
   bool wfcs_is_scan(false);    // flag indicating if wfcs is scan data
   bool wfc_special(false);     // is the current wfc special ('#' or '%')
@@ -1281,22 +1288,30 @@ const STILVectorEventList*  STILEvalEngine::evalWFCS(const STILWFCS& wfcs_obj,
   const STILEntity* p_matching_parm(NULL);
   sstring matching_parm_wfcs("");
 
+  long sigListCnt = siglist.getCount(); // Save the # of signals in the list- this gets used a lot
+
   BOOLEAN scan_eval = FALSE;  // whether or not we're evaluating a scan
 
   //! expand the text and repeats from the STILWFCS object
   wfcs = wfcs_obj.expand();
 
+  //! Audit for a \l value which does not equal the wfcs length
+  //! When this happens, we'll need to deal with it but for now, when
+  //! the \l N value is identical to wfcs.size(), then things work 
+  //! properly
+  if (wfcs_obj.getBackSlashLCount() != STILWFCS::UndefinedBackSlashL) {
+    if (wfcs_obj.getBackSlashLCount() != wfcs.size()) {
+      MSG(SEV_T,("Unsupported \\l specification. Mismatch in length values: "
+                 "WFCS(%s) WFCS.size(%d) \\l.size(%d) %s",wfcs.c_str(),wfcs.size(),
+                 wfcs_obj.getBackSlashLCount(), wfcs_obj.getParseInfo().c_str()));
+    }
+  }
+
+
   //! Verify that a WaveformTable has been loaded
   if (m_currWFTName == "")  {
     MSG(SEV_T,("No WaveformTable has been loaded: WFCS cannot be evaluated: %s", wfcs_obj.getParseInfo().c_str() ));
   }
-
-  //! Build an "Unknown" vector event for error recovery
-  ve_unknown.init();
-  ve_unknown.addEvent(Unknown);
-  STILTimeExpr te;
-  te.addNumber("0ns");
-  ve_unknown.addTime(te);
 
   //debug code
   //MSG(SEV_S,("SigRefText: %s {%s}",siglist.getSigRefText().c_str(),wfcs_obj.getParseInfo().c_str()));
@@ -1314,9 +1329,9 @@ const STILVectorEventList*  STILEvalEngine::evalWFCS(const STILWFCS& wfcs_obj,
     matching_parm_wfcs = ((STILWFCS *)p_matching_parm)->expand();
     MSG(SEV_1,("Matching parm: %s = %s",siglist.getSigRefText().c_str(),
                 matching_parm_wfcs.c_str()));
-    if (matching_parm_wfcs.size() != siglist.getCount()) {
+    if (matching_parm_wfcs.size() != sigListCnt) {
       MSG(SEV_T,("Count of signals mismatch (%d != %d) for parm: %s",
-                matching_parm_wfcs.size(),siglist.getCount(),
+                matching_parm_wfcs.size(),sigListCnt,
                 siglist.getSigRefText().c_str()));
 
     }
@@ -1328,7 +1343,7 @@ const STILVectorEventList*  STILEvalEngine::evalWFCS(const STILWFCS& wfcs_obj,
   //! If we need to expand a single # or % to fit the number of signals
   if (wfcs == "#" || wfcs == "%") {
     //! expand the WFCS based on the count of signals
-    for (count=1; count < siglist.getCount(); count++) { wfcs += wfcs[0]; }
+    for (count=1; count < sigListCnt; count++) { wfcs += wfcs[0]; }
   }
 
   //! Evaluate the WFC for each of the Signals on the list
@@ -1489,9 +1504,9 @@ const STILVectorEventList*  STILEvalEngine::evalWFCS(const STILWFCS& wfcs_obj,
 
 
     //! Get the Signal base, and the number of bits for the base
-    base = siglist[count].getBase();
-    numbits = siglist[count].getBaseNumBits();
-    if (numbits == 0) numbits = 1; //default is 0- for UndefinedBase(WFC)
+    //base = siglist[count].getBase();
+    //numbits = siglist[count].getBaseNumBits();
+    //if (numbits == 0) numbits = 1; //default is 0- for UndefinedBase(WFC)
 
 
     //! Translate the current WFC representation(wfc/hex/dec) to a wfc
@@ -1529,7 +1544,7 @@ const STILVectorEventList*  STILEvalEngine::evalWFCS(const STILWFCS& wfcs_obj,
 //-------------------------------------------------------------------
 //  //! If we have a single signal in the signal list (per STIL spec)
 //  //!  & there still remains WFCs to interpret
-//  if (   (siglist.getCount() == 1)
+//  if (   (sigListCnt == 1)
 //      && (wfcs.size()) )  {
 //
 //    //! If the single signal is a ScanIn or ScanOut
@@ -1543,23 +1558,30 @@ const STILVectorEventList*  STILEvalEngine::evalWFCS(const STILWFCS& wfcs_obj,
 //  } // if single signal and remaining WFCs
 
     //! Ensure that we have more signals to associate WFC's with
-    if (wfcs.size() && count >= siglist.getCount()) {
-      MSG(SEV_S,("There are remaining WFC's which weren't evaluated: %s  %s",
-                wfcs.c_str(),wfcs_obj.getParseInfo().c_str() ));
-      MSG(NOID ,("Current signal index: %d   Total signal count: %d:",
-                count, siglist.getCount() ));
-
+    if ( wfcs.size() && (count >= sigListCnt) )
+    {
+      // Only audit when base is undefined, not when base is hex or dec-
+      //  with hex/dec there can typically be a lot of padding bits that get
+      //  dropped that will not be evaluated. That is not an error.
+      //if (siglist[count].getBase() == STILSignalBlock::UndefinedBase) {
+      // INSTEAD: This should perform the same check, but presumably faster:
+      if (count < sigListCnt) {
+        MSG(SEV_S,("There are remaining WFC's which weren't evaluated: %s  %s",
+                  wfcs.c_str(),wfcs_obj.getParseInfo().c_str() ));
+        MSG(NOID ,("Current signallist index: %d of %d",
+                  count, sigListCnt ));
+      }
       wfcs = "";  // cause while loop to stop
     }
 
   } // end of while loop until wfcs is empty
 
   //! Ensure the have matching # of events and # of signals
-  if (   (siglist.getCount() != p_eventlist->getCount())
+  if (   (sigListCnt != p_eventlist->getCount())
       && (!no_audits) ) {
 
     MSG(SEV_S,("Evaluation resulted in a mismatch in #signals(%d) and #events(%d).",
-              siglist.getCount(),p_eventlist->getCount()))
+              sigListCnt, p_eventlist->getCount()))
     MSG(NOID ,("WFCS: '%s'  %s",wfcs_obj.getValue().c_str(),wfcs_obj.getParseInfo().c_str()))
 
   }
@@ -1795,6 +1817,18 @@ void STILEvalEngine::setupProcedure(STILProcedure & pro,
 
         //! Expand out and \r constructs and get it to a pure
         wfcs = p_wfcs->expand();
+
+        //! Audit for a \l value which does not equal the wfcs length
+        //! When this happens, we'll need to deal with it but for now, when
+        //! the \l N value is identical to wfcs.size(), then things work 
+        //! properly
+        if (p_wfcs->getBackSlashLCount() != STILWFCS::UndefinedBackSlashL) {
+          if (p_wfcs->getBackSlashLCount() != wfcs.size()) {
+            MSG(SEV_T,("Unsupported \\l specification. Mismatch in length values: "
+                       "WFCS(%s) WFCS.size(%d) \\l.size(%d) %s", wfcs.c_str(), wfcs.size(),
+                       p_wfcs->getBackSlashLCount(), p_wfcs->getParseInfo().c_str()));
+          }
+        }
 
         //! For all scan data events associated with this signal
         for (i=0; i<wfcs.size(); i++) {
@@ -2083,6 +2117,18 @@ void STILEvalEngine::setupMacroDef(const STILMacroDef & md,
 
         //! Expand out and \r constructs and get it to a pure
         wfcs = p_wfcs->expand();
+
+        //! Audit for a \l value which does not equal the wfcs length
+        //! When this happens, we'll need to deal with it but for now, when
+        //! the \l N value is identical to wfcs.size(), then things work 
+        //! properly
+        if (p_wfcs->getBackSlashLCount() != STILWFCS::UndefinedBackSlashL) {
+          if (p_wfcs->getBackSlashLCount() != wfcs.size()) {
+            MSG(SEV_T,("Unsupported \\l specification. Mismatch in length values: "
+                       "WFCS(%s) WFCS.size(%d) \\l.size(%d) %s", wfcs.c_str(), wfcs.size(),
+                       p_wfcs->getBackSlashLCount(), p_wfcs->getParseInfo().c_str()));
+          }
+        }
 
         //! For all scan data events associated with this signal
         for (i=0; i<wfcs.size(); i++) {
@@ -2908,7 +2954,7 @@ LONG STILEvalEngine::clockType(LONG idx)  {
 #ifdef STIL_DEBUG
   //! If out of range, or no waveform table loaded then return FALSE
   if (idx >= m_wfArraySize)  {
-    MSG(SEV_S,("Out of range. Desired element[%d], acceptable range[0..%d] (findClocks/findScanClocks not called??)", idx, m_wfArraySize));
+    MSG(SEV_S,("Out of range. Desired element[%d], acceptable range[0..%d] (findClocks/findScanClocks not called?)", idx, m_wfArraySize));
     return NOT_A_CLOCK;
   }
   else {

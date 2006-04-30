@@ -14,8 +14,17 @@
  *
  * Modification Log:
  *     $Log$
- *     Revision 1.1  2006/01/10 18:53:40  joel1234567
- *     Initial revision
+ *     Revision 1.4  2006/03/02 22:43:35  joel1234567
+ *     Incorrectly formatted saved WFCS string value
+ *
+ *     Revision 1.3  2006/02/28 21:05:36  joel1234567
+ *     Added stub for \j
+ *
+ *     Revision 1.2  2006/01/27 16:58:32  joel1234567
+ *     Fixed some STIL grammar errors.
+ *
+ *     Revision 1.1.1.1  2006/01/10 18:53:40  joel1234567
+ *     Initial checkin
  *
  *
  *****************************************************************************/
@@ -230,7 +239,7 @@ LONG   SRC      = 0;
 %token _ENG_INTEGER _ENG_DOT _ENG_EXP _ENG_DOT_EXP
 %token _WFCS
 %token _POUND_SIGN
-%token _BKSLASH_W _BKSLASH_H _BKSLASH_H_WFCS _BKSLASH_D _BKSLASH_D_WFCS
+%token _BKSLASH_W _BKSLASH_H _BKSLASH_H_WFCS _BKSLASH_D _BKSLASH_D_WFCS _BKSLASH_J
 %token _BKSLASH_R_INT _BKSLASH_L_INT
 
 %token _STIL
@@ -1182,13 +1191,40 @@ scan_chain_stmt       : _ScanOutLength integer _SEMI
                         {
                           scan_chain.setScanCells(name_list);
                         }
-                      | _ScanIn  id _SEMI
+                      /*| _ScanIn  id _SEMI*/
+                      /* Updated, to allow bracketed signal names: */
+                      | _ScanIn  signal_name _SEMI
                         {
-                          scan_chain.setScanIn($2.name);
+                          /*scan_chain.setScanIn($2.name);*/
+                          sstring tmpName = $2.name;
+                          if ($2.idx1 != -1) {
+                            tmpName = tmpName + "[" + NUM_STR($2.idx1);
+                          }
+                          if ($2.idx2 != -1) {
+                            tmpName = tmpName + ".." + NUM_STR($2.idx2);
+                          }
+                          if ($2.idx1 != -1) {
+                            tmpName = tmpName + "]";
+                          }
+                          scan_chain.setScanIn(tmpName);
+
                         }
-                      | _ScanOut id _SEMI
+                      /* | _ScanOut id _SEMI */
+                      /* Updated, to allow bracketed signal names: */
+                      | _ScanOut signal_name _SEMI
                         {
-                          scan_chain.setScanOut($2.name);
+                          /*scan_chain.setScanOut($2.name);*/
+                          sstring tmpName = $2.name;
+                          if ($2.idx1 != -1) {
+                            tmpName = tmpName + "[" + NUM_STR($2.idx1);
+                          }
+                          if ($2.idx2 != -1) {
+                            tmpName = tmpName + ".." + NUM_STR($2.idx2);
+                          }
+                          if ($2.idx1 != -1) {
+                            tmpName = tmpName + "]";
+                          }
+                          scan_chain.setScanOut(tmpName);
                         }
                       | _ScanMasterClock
                         {
@@ -1500,12 +1536,18 @@ wfcs_block :            wfcs
                           wf_item.init();
                           p_block = &wf_item;
 
+                          wfcsItem.init();
+                          wfcsItem.setLineNumber(yylineno);
+                          wfcsItem.setFileName(stilgmr_curr_filename().c_str());
+                          wfcsItem.setEscapeType(STILWFCSItem::Undefined);
+                          wfcsItem.setValue($1);
 
                           /*wf_item.setWFCList($1);*/
                           wfcs_obj.init();
                           wfcs_obj.setLineNumber(yylineno);
                           wfcs_obj.setFileName(stilgmr_curr_filename().c_str());
-                          wfcs_obj.setValue($1);
+                          wfcs_obj.setValue($1); /* redundant with wfcsItem.setValue() ?? */
+                          wfcs_obj.addWFCSItem(wfcsItem);
 
                           wf_item.setWFCList(wfcs_obj);
                           el.init();
@@ -2222,7 +2264,7 @@ cat_spec_info_item    : id _EQ _SQUOTE
                           te.init();
                         }
                         time_expr _SQUOTE _SEMI
-                      | id _LCURLY spec_expr _RCURLY
+                      | id _LCURLY spec_exprs_opt  _RCURLY
                       | include
                       | annotation
                       | udb
@@ -2244,10 +2286,18 @@ var_spec_info_item    : id _EQ
                           te.init();
                         }
                         _SQUOTE time_expr _SQUOTE _SEMI
-                      | id _LCURLY spec_expr _RCURLY
+                      | id _LCURLY spec_exprs_opt _RCURLY
                       | include
                       | annotation
                       | udb
+                      ;
+
+spec_exprs_opt        : /* NONE  -- support empty blocks */
+                      | spec_exprs
+                      ;
+
+spec_exprs            : spec_expr
+                      | spec_exprs spec_expr
                       ;
 
 spec_expr             : _Min _SQUOTE
@@ -2265,7 +2315,7 @@ spec_expr             : _Min _SQUOTE
                           te.init();
                         }
                         time_expr _SQUOTE _SEMI
-                      | /* None */
+                      ;
 
 time_expr             : time_expr _PLUS   time_expr
                         {
@@ -2285,7 +2335,26 @@ time_expr             : time_expr _PLUS   time_expr
                         }
                       | _MINUS time_expr
                         {
-                          MSG(SEV_I,("\"-time_expr\" not yet supported. (line %d)",yylineno));
+                          /*
+                           * This is a negated time expr.
+                           * This is done in a bit of a "round-about" way here,
+                           * but since these time expr's
+                           * have a fairly limited support currently in our
+                           * API's, and this will work, it should be
+                           * acceptable for now. May want to make this a little
+                           * more elegant as this functionailty is developed
+                           * more in the future.
+                           *
+                           * At this point, the time expr (te) has already been
+                           *  set (below, in engineering_val).
+                           * Now we just need to grab the value that
+                           *  has been set and then
+                           *  negate it's value. (Yes, not so slick... but functional)
+                           */
+                          /*eng_num.init();*/                  /* unnecessary, with operator= following... */
+                          eng_num = ("-" + eng_num.getText()); /* set stilnum to negated version of its current value */
+                          te.init();                           /* re-init */
+                          te.addNumber(eng_num);               /* add the negated value */
                         }
                       | _AT_SIGN time_expr
                         {
@@ -2833,6 +2902,10 @@ vec_data_item         : wfcs   /* may be wfcs, hexdigits, or integer */
                           wfcsItem.setValue(string(wfcs.substr(2)));
                           wfcs_obj.addWFCSItem(wfcsItem);
                         }
+                      | _BKSLASH_J
+                        {
+                          MSG(SEV_E,("Unsupported STIL statement '\\j'"));
+                        }
                       | _BKSLASH_D_WFCS integer
                         {
                           wfcs += $1;
@@ -2848,7 +2921,8 @@ vec_data_item         : wfcs   /* may be wfcs, hexdigits, or integer */
                       | _BKSLASH_R_INT wfcs
                         {
                           wfcs += "\\r";
-                          wfcs += $1;
+                          wfcs += NUM_STR($1);
+                          wfcs += " ";
                           wfcs += $2;
 
                           wfcsItem.init();

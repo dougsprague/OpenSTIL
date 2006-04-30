@@ -14,8 +14,20 @@
  *
  * Modification Log:
  *     $Log$
- *     Revision 1.1  2006/01/10 18:53:39  joel1234567
- *     Initial revision
+ *     Revision 1.5  2006/04/10 13:10:05  joel1234567
+ *     Added dummy eval when no pattern block exists
+ *
+ *     Revision 1.4  2006/02/28 21:05:00  joel1234567
+ *     Fixed problem evaluating signals arrays arranged in decreasing order
+ *
+ *     Revision 1.3  2006/02/04 21:02:15  dsprague
+ *     Fix stileval processing broken from previous segmentation fault fix
+ *
+ *     Revision 1.2  2006/02/02 01:45:58  dsprague
+ *     Fix segmentation faults related to no PatternExec in the STIL stream
+ *
+ *     Revision 1.1.1.1  2006/01/10 18:53:39  joel1234567
+ *     Initial checkin
  *
  *
  *****************************************************************************/
@@ -23,7 +35,7 @@
 #include "stilcom.h"
 #include "stilcomstr.h"
 #include "stil.h"          // STIL interface
-#include "stileval.h"     // STIL truthtable interface
+#include "stileval.h"      // STIL truthtable interface
 #include "stil.h"          // STIL interface
 
 #include "stilvectorblock.h"
@@ -94,45 +106,6 @@ int main(LONG argc, char *argv[])
 ///////////////////////////////////////////////////////////////////////////////
 // Iterate thru high-level STIL blocks to locate the desired STIL Pattern block
 ///////////////////////////////////////////////////////////////////////////////
-//STILPattern* stilevalGetPattern(const sstring & patternName, const STIL & stilobj)
-//{
-//
-//  TRACEID("stilevalGetPattern",SEV_2);
-//
-//  // Setup an overall iterator for the entire STIL file
-//  STIL::ConstIterator stilIter;
-//
-//  // Get an instance
-//  stilIter = stilobj.constIterator();
-//
-//  sstring quotedPatternName = "\"" + patternName + "\"";
-//
-//  // Iterate through top-level STIL blocks in STIL object until named block
-//  //   is located
-//  while (stilIter.isValid()) {
-//    if ( ((*stilIter).getType() == STIL::Pattern) &&
-//         ((*stilIter).getName() == patternName) )
-//    {
-//      return ((STILPattern*)(&(*stilIter)));
-//    }
-//    else if ( ((*stilIter).getType() == STIL::Pattern) &&
-//              ((*stilIter).getName() == quotedPatternName) )
-//    {
-//      MSG(SEV_I,("Found matching pattern name in quotes (%s == %s).", patternName.c_str(), quotedPatternName.c_str()));
-//      globals.options.patName = quotedPatternName;
-//      return ((STILPattern*)(&(*stilIter)));
-//    }
-//
-//    stilIter++;   // iterate to next STIL block entry
-//  }
-//
-//  return NULL;
-//
-//}
-
-///////////////////////////////////////////////////////////////////////////////
-// Iterate thru high-level STIL blocks to locate the desired STIL Pattern block
-///////////////////////////////////////////////////////////////////////////////
 STILPattern* stilevalGetPattern(LONG patNum, const STIL & stilobj)
 {
 
@@ -159,7 +132,6 @@ STILPattern* stilevalGetPattern(LONG patNum, const STIL & stilobj)
       //ignore the pattern number if name specified
       if (globals.options.patName != "") {
         if (globals.options.patName == (*stilIter).getName()) {
-          //MSG(SEV_I,("MATCH! (%s == %s)", globals.options.patName.c_str(), quotedPatternName.c_str() ));
           done = true;
           return ((STILPattern*)(&(*stilIter)));
         }
@@ -208,14 +180,11 @@ void  stilevalMain()
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-// Iterate thru the Pattern block statements, evaluating vector statements
+// Process an individual Pattern block statement
 ///////////////////////////////////////////////////////////////////////////////
-void stilevalProcessPatternBlock(const STILPatternBlock * pPatternBlock,
-                                 LONG maxEnvIdx)
+void stilevalProcessPatternBlockStatement(const STILEntity & stmt)
 {
-  TRACEID("stilevalProcessPatternBlock",SEV_2);
-
-  STILPatternBlock::ConstIterator  patternIter;
+  TRACEID("stilevalProcessPatternBlockStatement",SEV_2);
 
   const STILLoop*       pLoop;
   const STILShift*      pShift;
@@ -227,17 +196,172 @@ void stilevalProcessPatternBlock(const STILPatternBlock * pPatternBlock,
 
   LONG                  shiftCnt;
 
+
+  //! Determine the STIL entity type and process accordingly
+  switch (stmt.getType()) {
+    case STIL::Ann         :
+    case STIL::Stop          :
+    case STIL::IddqTestPoint :
+    case STIL::Goto          :
+    case STIL::BreakPoint    :
+    case STIL::UserKeywords  :
+    case STIL::UserStatement :
+    case STIL::UserBlock     :
+    case STIL::Fixed         :
+            // ignore these blocks in this example
+            break;
+
+    case STIL::WaveformTableRef : // reference to waveformtable to load
+            // Load waveformtable reference into the eval engine for timing eval's
+            globals.pCurrEE->loadWaveformTable(stmt.getValue());
+            break;
+
+    case STIL::Vector        : // "V {...}" block
+            stilevalProcessVectorBlock((const STILVectorBlock*)&stmt);
+            break;
+
+    case STIL::Loop          : // "Loop NNN {...}" block
+            if (globals.options.createTTFile) {
+              fprintf(globals.pCurrTTFile, "%*sloop {\n", globals.indentation, " ");
+              globals.indentation+=2;
+            }
+
+            pLoop = (const STILLoop*)&stmt;
+            stilevalProcessSubPatternBlock(pLoop);
+
+            if (globals.options.createTTFile) {
+              globals.indentation-=2;
+              fprintf(globals.pCurrTTFile, "%*s} // loop end\n", globals.indentation, " ");
+            }
+            break;
+
+    case STIL::Shift         : // scan "Shift {...}" block
+            if (globals.options.createTTFile) {
+              fprintf(globals.pCurrTTFile, "%*sshift {\n", globals.indentation, " ");
+              globals.indentation+=2;
+            }
+
+            pShift = (const STILShift*)&stmt;
+            shiftCnt = pShift->getCount();
+            if (shiftCnt == -1) {
+              MSG(SEV_T,("No scan data in the scan matrix."));
+            }
+            //! Loop explicitly over all entries in this shift block
+            for (LONG i=0; i < shiftCnt; i++) {
+              //! Call the common pattern block processing code
+              stilevalProcessSubPatternBlock(pShift);
+            }
+
+            if (globals.options.createTTFile) {
+              globals.indentation-=2;
+              fprintf(globals.pCurrTTFile, "%*s} // shift end\n", globals.indentation, " ");
+            }
+            break;
+
+    case STIL::Call          : // procedure "Call <proc> {...}" block
+
+           if (globals.options.createTTFile) {
+              fprintf(globals.pCurrTTFile, "%*sproc {\n", globals.indentation, " ");
+              globals.indentation+=2;
+            }
+
+            pCall = (const STILCall*)&stmt;
+            // Setup for the procedure call in the evaluator
+            pProc = globals.pCurrEE->callProcedure(*pCall);
+            stilevalProcessSubPatternBlock(pProc);
+
+            if (globals.options.createTTFile) {
+              globals.indentation-=2;
+              fprintf(globals.pCurrTTFile, "%*s} // proc end\n", globals.indentation, " ");
+            }
+
+            // Setup for procedure return in the evaluator-
+            // When returning from a Procedure block, all vector states must be
+            //  returned to their pre-Procedure call state. To accomplish this,
+            //  the evaluator returns a STIL "Condition" statement so that the
+            //  pins can be "conditioned" back to a pre-Procedure-call state in
+            //  any evaluator consumers.
+            pCond = globals.pCurrEE->returnProcedure();
+
+            if (globals.options.createTTFile) {
+              fprintf(globals.pCurrTTFile, "%*sproc_return_condition {\n", globals.indentation, " ");
+              globals.indentation+=2;
+            }
+
+            // Process the returned Condition state to reset pins in the consumer
+            stilevalProcessVectorBlock(pCond);
+
+            if (globals.options.createTTFile) {
+              globals.indentation-=2;
+              fprintf(globals.pCurrTTFile, "%*s} // proc_return_condition end\n", globals.indentation, " ");
+            }
+            break;
+
+    case STIL::Macro         : // Macrodef call "Macro <macro> {...}" block
+
+            if (globals.options.createTTFile) {
+              fprintf(globals.pCurrTTFile, "%*smacro {\n", globals.indentation, " ");
+              globals.indentation+=2;
+            }
+
+            pMacro    = (const STILMacro*)&stmt;
+            // Setup for the Macro call in the evaluator
+            pMacroDef = globals.pCurrEE->callMacroDef(*pMacro);
+            stilevalProcessSubPatternBlock(pMacroDef);
+
+            if (globals.options.createTTFile) {
+              globals.indentation-=2;
+              fprintf(globals.pCurrTTFile, "%*s} // macro end\n", globals.indentation, " ");
+            }
+
+            // Setup for Macro return in the evaluator-
+            // Unlike Procedure Call's, vector states do not need to be reset.
+            // Any pinstates modified in the Macro are preserved after Macro processing.
+            globals.pCurrEE->returnMacroDef();
+            break;
+
+    case STIL::Condition     : // "Condition {...}" block
+            // Doesnt specify a vector to be applied, but rather specifies
+            //  pinstates to initialize the current vector states.
+            if (globals.options.createTTFile) {
+              fprintf(globals.pCurrTTFile, "%*scondition {\n", globals.indentation, " ");
+              globals.indentation+=2;
+            }
+
+            pCond = (const STILCondition*)&stmt;
+            stilevalProcessVectorBlock(pCond);
+
+            if (globals.options.createTTFile) {
+              globals.indentation-=2;
+              fprintf(globals.pCurrTTFile, "%*s} // end condition\n", globals.indentation, " ");
+            }
+            break;
+
+  } // end switch
+
+}
+
+
+///////////////////////////////////////////////////////////////////////////////
+// Iterate thru the Pattern block statements, evaluating vector statements
+// NOTE: This if for only primary Pattern block statement in STIL, not Macros/Proc
+///////////////////////////////////////////////////////////////////////////////
+void stilevalProcessPatternBlock(const STILPatternBlock * pPatternBlock,
+                                 LONG maxEnvIdx)
+{
+  TRACEID("stilevalProcessPatternBlock",SEV_2);
+
+  STILPatternBlock::ConstIterator  patternIter;
+
   patternIter = pPatternBlock->constIterator();
 
   LONG envsToProcess = maxEnvIdx;
-  if (maxEnvIdx == 0) envsToProcess = 1;
-
 
   // While there is valid pattern data to process
-  while (patternIter.isValid())
-  {
-    for (LONG eeNum = 0; eeNum < envsToProcess; ++eeNum)
-    {
+  while (patternIter.isValid())  {
+
+    for (LONG eeNum = 0; eeNum < envsToProcess; ++eeNum) {
+
       // Use the env in the array. Otherwise, use the currently set env (for
       //  something like macro or proc)
       if (maxEnvIdx != 0) {
@@ -247,150 +371,34 @@ void stilevalProcessPatternBlock(const STILPatternBlock * pPatternBlock,
         }
       }
 
-      //! Determine the STIL entity type and process accordingly
-      switch ((*patternIter).getType()) {
-        case STIL::Ann           :
-        case STIL::Stop          :
-        case STIL::IddqTestPoint :
-        case STIL::Goto          :
-        case STIL::BreakPoint    :
-        case STIL::UserKeywords  :
-        case STIL::UserStatement :
-        case STIL::UserBlock     :
-        case STIL::Fixed         :
-          // ignore these blocks in this example
-          break;
+      // Process this pattern block statement
+      stilevalProcessPatternBlockStatement(*patternIter);
 
-        case STIL::WaveformTableRef : // reference to waveformtable to load
-           // Load waveformtable reference into the eval engine for timing eval's
-           globals.pCurrEE->loadWaveformTable((*patternIter).getValue());
-          break;
-
-        case STIL::Vector        : // "V {...}" block
-          stilevalProcessVectorBlock((const STILVectorBlock*)&(*patternIter));
-          break;
-
-        case STIL::Loop          : // "Loop NNN {...}" block
-          if (globals.options.createTTFile) {
-            fprintf(globals.pCurrTTFile, "%*sloop {\n", globals.indentation, " ");
-            globals.indentation+=2;
-          }
-
-          pLoop = (const STILLoop*)&(*patternIter);
-          stilevalProcessPatternBlock(pLoop, 0);
-
-          if (globals.options.createTTFile) {
-            globals.indentation-=2;
-            fprintf(globals.pCurrTTFile, "%*s} // loop end\n", globals.indentation, " ");
-          }
-          break;
-
-        case STIL::Shift         : // scan "Shift {...}" block
-          if (globals.options.createTTFile) {
-            fprintf(globals.pCurrTTFile, "%*sshift {\n", globals.indentation, " ");
-            globals.indentation+=2;
-          }
-
-          pShift = (const STILShift*)&(*patternIter);
-          shiftCnt = pShift->getCount();
-          if (shiftCnt == -1) {
-            MSG(SEV_T,("No scan data in the scan matrix."));
-          }
-          //! Loop explicitly over all entries in this shift block
-          for (LONG i=0; i < shiftCnt; i++) {
-            //! Call the common pattern block processing code
-            stilevalProcessPatternBlock(pShift, 0);
-          }
-
-          if (globals.options.createTTFile) {
-            globals.indentation-=2;
-            fprintf(globals.pCurrTTFile, "%*s} // shift end\n", globals.indentation, " ");
-          }
-          break;
-
-        case STIL::Call          : // procedure "Call <proc> {...}" block
-
-          if (globals.options.createTTFile) {
-            fprintf(globals.pCurrTTFile, "%*sproc {\n", globals.indentation, " ");
-            globals.indentation+=2;
-          }
-
-          pCall = (const STILCall*)&(*patternIter);
-          // Setup for the procedure call in the evaluator
-          pProc = globals.pCurrEE->callProcedure(*pCall);
-          stilevalProcessPatternBlock(pProc, 0);
-
-          if (globals.options.createTTFile) {
-            globals.indentation-=2;
-            fprintf(globals.pCurrTTFile, "%*s} // proc end\n", globals.indentation, " ");
-          }
-
-          // Setup for procedure return in the evaluator-
-          // When returning from a Procedure block, all vector states must be
-          //  returned to their pre-Procedure call state. To accomplish this,
-          //  the evaluator returns a STIL "Condition" statement so that the
-          //  pins can be "conditioned" back to a pre-Procedure-call state in
-          //  any evaluator consumers.
-          pCond = globals.pCurrEE->returnProcedure();
-
-          if (globals.options.createTTFile) {
-            fprintf(globals.pCurrTTFile, "%*sproc_return_condition {\n", globals.indentation, " ");
-            globals.indentation+=2;
-          }
-
-          // Process the returned Condition state to reset pins in the consumer
-          stilevalProcessVectorBlock(pCond);
-
-          if (globals.options.createTTFile) {
-            globals.indentation-=2;
-            fprintf(globals.pCurrTTFile, "%*s} // proc_return_condition end\n", globals.indentation, " ");
-          }
-          break;
-
-        case STIL::Macro         : // Macrodef call "Macro <macro> {...}" block
-
-          if (globals.options.createTTFile) {
-            fprintf(globals.pCurrTTFile, "%*smacro {\n", globals.indentation, " ");
-            globals.indentation+=2;
-          }
-
-          pMacro    = (const STILMacro*)&(*patternIter);
-          // Setup for the Macro call in the evaluator
-          pMacroDef = globals.pCurrEE->callMacroDef(*pMacro);
-          stilevalProcessPatternBlock(pMacroDef, 0);
-
-          if (globals.options.createTTFile) {
-            globals.indentation-=2;
-            fprintf(globals.pCurrTTFile, "%*s} // macro end\n", globals.indentation, " ");
-          }
-
-          // Setup for Macro return in the evaluator-
-          // Unlike Procedure Call's, vector states do not need to be reset.
-          // Any pinstates modified in the Macro are preserved after Macro processing.
-          globals.pCurrEE->returnMacroDef();
-          break;
-
-        case STIL::Condition     : // "Condition {...}" block
-          // Doesnt specify a vector to be applied, but rather specifies
-          //  pinstates to initialize the current vector states.
-          if (globals.options.createTTFile) {
-            fprintf(globals.pCurrTTFile, "%*scondition {\n", globals.indentation, " ");
-            globals.indentation+=2;
-          }
-
-          pCond = (const STILCondition*)&(*patternIter);
-          stilevalProcessVectorBlock(pCond);
-
-          if (globals.options.createTTFile) {
-            globals.indentation-=2;
-            fprintf(globals.pCurrTTFile, "%*s} // end condition\n", globals.indentation, " ");
-          }
-          //stilevalProcessCondition((const STILCondition*)&(*patternIter));
-          break;
-
-      } // end switch
 
     } // end for all eval engines
+
+    patternIter++;    // iterate to next Pattern block entity
+
+  } // end while loop through pattern block
+
+}
+
+///////////////////////////////////////////////////////////////////////////////
+// Iterate thru a Sub Pattern block -- Macros, Procedures, Loops,...
+///////////////////////////////////////////////////////////////////////////////
+void stilevalProcessSubPatternBlock(const STILPatternBlock * pPatternBlock)
+{
+  TRACEID("stilevalProcessPatternBlock",SEV_2);
+
+  STILPatternBlock::ConstIterator  patternIter;
+
+  patternIter = pPatternBlock->constIterator();
+
+  // While there is valid pattern data to process
+  while (patternIter.isValid())   {
+
+    // Process this pattern block statement
+    stilevalProcessPatternBlockStatement(*patternIter);
 
     patternIter++;    // iterate to next Pattern block entity
 
@@ -494,6 +502,19 @@ void stilevalProcessPatterns(STIL & stilobj)
   //  stilevalProcessPatternBlock(pPattern, 1);
   //}
 
+  // If no patterns existed, no environment was ever loaded so very little
+  //  validation occurred on the data in the file. We need to create a dummy
+  //  environment in that case, so that whatever data did exist can be at least
+  //  somewhat verified (doing whatever default validation occurs during the
+  //  environment load).
+  if (patIdx == 0) {
+    MSG(SEV_I,("There were no Pattern blocks in the file. Creating a dummy evaluator to validate file contents..."));
+    pEE = new STILEvalEngine();
+    pEE->init(&stilobj);  // loads any global data, and verifies it's integrity
+    delete pEE;
+  }
+
+
 } // end process patterns
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -544,8 +565,8 @@ void stilevalProcessVectorItem(const STILVectorItem *pVecItem)
 {
   TRACEID("stilevalProcessVectorItem",SEV_2);
 
-  const STILSignalList      * sigList;   // ptr to the returned list of signals
-  const STILVectorEventList * eventlist; // ptr to the returned list of vector events
+  const STILSignalList      * pSigList;   // ptr to the returned list of signals
+  const STILVectorEventList * pEventList; // ptr to the returned list of vector events
   const STILWFCS            * pWFCSObj;  // the WFCS associated with the sigrefexpr
   sstring  sigexp = "";                  // The current sigref expression
   LONG sigCnt;                           // # signals in the signal list
@@ -556,42 +577,49 @@ void stilevalProcessVectorItem(const STILVectorItem *pVecItem)
   sigexp = (pVecItem->getSigRefExpr() )->getText();
 
   // Get a pointer to the list of signals for the sigrefexpr in the loaded envaluator
-  sigList = globals.pCurrEE->evalSigRefExpr(*(pVecItem->getSigRefExpr()));
+  pSigList = globals.pCurrEE->evalSigRefExpr(*(pVecItem->getSigRefExpr()));
 
   // Get this vector's WFCS data
   pWFCSObj = pVecItem->getWFCS();
 
   // Get a pointer to the list of vector events in this evaluator for the signal list
-  eventlist = globals.pCurrEE->evalWFCS(*pWFCSObj,(*sigList));
-
+  pEventList = globals.pCurrEE->evalWFCS(*pWFCSObj,(*pSigList));
 
   // If creating an output file
   if (globals.options.createTTFile) {
 
-    // How many signals are there on the siglist
-    sigCnt = sigList->getCount();
+    // Make sure there were no errors during evalWFCS.
+    // If there were, the #sigs!=#events
+    if (pEventList->getCount() == pSigList->getCount()) {
+      // How many signals are there on the siglist
+      sigCnt = pSigList->getCount();
 
-    // For the number of signals in the signalist
-    for (LONG i=0; i<sigCnt; i++) {
+      // For the number of signals in the signalist
+      for (LONG i=0; i<sigCnt; i++) {
 
-      // Get a signal name
-      sigName   = (*sigList)[i].getName();
-      // Output the signal name
-      fprintf(globals.pCurrTTFile, "%*s%s->", globals.indentation, " ", sigName.c_str());
+        // Get a signal name
+        sigName   = (*pSigList)[i].getName();
+        // Output the signal name
+        fprintf(globals.pCurrTTFile, "%*s%s->", globals.indentation, " ", sigName.c_str());
 
-      // For each of the events defined for a WFC:
-      LONG numEvents = (*eventlist)[i].getCount();
-      for (LONG numEvent=1; numEvent <= numEvents; ++numEvent)  {
+        // For each of the events defined for a WFC:
+        LONG numEvents = (*pEventList)[i].getCount();
+        for (LONG numEvent=1; numEvent <= numEvents; ++numEvent)  {
 
-        // Get the event for this signal
-        genEvent = (*eventlist)[i].getEvent(numEvent);
+          // Get the event for this signal
+          genEvent = (*pEventList)[i].getEvent(numEvent);
 
-        // Output the event
-        fprintf(globals.pCurrTTFile, "%c@%s,",
-                stilEventMapToChar(genEvent),
-                (*eventlist)[i].getTime(numEvent).eval().getText().c_str());
+          // Output the event
+          fprintf(globals.pCurrTTFile, "%c@%s,",
+                  stilEventMapToChar(genEvent),
+                  (*pEventList)[i].getTime(numEvent).eval().getText().c_str());
+        }
+        fprintf(globals.pCurrTTFile, "\n");
       }
-      fprintf(globals.pCurrTTFile, "\n");
+    }
+    // Errors inside evalWFCS- mismatched #sigs and #events
+    else {
+      MSG(NOID,("* Ignoring invalid WFCS evaluation."));
     }
   }
 }

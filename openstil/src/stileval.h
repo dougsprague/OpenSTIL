@@ -14,8 +14,11 @@
  *
  * Modification Log:
  *     $Log$
- *     Revision 1.1  2006/01/10 18:53:40  joel1234567
- *     Initial revision
+ *     Revision 1.2  2006/02/04 21:02:16  dsprague
+ *     Fix stileval processing broken from previous segmentation fault fix
+ *
+ *     Revision 1.1.1.1  2006/01/10 18:53:40  joel1234567
+ *     Initial checkin
  *
  *
  *****************************************************************************/
@@ -49,7 +52,9 @@ typedef struct {
 
 void  stilevalMain();
 void stilevalProcessPatterns(STIL & stilobj);
+void stilevalProcessSubPatternBlock(const STILPatternBlock * pPatternBlock);
 void stilevalProcessPatternBlock(const STILPatternBlock * pPatternBlock, LONG maxEnvIdx);
+void stilevalProcessPatternBlockStatement(const STILEntity & stmt);
 void stilevalProcessVectorBlock(const STILVectorBlock *pVecBlock);
 void stilevalProcessVectorItem(const STILVectorItem *pVecItem);
 

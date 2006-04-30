@@ -1,0 +1,207 @@
+ macro {
+  condition {
+    vec {
+    scanIn1->D@0ns,
+    scanIn2->D@0ns,
+    piPin->D@0ns,
+    masterClk->D@0ns,U@50ns,D@80ns,
+    scanClk->D@0ns,
+    scanOut1->X@0ns,
+    scanOut2->X@0ns,
+    poPin->X@0ns,
+    } // end vec
+  } // end condition
+  vec {
+  piPin->U@0ns,
+  } // end vec
+ } // macro end
+ proc {
+  condition {
+    vec {
+    scanIn1->D@0ns,
+    scanIn2->D@0ns,
+    piPin->D@0ns,
+    masterClk->D@0ns,
+    scanClk->D@0ns,U@20ns,D@30ns,
+    scanOut1->X@0ns,X@25ns,
+    scanOut2->X@0ns,X@25ns,
+    poPin->X@0ns,X@25ns,
+    } // end vec
+  } // end condition
+  vec {
+  piPin->U@0ns,
+  } // end vec
+  shift {
+    vec {
+    scanIn1->D@0ns,
+    scanIn2->D@0ns,
+    scanOut1->X@0ns,X@25ns,
+    scanOut2->X@0ns,X@25ns,
+    } // end vec
+    vec {
+    scanIn1->U@0ns,
+    scanIn2->D@0ns,
+    scanOut1->X@0ns,X@25ns,
+    scanOut2->X@0ns,X@25ns,
+    } // end vec
+    vec {
+    scanIn1->D@0ns,
+    scanIn2->U@0ns,
+    scanOut1->X@0ns,X@25ns,
+    scanOut2->X@0ns,X@25ns,
+    } // end vec
+    vec {
+    scanIn1->U@0ns,
+    scanIn2->U@0ns,
+    scanOut1->X@0ns,X@25ns,
+    scanOut2->X@0ns,X@25ns,
+    } // end vec
+    vec {
+    scanIn1->D@0ns,
+    scanIn2->D@0ns,
+    scanOut1->X@0ns,X@25ns,
+    scanOut2->X@0ns,X@25ns,
+    } // end vec
+    vec {
+    scanIn1->U@0ns,
+    scanIn2->D@0ns,
+    scanOut1->X@0ns,X@25ns,
+    scanOut2->X@0ns,X@25ns,
+    } // end vec
+    vec {
+    scanIn1->D@0ns,
+    scanIn2->U@0ns,
+    scanOut1->X@0ns,X@25ns,
+    scanOut2->X@0ns,X@25ns,
+    } // end vec
+    vec {
+    scanIn1->U@0ns,
+    scanIn2->U@0ns,
+    scanOut1->X@0ns,X@25ns,
+    scanOut2->X@0ns,X@25ns,
+    } // end vec
+    vec {
+    scanIn1->D@0ns,
+    scanIn2->D@0ns,
+    scanOut1->X@0ns,X@25ns,
+    scanOut2->X@0ns,X@25ns,
+    } // end vec
+    vec {
+    scanIn1->U@0ns,
+    scanIn2->D@0ns,
+    scanOut1->X@0ns,X@25ns,
+    scanOut2->X@0ns,X@25ns,
+    } // end vec
+  } // shift end
+ } // proc end
+ proc_return_condition {
+  vec {
+  scanIn1->D@0ns,
+  scanIn2->D@0ns,
+  scanOut1->X@0ns,
+  scanOut2->X@0ns,
+  masterClk->D@0ns,U@50ns,D@80ns,
+  scanClk->D@0ns,
+  piPin->U@0ns,
+  poPin->X@0ns,
+  } // end vec
+ } // proc_return_condition end
+ vec {
+ piPin->U@0ns,
+ poPin->X@0ns,L@40ns,
+ } // end vec
+ vec {
+ piPin->U@0ns,
+ poPin->X@0ns,H@40ns,
+ } // end vec
+ proc {
+  condition {
+    vec {
+    scanIn1->D@0ns,
+    scanIn2->D@0ns,
+    piPin->D@0ns,
+    masterClk->D@0ns,
+    scanClk->D@0ns,U@20ns,D@30ns,
+    scanOut1->X@0ns,X@25ns,
+    scanOut2->X@0ns,X@25ns,
+    poPin->X@0ns,X@25ns,
+    } // end vec
+  } // end condition
+  vec {
+  piPin->U@0ns,
+  } // end vec
+  shift {
+    vec {
+    scanIn1->D@0ns,
+    scanIn2->D@0ns,
+    scanOut1->X@0ns,L@25ns,
+    scanOut2->X@0ns,L@25ns,
+    } // end vec
+    vec {
+    scanIn1->D@0ns,
+    scanIn2->D@0ns,
+    scanOut1->X@0ns,H@25ns,
+    scanOut2->X@0ns,L@25ns,
+    } // end vec
+    vec {
+    scanIn1->D@0ns,
+    scanIn2->D@0ns,
+    scanOut1->X@0ns,L@25ns,
+    scanOut2->X@0ns,H@25ns,
+    } // end vec
+    vec {
+    scanIn1->D@0ns,
+    scanIn2->D@0ns,
+    scanOut1->X@0ns,H@25ns,
+    scanOut2->X@0ns,H@25ns,
+    } // end vec
+    vec {
+    scanIn1->D@0ns,
+    scanIn2->D@0ns,
+    scanOut1->X@0ns,L@25ns,
+    scanOut2->X@0ns,L@25ns,
+    } // end vec
+    vec {
+    scanIn1->D@0ns,
+    scanIn2->D@0ns,
+    scanOut1->X@0ns,H@25ns,
+    scanOut2->X@0ns,L@25ns,
+    } // end vec
+    vec {
+    scanIn1->D@0ns,
+    scanIn2->D@0ns,
+    scanOut1->X@0ns,L@25ns,
+    scanOut2->X@0ns,H@25ns,
+    } // end vec
+    vec {
+    scanIn1->D@0ns,
+    scanIn2->D@0ns,
+    scanOut1->X@0ns,H@25ns,
+    scanOut2->X@0ns,H@25ns,
+    } // end vec
+    vec {
+    scanIn1->D@0ns,
+    scanIn2->D@0ns,
+    scanOut1->X@0ns,L@25ns,
+    scanOut2->X@0ns,L@25ns,
+    } // end vec
+    vec {
+    scanIn1->D@0ns,
+    scanIn2->D@0ns,
+    scanOut1->X@0ns,H@25ns,
+    scanOut2->X@0ns,L@25ns,
+    } // end vec
+  } // shift end
+ } // proc end
+ proc_return_condition {
+  vec {
+  scanIn1->D@0ns,
+  scanIn2->D@0ns,
+  scanOut1->X@0ns,
+  scanOut2->X@0ns,
+  masterClk->D@0ns,U@50ns,D@80ns,
+  scanClk->D@0ns,
+  piPin->U@0ns,
+  poPin->X@0ns,H@40ns,
+  } // end vec
+ } // proc_return_condition end

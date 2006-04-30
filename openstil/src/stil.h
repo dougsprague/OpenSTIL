@@ -14,8 +14,11 @@
  *
  * Modification Log:
  *     $Log$
- *     Revision 1.1  2006/01/10 18:53:40  joel1234567
- *     Initial revision
+ *     Revision 1.2  2006/04/10 13:11:45  joel1234567
+ *     removed duplicate m_filename
+ *
+ *     Revision 1.1.1.1  2006/01/10 18:53:40  joel1234567
+ *     Initial checkin
  *
  *
  *****************************************************************************/
@@ -226,7 +229,8 @@ class STIL : public STILBlock {
 
     //----------------------- private members --------------------------------
 
-    sstring                 m_filename;          // Name of STIL file
+    // duplicate of stilentity value:
+    //sstring                 m_filename;          // Name of STIL file
     OPENMODE               m_openmode;          // Open mode for the fstream
     FILE                  *m_pFile;            // File stream ptr for STIL file.
     static bool            m_openedThreaded;   // Have we already opened as threaded

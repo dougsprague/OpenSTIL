@@ -14,8 +14,11 @@
  *
  * Modification Log:
  *     $Log$
- *     Revision 1.1  2006/01/10 18:53:40  joel1234567
- *     Initial revision
+ *     Revision 1.2  2006/04/10 13:10:55  joel1234567
+ *     Get currently loaded timing entity instead of just timing name
+ *
+ *     Revision 1.1.1.1  2006/01/10 18:53:40  joel1234567
+ *     Initial checkin
  *
  *
  *****************************************************************************/
@@ -173,7 +176,9 @@ class STILEvalEngine  {
   LONG                        getScanLength(LONG idx);
 
   // - Return the current Timing block name
-  const sstring& getTimingName();
+  //const sstring& getTimingName() const;
+  // - Return the current Timing block
+  const STILTiming * getTiming() const;
 
   // - Member function to find pins which are potentially clocks
   void findClocks();
@@ -348,6 +353,7 @@ inline   BOOLEAN                     STILEvalEngine::isScanOut(LONG idx) { retur
   // - Return the overriding scan length of a given signal
 inline   LONG                        STILEvalEngine::getScanLength(LONG idx) { return m_scanlenArray[idx]; }
 
+
 //--------------------------------------------------------------------------
 //!
 //!\brief
@@ -357,7 +363,7 @@ inline   LONG                        STILEvalEngine::getScanLength(LONG idx) { r
 //!\return
 //!
 //--------------------------------------------------------------------------
-  // - Return the current Timing block name
-inline   const sstring& STILEvalEngine::getTimingName()  { return m_currTimName; }
+//inline   const sstring& STILEvalEngine::getTimingName() const { return m_currTimName; }
+inline const STILTiming * STILEvalEngine::getTiming() const { return (m_pTiming); }
 
 #endif

@@ -14,8 +14,20 @@
  *
  * Modification Log:
  *     $Log$
- *     Revision 1.1  2006/01/10 18:53:41  joel1234567
- *     Initial revision
+ *     Revision 1.5  2006/04/28 05:24:56  dsprague
+ *     * Finish off support for backslash L functionality
+ *
+ *     Revision 1.4  2006/02/22 21:55:54  joel1234567
+ *     Fixed vector processing error
+ *
+ *     Revision 1.3  2006/02/22 20:43:51  joel1234567
+ *     segfault due to missing c_str() in err msg
+ *
+ *     Revision 1.2  2006/02/20 13:34:22  dsprague
+ *     Support backslash l in WFCS objects
+ *
+ *     Revision 1.1.1.1  2006/01/10 18:53:41  joel1234567
+ *     Initial checkin
  *
  *
  *****************************************************************************/
@@ -38,7 +50,8 @@ using std::vector;
 //------------------------------------------------------------------
 STILWFCS::STILWFCS()
 : STILEntity(STILEntity::WFCS),
-  m_WFCItemList()
+  m_WFCItemList(),
+  m_backSlashLCount(UndefinedBackSlashL)
 {
   TRACEID("STILWFCS::STILWFCS_ctor",SEV_4);
 }
@@ -54,7 +67,8 @@ STILWFCS::STILWFCS()
 //-------------------------------------------------------------------
 STILWFCS::STILWFCS(const STILWFCS & w)
 : STILEntity(w),
-  m_WFCItemList(w.m_WFCItemList)
+  m_WFCItemList(w.m_WFCItemList),
+  m_backSlashLCount(w.m_backSlashLCount)
 {
   TRACEID("STILWFCS::STILWFCS_copyctor",SEV_4);
 }
@@ -87,7 +101,8 @@ STILWFCS & STILWFCS::operator=(const STILWFCS & w)
   TRACEID("STILWFCS::operator=",SEV_4);
 
   STILEntity::operator=(w);
-  m_WFCItemList = w.m_WFCItemList;
+  m_WFCItemList     = w.m_WFCItemList;
+  m_backSlashLCount = w.m_backSlashLCount;
 
   return *this;
 }
@@ -108,6 +123,7 @@ void STILWFCS::init()
   STILEntity::init(STILEntity::WFCS);
   setValue("");
   m_WFCItemList.clear();
+  m_backSlashLCount = UndefinedBackSlashL;
 
 }
 
@@ -126,27 +142,33 @@ const sstring STILWFCS::expand(void) const  {
   vector<STILWFCSItem>::const_iterator  iter(m_WFCItemList.begin());
   vector<STILWFCSItem>::const_iterator  last_iter(m_WFCItemList.end());
   sstring expanded = "";
-  static BOOLEAN  msgflag(false);
+  STILWFCSItem::STILESC_TYPE escType;
 
   while (iter != last_iter)  {
-    if ((*iter).getEscapeType() != STILWFCSItem::DBC) {
-      expanded += (*iter).expandRepeat();
-    }
-    else {
-      if (!msgflag) {
-        // NOTE: for now...just ignore this \l construct but ultimately we
-        //       will need to process this and make it available to the API
-        //       interface in some fashion.  Don't see the need for this
-        //       in general for STIL processing so must investigate.
-        //       As part of processing this construct...we need to switch our
-        //       WFCS processing over to fulling processing the wfcs object
-        //       and not processing the wfcs sstring (and re-parsing).
-        MSG(SEV_W,("STUBBED: Ignoring \\l flag in WFCS %s. Subsequent messages suppressed.",
-                   getParseInfo().c_str()));
-        msgflag = true;
-      }
+
+    escType = (*iter).getEscapeType();
+    switch (escType) {
+      // no escape type
+      case STILWFCSItem::Undefined :
+        // No expansion required on this WFCS Item
+        expanded += (*iter).getValue();
+        break;
+
+      case STILWFCSItem::Repeat :
+        expanded += (*iter).expandRepeat();
+        break;
+
+      case STILWFCSItem::DBC :
+        break;  // NO OP for \l during expand
+
+      default:
+        MSG(SEV_T, ("Encountered unrecognized WFCS entry: %s (type=%d)",
+                   (*iter).getValue().c_str(),
+                   (*iter).getEscapeType() ));
+
     }
     ++iter;
+
   }
 
   return expanded;

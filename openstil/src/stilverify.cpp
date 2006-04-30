@@ -14,8 +14,14 @@
  *
  * Modification Log:
  *     $Log$
- *     Revision 1.1  2006/01/10 18:53:41  joel1234567
- *     Initial revision
+ *     Revision 1.2  2006/01/12 22:30:25  dsprague
+ *     *** empty log message ***
+ *
+ *     Revision 1.1  2006/01/12 21:12:45  dsprague
+ *     Rename stilverifymain.cpp to stilverify.cpp
+ *
+ *     Revision 1.1.1.1  2006/01/10 18:53:41  joel1234567
+ *     Initial checkin
  *
  *
  *****************************************************************************/
@@ -32,7 +38,7 @@
 
 int   main(LONG  argc, char *argv[]) {
 
-  TRACEID("stilverifymain",SEV_2);
+  TRACEID("stilverify",SEV_2);
 
   LONG            i;
   sstring          stil_infile;
