@@ -14,7 +14,11 @@
  *
  * Modification Log:
  *     $Log$
+ *     Revision 1.5  2006/05/16 18:27:50  joel1234567
+ *     Replaced terminal error with warning on \l length mismatch
+ *
  *     Revision 1.4  2006/04/28 05:24:56  dsprague
+ *
  *     * Finish off support for backslash L functionality
  *
  *     Revision 1.3  2006/02/28 21:05:00  joel1234567
@@ -1297,13 +1301,14 @@ const STILVectorEventList*  STILEvalEngine::evalWFCS(const STILWFCS& wfcs_obj,
 
   //! Audit for a \l value which does not equal the wfcs length
   //! When this happens, we'll need to deal with it but for now, when
-  //! the \l N value is identical to wfcs.size(), then things work 
+  //! the \l N value is identical to wfcs.size(), then things work
   //! properly
   if (wfcs_obj.getBackSlashLCount() != STILWFCS::UndefinedBackSlashL) {
     if (wfcs_obj.getBackSlashLCount() != wfcs.size()) {
-      MSG(SEV_T,("Unsupported \\l specification. Mismatch in length values: "
-                 "WFCS(%s) WFCS.size(%d) \\l.size(%d) %s",wfcs.c_str(),wfcs.size(),
-                 wfcs_obj.getBackSlashLCount(), wfcs_obj.getParseInfo().c_str()));
+      //MSG(SEV_T,("Unsupported \\l specification. Mismatch in length values: "
+      //           "WFCS(%s) WFCS.size(%d) \\l.size(%d) %s",wfcs.c_str(),wfcs.size(),
+      //           wfcs_obj.getBackSlashLCount(), wfcs_obj.getParseInfo().c_str()));
+      MSG(SEV_W,("mismatch in \\l specification."));
     }
   }
 
@@ -1820,13 +1825,14 @@ void STILEvalEngine::setupProcedure(STILProcedure & pro,
 
         //! Audit for a \l value which does not equal the wfcs length
         //! When this happens, we'll need to deal with it but for now, when
-        //! the \l N value is identical to wfcs.size(), then things work 
+        //! the \l N value is identical to wfcs.size(), then things work
         //! properly
         if (p_wfcs->getBackSlashLCount() != STILWFCS::UndefinedBackSlashL) {
           if (p_wfcs->getBackSlashLCount() != wfcs.size()) {
-            MSG(SEV_T,("Unsupported \\l specification. Mismatch in length values: "
-                       "WFCS(%s) WFCS.size(%d) \\l.size(%d) %s", wfcs.c_str(), wfcs.size(),
-                       p_wfcs->getBackSlashLCount(), p_wfcs->getParseInfo().c_str()));
+            //MSG(SEV_T,("Unsupported \\l specification. Mismatch in length values: "
+            //           "WFCS(%s) WFCS.size(%d) \\l.size(%d) %s", wfcs.c_str(), wfcs.size(),
+            //           p_wfcs->getBackSlashLCount(), p_wfcs->getParseInfo().c_str()));
+            MSG(SEV_W,("mismatch in \\l specification."));
           }
         }
 
@@ -2120,13 +2126,14 @@ void STILEvalEngine::setupMacroDef(const STILMacroDef & md,
 
         //! Audit for a \l value which does not equal the wfcs length
         //! When this happens, we'll need to deal with it but for now, when
-        //! the \l N value is identical to wfcs.size(), then things work 
+        //! the \l N value is identical to wfcs.size(), then things work
         //! properly
         if (p_wfcs->getBackSlashLCount() != STILWFCS::UndefinedBackSlashL) {
           if (p_wfcs->getBackSlashLCount() != wfcs.size()) {
-            MSG(SEV_T,("Unsupported \\l specification. Mismatch in length values: "
-                       "WFCS(%s) WFCS.size(%d) \\l.size(%d) %s", wfcs.c_str(), wfcs.size(),
-                       p_wfcs->getBackSlashLCount(), p_wfcs->getParseInfo().c_str()));
+            //MSG(SEV_T,("Unsupported \\l specification. Mismatch in length values: "
+            //           "WFCS(%s) WFCS.size(%d) \\l.size(%d) %s", wfcs.c_str(), wfcs.size(),
+            //           p_wfcs->getBackSlashLCount(), p_wfcs->getParseInfo().c_str()));
+            MSG(SEV_W,("mismatch in \\l specification."));
           }
         }
 
