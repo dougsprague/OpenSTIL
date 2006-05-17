@@ -12,6 +12,9 @@
 #
 # Modification Log:
 #     $Log$
+#     Revision 1.4  2006/05/17 15:02:58  joel1234567
+#     Point at the new CVS server
+#
 #     Revision 1.3  2006/02/22 20:04:28  joel1234567
 #     Added auto-download of testcases
 #
@@ -35,16 +38,10 @@
 #   This script will
 #   - pull the openstil files from the SF CVS tree into temp space,
 #   - run make on the source files,
-#   - run all regressions,
+#   - download & run all regressions,
 #   - create html for the build/regress results and ship to SF/Openstil homepage.
 #   It is run with a nightly cronjob, or can also be executed at the command line.
 # *****************************************************************************
-# To Do:
-#  To make this complete, I also need to download all of the scripts and testcases
-#  in addition to the openstil code...
-# For now, I've just copied the testcases and it picks up the scripts from my
-#  $PATH in my sandbox...
-# ****************************************************************************
 
 # Reset STILROOT to some temp value here...
 export STILROOT=/tmp/stil
@@ -67,7 +64,7 @@ if [[ "$DOWNLOAD" = "TRUE" ]]; then
   #  will not pick up the changes made today- so run to end of the year)
   cd $STILROOT
   rm -rf $STILROOT/openstil
-  cvs -z3 -d:ext:joel1234567@cvs.sourceforge.net:/cvsroot/openstil export -D $(date +%Y-12-31) openstil
+  cvs -z3 -d:ext:joel1234567@openstil.cvs.sourceforge.net:/cvsroot/openstil export -D $(date +%Y-12-31) openstil
 else
   echo "Skipping download."
 fi
@@ -96,7 +93,7 @@ echo "<br>View the <a href=../out/make.log>build log</a><br>" >> $HTMLPAGE
 # If successful,
 if [[ $RC -eq 0 ]]; then
   # download all of the regression tests from CVS
-  cd $STILROOT && cvs -f -d :ext:joel1234567@cvs.sourceforge.net:/cvsroot/openstil export -D $(date +%Y-12-31) testcases
+  cd $STILROOT && cvs -f -d :ext:joel1234567@openstil.cvs.sourceforge.net:/cvsroot/openstil export -D $(date +%Y-12-31) testcases
 
   # and then run all the regression tests
   regtrunall.sh

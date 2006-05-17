@@ -12,6 +12,9 @@
 #
 # Modification Log:
 #     $Log$
+#     Revision 1.4  2006/05/17 15:02:58  joel1234567
+#     Point at the new CVS server
+#
 #     Revision 1.3  2006/02/07 20:35:46  joel1234567
 #     Tool updates, added initial regressions
 #
@@ -60,7 +63,7 @@ mkdir -p $STILROOT/pkgs
 rm -rf $STILROOT/pkgs/srcpkg_${PKG}
 mkdir -p $STILROOT/pkgs/srcpkg_${PKG}
 cd $STILROOT/pkgs/srcpkg_${PKG}
-CVS_RSH=ssh cvs -d :ext:joel1234567@cvs.sourceforge.net:/cvsroot/openstil export -r ${TAG} openstil
+CVS_RSH=ssh cvs -d :ext:joel1234567@openstil.cvs.sourceforge.net:/cvsroot/openstil export -r ${TAG} openstil
 if [[ $? -gt 0 ]]; then
   echo "Error getting files from CVS. Maybe you used the wrong tag? Aborting."
   exit 16
@@ -81,3 +84,5 @@ ftp upload.sourceforge.net < /tmp/ftp.cmds
 echo "Now you need to update the pkg on the SF site."
 echo "Go to Admin->FileReleases on the OpenSTIL webpage to release the new pkg."
 
+echo
+echo "Be sure to update ChangeLog and any RELEASE_NOTES as well!!"

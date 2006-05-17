@@ -12,6 +12,9 @@
 #
 # Modification Log:
 #     $Log$
+#     Revision 1.6  2006/05/17 15:02:58  joel1234567
+#     Point at the new CVS server
+#
 #     Revision 1.5  2006/02/22 20:04:42  joel1234567
 #     Added comment
 #
@@ -67,7 +70,7 @@ fi
 #  will not pick up the changes made today- so run to end of the year)
 cd $STILROOT
 rm -rf $STILROOT/openstil
-CVS_RSH=ssh cvs -z3 -d:ext:joel1234567@cvs.sourceforge.net:/cvsroot/openstil export -D $(date +%Y-12-31) openstil
+CVS_RSH=ssh cvs -z3 -d:ext:joel1234567@openstil.cvs.sourceforge.net:/cvsroot/openstil export -D $(date +%Y-12-31) openstil
 if [[ $? -gt 0 ]]; then
   echo "Error grabbing openstil module. Aborting."
   exit 16
@@ -84,6 +87,9 @@ ssh $STILUSER@shell.sourceforge.net mkdir /home/groups/o/op/openstil/htdocs/dox/
 
 # Grab the latest index.html file from CVS,
 #  and upload it to the SF-OpenSTIL homepage.
+# !! Actually, this should do a 'find' of all .html files under the 'docs' dir,
+#  and update all of them !! Or, maybe just upload all new files that are
+#  updated in CVS under 'docs' (as long as they're in CVS, it might be OK?)
 FTPBATCH=$STILROOT/ftpbatch
 echo "cd /home/groups/o/op/openstil/htdocs/dox/gen" > $FTPBATCH
 echo "lcd $STILROOT" >> $FTPBATCH

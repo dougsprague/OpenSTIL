@@ -12,6 +12,9 @@
 #
 # Modification Log:
 #     $Log$
+#     Revision 1.4  2006/05/17 15:02:58  joel1234567
+#     Point at the new CVS server
+#
 #     Revision 1.3  2006/02/22 19:31:13  joel1234567
 #     Minor fixes
 #
@@ -56,8 +59,8 @@ cat $REGROOT/desc 2>/dev/null
 
 rm    -rf $REGROOT/output
 mkdir -p  $REGROOT/output
-stilverify -I$REGROOT/input/$TEST.input.stil > $REGROOT/output/verify.log 2>&1
-stileval   -I$REGROOT/input/$TEST.input.stil -O$REGROOT/output/evalout > $REGROOT/output/eval.log 2>&1
+$DEBUG stilverify -I$REGROOT/input/$TEST.input.stil > $REGROOT/output/verify.log 2>&1
+$DEBUG stileval   -I$REGROOT/input/$TEST.input.stil -O$REGROOT/output/evalout > $REGROOT/output/eval.log 2>&1
 
 # For the logs, replace any specific directory names with "(dir)"so that we
 #  can execute anywhere without differences.
