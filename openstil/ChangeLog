@@ -36,3 +36,6 @@
 	* Initial checkin. Created tag/branch v1_0_0
 
 
+2006-07-07  Navneet Jain   <njain@transmeta.com>, <navneet_jain@yahoo.com>
+
+	* Created files for GNU build system {NEWS, AUTHORS,  configure.in, Makefile.am src/Makefile.am docs/Makefile.am and docs/dox/Makefile.am}
