@@ -9,9 +9,10 @@
 # Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.59)
-AC_INIT(openSTIL, 1.3,  openstil-devel@lists.sourceforge.net)
+AC_INIT(openSTIL, 1.03,  openstil-devel@lists.sourceforge.net)
 AC_CONFIG_SRCDIR([src/stiltimeexpr.h])
-AC_CONFIG_HEADER([config.h])
+AM_CONFIG_HEADER([config.h])
+#AC_CONFIG_HEADER([config.h])
 AM_INIT_AUTOMAKE([1.9])
 
 #AC_CANONICAL_HOST
@@ -24,7 +25,8 @@ AM_INIT_AUTOMAKE([1.9])
 AC_PROG_CXX
 #AC_PROG_CXX(cl KCC CC cxx cc++ xlC aCC c++ g++ egcs)
 #AC_PROG_CC
-AC_PROG_LEX
+#AC_PROG_LEX
+AM_PROG_LEX
 AC_PROG_YACC
 
 #AC_MSG_CHECKING
