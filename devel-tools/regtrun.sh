@@ -11,7 +11,7 @@
 #
 #
 # Modification Log:
-#     $Log$
+#     $Log: regtrun.sh,v $
 #     Revision 1.4  2006/05/17 15:02:58  joel1234567
 #     Point at the new CVS server
 #

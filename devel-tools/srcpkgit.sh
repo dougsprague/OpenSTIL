@@ -11,7 +11,7 @@
 #
 #
 # Modification Log:
-#     $Log$
+#     $Log: srcpkgit.sh,v $
 #     Revision 1.4  2006/05/17 15:02:58  joel1234567
 #     Point at the new CVS server
 #
@@ -57,6 +57,13 @@ varcheck.sh
 if [[ $? -gt 0 ]]; then
   exit 16
 fi
+
+############# STOP HERE- NEED TO UPDATE FOR SVN ###########
+echo "THIS SCRIPT NEEDS TO BE UPDATED TO WORK WITH SVN!!!"
+exit 16;
+###########################################################
+
+
 
 PKG=$(date +%m%d%y)
 mkdir -p $STILROOT/pkgs

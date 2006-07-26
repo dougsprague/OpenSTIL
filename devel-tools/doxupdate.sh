@@ -11,7 +11,7 @@
 #
 #
 # Modification Log:
-#     $Log$
+#     $Log: doxupdate.sh,v $
 #     Revision 1.6  2006/05/17 15:02:58  joel1234567
 #     Point at the new CVS server
 #
@@ -70,7 +70,8 @@ fi
 #  will not pick up the changes made today- so run to end of the year)
 cd $STILROOT
 rm -rf $STILROOT/openstil
-CVS_RSH=ssh cvs -z3 -d:ext:joel1234567@openstil.cvs.sourceforge.net:/cvsroot/openstil export -D $(date +%Y-12-31) openstil
+#CVS_RSH=ssh cvs -z3 -d:ext:joel1234567@openstil.cvs.sourceforge.net:/cvsroot/openstil export -D $(date +%Y-12-31) openstil
+svn export https://svn.sourceforge.net/svnroot/openstil/trunk/openstil openstil
 if [[ $? -gt 0 ]]; then
   echo "Error grabbing openstil module. Aborting."
   exit 16
@@ -85,11 +86,11 @@ tar -hcvf- -C $STILROOT/openstil/docs/dox/gen html  | gzip > $STILROOT/openstil-
 ssh $STILUSER@shell.sourceforge.net rm -rf /home/groups/o/op/openstil/htdocs/dox/*
 ssh $STILUSER@shell.sourceforge.net mkdir /home/groups/o/op/openstil/htdocs/dox/gen
 
-# Grab the latest index.html file from CVS,
-#  and upload it to the SF-OpenSTIL homepage.
+# We've just downloaded the latest index.html file from SNV, now we want to
+#  upload it to the SF-OpenSTIL homepage (in case it's changed).
 # !! Actually, this should do a 'find' of all .html files under the 'docs' dir,
 #  and update all of them !! Or, maybe just upload all new files that are
-#  updated in CVS under 'docs' (as long as they're in CVS, it might be OK?)
+#  updated in SVN under 'docs' (as long as they're in SVN, it might be OK?)
 FTPBATCH=$STILROOT/ftpbatch
 echo "cd /home/groups/o/op/openstil/htdocs/dox/gen" > $FTPBATCH
 echo "lcd $STILROOT" >> $FTPBATCH

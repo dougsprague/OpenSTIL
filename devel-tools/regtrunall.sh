@@ -11,7 +11,7 @@
 #
 #
 # Modification Log:
-#     $Log$
+#     $Log: regtrunall.sh,v $
 #     Revision 1.1  2006/02/07 20:35:46  joel1234567
 #     Tool updates, added initial regressions
 #
@@ -30,7 +30,7 @@
 #   the regression comparisons in HTML.
 #
 # *NOTE:
-#   A public testcases directory exists for download from CVS.
+#   A public testcases directory exists for download from SVN.
 #   In the case that testcases must be run from a private area (for sample
 #   STIL files that can't be released to the public), you should just be able
 #   to create your own <private-dir>/testcases directory, with sample tests in

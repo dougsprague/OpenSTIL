@@ -11,7 +11,7 @@
 #
 #
 # Modification Log:
-#     $Log$
+#     $Log: regtupdate.sh,v $
 #     Revision 1.4  2006/05/17 15:02:58  joel1234567
 #     Point at the new CVS server
 #
@@ -36,7 +36,7 @@
 #
 # Purpose:
 #   This script will
-#   - pull the openstil files from the SF CVS tree into temp space,
+#   - pull the openstil files from the SF SVN tree into temp space,
 #   - run make on the source files,
 #   - download & run all regressions,
 #   - create html for the build/regress results and ship to SF/Openstil homepage.
@@ -64,7 +64,8 @@ if [[ "$DOWNLOAD" = "TRUE" ]]; then
   #  will not pick up the changes made today- so run to end of the year)
   cd $STILROOT
   rm -rf $STILROOT/openstil
-  cvs -z3 -d:ext:joel1234567@openstil.cvs.sourceforge.net:/cvsroot/openstil export -D $(date +%Y-12-31) openstil
+  #cvs -z3 -d:ext:joel1234567@openstil.cvs.sourceforge.net:/cvsroot/openstil export -D $(date +%Y-12-31) openstil
+  svn export https://svn.sourceforge.net/svnroot/openstil/trunk/openstil openstil
 else
   echo "Skipping download."
 fi
@@ -93,7 +94,8 @@ echo "<br>View the <a href=../out/make.log>build log</a><br>" >> $HTMLPAGE
 # If successful,
 if [[ $RC -eq 0 ]]; then
   # download all of the regression tests from CVS
-  cd $STILROOT && cvs -f -d :ext:joel1234567@openstil.cvs.sourceforge.net:/cvsroot/openstil export -D $(date +%Y-12-31) testcases
+  #cd $STILROOT && cvs -f -d :ext:joel1234567@openstil.cvs.sourceforge.net:/cvsroot/openstil export -D $(date +%Y-12-31) testcases
+  cd $STILROOT && svn export https://svn.sourceforge.net/svnroot/openstil/trunk/testcases testcases
 
   # and then run all the regression tests
   regtrunall.sh

@@ -11,7 +11,7 @@
 #
 #
 # Modification Log:
-#     $Log$
+#     $Log: varcheck.sh,v $
 #     Revision 1.3  2006/02/07 20:35:46  joel1234567
 #     Tool updates, added initial regressions
 #
