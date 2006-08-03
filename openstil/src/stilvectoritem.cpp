@@ -13,9 +13,9 @@
  *    Douglas Sprague, Joel Wheeler - initial API and implementation
  *
  * Modification Log:
- *     $Log$
- *     Revision 1.1  2006/01/10 18:53:41  joel1234567
- *     Initial revision
+ *     $Log: stilvectoritem.cpp,v $
+ *     Revision 1.1.1.1  2006/01/10 18:53:41  joel1234567
+ *     Initial checkin
  *
  *
  *****************************************************************************/
@@ -153,14 +153,14 @@ void  STILVectorItem::write(FILE * p_fout, LONG indentation) const {
 
 
   const sstring & sigrefText = m_sigRefExpr.getText();
-  const sstring & WFCStr = m_WFCS.getValue();
+  const sstring & WFCStr = m_WFCS.expand();
   LONG WFCSLen = WFCStr.size();
 
   // Make sure we fit inside the token length (with room to spare)
   if (WFCSLen < MAX_VECTOR_WFCS_LEN) {
     fprintf(p_fout,"%*s",indentation," ");
     m_sigRefExpr.write(p_fout);
-    fprintf(p_fout,"=%s;",m_WFCS.getValue().c_str());
+    fprintf(p_fout,"=%s;",WFCStr.c_str());
   }
   else {
     fprintf(p_fout, "\n");

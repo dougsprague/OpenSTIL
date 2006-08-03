@@ -13,9 +13,9 @@
  *    Douglas Sprague, Joel Wheeler - initial API and implementation
  *
  * Modification Log:
- *     $Log$
- *     Revision 1.1  2006/01/10 18:53:41  joel1234567
- *     Initial revision
+ *     $Log: stilwaveformeval.h,v $
+ *     Revision 1.1.1.1  2006/01/10 18:53:41  joel1234567
+ *     Initial checkin
  *
  *
  *****************************************************************************/
@@ -41,21 +41,21 @@
 //! Object view:
 //!+---------------------+             +-------------------------+
 //!| class:STILEvalEngine|             |STILWaveformEval:        |
-//!+-variable: wfe_map---+-------------|STIL_VEM* m_VEMArray, N=#elements=#Signals=m_VEMArraySize
-//!| type:map<char,   STILWaveformEval>|(array of maps)          |
+//!+-variable: wfe_map---+-------------|m_ppWFCSMap: #Signals x 256 chars
+//!| type:map<char,   STILWaveformEval>|                         |
 //!|                                   |                         |
-//!|                                   | char  (WFCs)----+       |
-//!|                        +----------+-ID+map--+----+-\|/+     |
-//!|                        |          | 0 | 'L' | P' |'H' |     |
-//!|                        |          +---+-----+----+----+     |
-//!|                sstring--> "wft1"  | 1 |     | D/ |          |
-//!|                        |          +---+     | U/ |          |
-//!|                        |          | 2 |     | D  |          |
-//!|                        |          +---+     +-VectorEvent   |
-//!|                        |          |...|                     |
-//!|                        |          +---+                     |
-//!|                        |          | N |                     |
-//!|                        +----------+---+                     |
+//!|                                   | Sig        WFCs Array (256 chars)
+//!|                        +----------+(ID)+      +0..+-72-+73+74+75+-76...80-+
+//!|                        |          | 0  |----->|   |'H' |  |  |  |'L' | P' |
+//!|                        |          +----+      +---+----+--+--+--+----+----+
+//!|                sstring--> "wft1"  | 1  |                               |
+//!|                        |          +----+                              \|/
+//!|                        |          | 2  |                             +----+
+//!|                        |          +----+                  VectorEvent| D/ |
+//!|                        |          |... |                             | U/ |
+//!|                        |          +----+                             | D  |
+//!|                        |          | N  |                             +----+
+//!|                        +----------+----+
 //!|                        |  "wft2"  |                         |
 //!|                        +----------+                         |
 //!|                        |  "wft3"  |                         |
@@ -93,14 +93,12 @@ class STILWaveformEval  {
 
  private:
 
-
-  // Iterator for the map
-  // VEM=vector event map
-  typedef std::map<char, STILVectorEvent> STIL_VEM;
-  typedef std::map<char, STILVectorEvent>::const_iterator VEMIterator;
-
-  STIL_VEM* m_VEMArray;
-  LONG m_VEMArraySize;
+  // A 2-dimensional array: This is (#signals deep) x (256 chars wide) list of
+  //  VectorEvents.
+  // If a WFC is defined for a given signal, there will be a pointer at that
+  //  character position in the 256 char wide array to the defined WFC vectorevent.
+  STILVectorEvent ** m_ppWFCSMap;
+  LONG               m_sigCnt;    // The # signals (saved for speed)
 
 };
 

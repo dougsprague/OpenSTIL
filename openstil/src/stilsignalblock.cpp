@@ -13,7 +13,7 @@
  *    Douglas Sprague, Joel Wheeler - initial API and implementation
  *
  * Modification Log:
- *     $Log$
+ *     $Log: stilsignalblock.cpp,v $
  *     Revision 1.3  2006/01/31 04:27:04  dsprague
  *     Update support for Hex pattern data
  *
@@ -555,27 +555,12 @@ char STILSignalBlock::evalTrans(sstring& tstr, LONG linenum) const {
 
   TRACEID("STILSignalBlock::evalTrans",SEV_4);
 
-  sstring cmp_str = "";
-  sstring rem_str = "";
-  sstring hex_expand = "";
-  sstring temp_str;
   char c;
-  LONG idx, i;
-  BOOLEAN found;
-  LONG  esc_idx;
-  LONG  rbracket_idx;
 
   //! Ensure that the incoming sstring has at least one character
   if (tstr.length() == 0) {
     MSG(SEV_S,("Empty WFC sstring encountered."));
     return '!';
-  }
-
-  //the '\' character is not preserved from the parser, so this wont work:
-  while ( (esc_idx = tstr.find('\\')) != -1)  {
-    MSG(SEV_I,("STUBBED: Escape characters ( \\ ) stripped (line %d)",linenum));
-    temp_str = tstr.substr(0,esc_idx);
-    tstr = temp_str + tstr.substr(esc_idx+2);
   }
 
   //! If base is UndefinedBase (WFC), then just return the current character
@@ -588,7 +573,17 @@ char STILSignalBlock::evalTrans(sstring& tstr, LONG linenum) const {
 
 
   else if ( (m_base == Dec) || (m_base == Hex) ) {
+
+    sstring cmp_str = "";
+    sstring rem_str = "";
+    sstring hex_expand = "";
+    sstring temp_str;
+    LONG idx = 0;
+    BOOLEAN found;
+    LONG  esc_idx;
+    LONG  rbracket_idx;
     idx = 0;
+
     //! Expand the WFCs until we have enough bits to evaluate the
     while (hex_expand.size() < m_numbits)  {
       //! If there is some left over bits from a previous eval, grab them
@@ -605,7 +600,7 @@ char STILSignalBlock::evalTrans(sstring& tstr, LONG linenum) const {
         c = tstr[idx];
         //! Make sure that a hex char is not used for a decimal based signal
         if ( (!isdigit(c)) && (m_base == Dec) )  {
-          MSG(SEV_E,("Evaluation of Decimal based Signal/SignalGroup '%s' does not\n"  
+          MSG(SEV_E,("Evaluation of Decimal based Signal/SignalGroup '%s' does not\n"
                  "     allow WFC '%c' to be evaluated.", getName().c_str(), c ));
         }
 
@@ -620,7 +615,7 @@ char STILSignalBlock::evalTrans(sstring& tstr, LONG linenum) const {
     rem_str = hex_expand.substr(m_numbits);
 
     //! Go through all of the translations
-    for (i = 0; i < m_WFCSTransVec.size(); ++i)  {
+    for (LONG i = 0; i < m_WFCSTransVec.size(); ++i)  {
       //! If a match is found:
       if (m_WFCSTransVec[i].binstr == cmp_str)  {
         //! Remove the WFCs that were evaluated, & tack remaining bits onto

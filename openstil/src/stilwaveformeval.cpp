@@ -13,7 +13,7 @@
  *    Douglas Sprague, Joel Wheeler - initial API and implementation
  *
  * Modification Log:
- *     $Log$
+ *     $Log: stilwaveformeval.cpp,v $
  *     Revision 1.2  2006/02/28 21:05:00  joel1234567
  *     Fixed problem evaluating signals arrays arranged in decreasing order
  *
@@ -41,8 +41,8 @@
 //!
 //--------------------------------------------------------------------------
 STILWaveformEval::STILWaveformEval()
-: m_VEMArraySize(0),
-  m_VEMArray(NULL)
+: m_sigCnt(0),
+  m_ppWFCSMap(NULL)
 {
   TRACEID("STILWaveformEval::STILWaveformEval",SEV_4);
 }
@@ -61,13 +61,19 @@ STILWaveformEval::STILWaveformEval()
 //!
 //--------------------------------------------------------------------------
 STILWaveformEval::STILWaveformEval(const LONG size, const STILWaveform* wf_array)
-:  m_VEMArraySize(size)
+:  m_sigCnt(size)
 {
 
   TRACEID("STILWaveformEval::STILWaveformEval(LONG, STILWaveform*)",SEV_4);
 
   //! Create a new array of vector events
-  m_VEMArray = new STIL_VEM[size];
+  //m_VEMArray = new STIL_VEM[size];
+  m_ppWFCSMap = new STILVectorEvent*[size];    // one entry per pin,
+  for (LONG sig = 0; sig < size; ++sig) {
+    m_ppWFCSMap[sig] = new STILVectorEvent[256]; // each entry has max 256 possible ASCII characters
+    // might possibly want to make these pointers, and only 'new' STILVectorEvent
+    //  objects where the WFC is defined. That would save some memory.
+  }
 
   // STILBlock iterators:
   STILWaveform::ConstIterator wf_iter;
@@ -85,7 +91,7 @@ STILWaveformEval::STILWaveformEval(const LONG size, const STILWaveform* wf_array
   char wfc;
 
   //! For every Signals defined Waveforms:
-  for (i = 0; i < m_VEMArraySize; ++i)  {
+  for (i = 0; i < m_sigCnt; ++i)  {
     //! Get a list of defined waveform's
     p_wf = &(wf_array[i]);
     wf_iter = p_wf->constIterator();
@@ -130,7 +136,7 @@ STILWaveformEval::STILWaveformEval(const LONG size, const STILWaveform* wf_array
             wfi_iter++;
           } // end while wfi_iter is valid
           ve.setWFC(wfc); // Save the original WFC
-          (m_VEMArray[i])[wfc] = ve;
+          m_ppWFCSMap[i][wfc] = ve;
         }
         wf_iter++;
       }
@@ -150,8 +156,14 @@ STILWaveformEval::STILWaveformEval(const LONG size, const STILWaveform* wf_array
 //!\return
 //!
 //--------------------------------------------------------------------------
-STILWaveformEval::STILWaveformEval(const STILWaveformEval& wfe)  {
+STILWaveformEval::STILWaveformEval(const STILWaveformEval& wfe)
+{
+
+  m_ppWFCSMap = NULL;
+
+  // call operator=
   (*this) = wfe;
+
 }
 
 //--------------------------------------------------------------------------
@@ -163,9 +175,18 @@ STILWaveformEval::STILWaveformEval(const STILWaveformEval& wfe)  {
 //!\return
 //!
 //--------------------------------------------------------------------------
-STILWaveformEval::~STILWaveformEval() {
+STILWaveformEval::~STILWaveformEval()
+{
 
-  delete[] m_VEMArray;
+  TRACEID("STILWaveformEval:::~STILWaveformEval",SEV_4);
+
+  if (m_ppWFCSMap != NULL) {
+    for (LONG sig = 0; sig < m_sigCnt; ++sig) {
+      delete[] m_ppWFCSMap[sig];
+    }
+    delete[] m_ppWFCSMap;
+    m_ppWFCSMap = NULL;
+  }
 
 }
 
@@ -181,13 +202,18 @@ STILWaveformEval::~STILWaveformEval() {
 STILWaveformEval & STILWaveformEval::operator=(const STILWaveformEval& wfe)
 {
 
-  m_VEMArraySize = wfe.m_VEMArraySize;
+  m_sigCnt = wfe.m_sigCnt;
 
-  STIL_VEM* new_m_VEMArray = new STIL_VEM[m_VEMArraySize];
-  for (LONG i = 0; i < m_VEMArraySize; ++i)  {
-    new_m_VEMArray[i] = wfe.m_VEMArray[i];
+  TRACEID("STILWaveformEval:::operator=",SEV_4);
+
+  // recreate and copy
+  m_ppWFCSMap = new STILVectorEvent*[m_sigCnt];    // one entry per pin,
+  for (LONG sig = 0; sig < m_sigCnt; ++sig) {
+    m_ppWFCSMap[sig] = new STILVectorEvent[256]; // each entry has max 256 possible ASCII characters
+    for (int c = 0; c < 256; ++c) {
+      m_ppWFCSMap[sig][c] = wfe.m_ppWFCSMap[sig][c]; // copy the vectorevent entries
+    }
   }
-  m_VEMArray = new_m_VEMArray;
 
   return *this;
 }
@@ -207,25 +233,18 @@ const STILVectorEvent& STILWaveformEval::getVectorEvent(const LONG id, const cha
 
   TRACEID("STILWaveformEval::getVectorEvent",SEV_4);
 
-  VEMIterator  vem_iter;
   const static STILVectorEvent empty_ve;
 
-  //! Get the VectorEvent from the vector event map
-  vem_iter = m_VEMArray[id].find(wfc);
-  if (vem_iter == m_VEMArray[id].end()) {
+  if (m_ppWFCSMap[id][wfc].getCount() > 0) {
+    return m_ppWFCSMap[id][wfc];
+  }
+  else {
     if (audit)  {
       MSG(SEV_E,("WFC \"%c\" is not defined in the current WaveformTable for SignalID=%d", wfc, id));
-      // debug...
-      //MSG(NOID, ("  Valid WFCS:"));
-      //for (vem_iter = m_VEMArray[id].begin(); vem_iter != m_VEMArray[id].end(); ++vem_iter) {
-      //  MSG(NOID,("    %c", (*vem_iter).first));
-      //}
-      // ...end debug
     }
     return empty_ve;
   }
 
-  return ((*vem_iter).second);
 }
 
 //--------------------------------------------------------------------------
@@ -242,18 +261,18 @@ void STILWaveformEval::print()  {
 
   TRACEID("STILWaveformEval::print",SEV_4);
 
- //! Test it out:
- VEMIterator vem_iter;
- for (LONG i = 0; i < m_VEMArraySize; ++i)  {
-   MSG(NOID,(""));
-   MSG(NOID,("SignalID=[%d]",i));
-   for(vem_iter = m_VEMArray[i].begin(); vem_iter != m_VEMArray[i].end(); ++vem_iter)
-   {
-     MSG(NOID,("  WFC=%c:", (*vem_iter).first));
-     MSG(NOID,("    Vector events->"));
-     ((*vem_iter).second).print();
-   }
- }
- MSG(NOID,(""));
+ ////! Test it out:
+ //VEMIterator vem_iter;
+ //for (LONG i = 0; i < m_sigCnt; ++i)  {
+ //  MSG(NOID,(""));
+ //  MSG(NOID,("SignalID=[%d]",i));
+ //  for(vem_iter = m_VEMArray[i].begin(); vem_iter != m_VEMArray[i].end(); ++vem_iter)
+ //  {
+ //    MSG(NOID,("  WFC=%c:", (*vem_iter).first));
+ //    MSG(NOID,("    Vector events->"));
+ //    ((*vem_iter).second).print();
+ //  }
+ //}
+ //MSG(NOID,(""));
 
 }

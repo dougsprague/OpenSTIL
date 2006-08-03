@@ -13,9 +13,9 @@
  *    Douglas Sprague, Joel Wheeler - initial API and implementation
  *
  * Modification Log:
- *     $Log$
- *     Revision 1.1  2006/01/10 18:53:41  joel1234567
- *     Initial revision
+ *     $Log: stilvectorevent.h,v $
+ *     Revision 1.1.1.1  2006/01/10 18:53:41  joel1234567
+ *     Initial checkin
  *
  *
  *****************************************************************************/
@@ -68,7 +68,7 @@ class STILVectorEvent {
   // - Get the number of events
   LONG getCount() const;
 
-  // - Get the specified vector event or time value
+  // - Get the specified vector event or time value (indexing starts at 1, not 0)
   STILEvent              getEvent(LONG) const;
   const STILTimeExpr    getTime(LONG) const;
 

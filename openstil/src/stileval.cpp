@@ -13,7 +13,7 @@
  *    Douglas Sprague, Joel Wheeler - initial API and implementation
  *
  * Modification Log:
- *     $Log$
+ *     $Log: stileval.cpp,v $
  *     Revision 1.5  2006/04/10 13:10:05  joel1234567
  *     Added dummy eval when no pattern block exists
  *
@@ -449,6 +449,13 @@ void stilevalProcessPatterns(STIL & stilobj)
           }
           globals.pTTFileArr.push_back(globals.pCurrTTFile);
           //stilobj.printPatternPaths(globals.pCurrTTFile);
+        }
+        //! else no output filename specified
+        else {
+          //! Set EE to validate-only mode so redundant scan states are not
+          //!  evaluated repeatedly.
+          MSG(SEV_I,("Enabling validation-only mode- there will be no output."));
+          pEE->setValidateOnlyMode(true);
         }
         MSG(NOID,(""));
 

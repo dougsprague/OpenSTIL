@@ -13,7 +13,7 @@
  *    Douglas Sprague, Joel Wheeler - initial API and implementation
  *
  * Modification Log:
- *     $Log$
+ *     $Log: stilevalengine.cpp,v $
  *     Revision 1.5  2006/05/16 18:27:50  joel1234567
  *     Replaced terminal error with warning on \l length mismatch
  *
@@ -66,7 +66,6 @@ STILEvalEngine::STILEvalEngine (const STILEvalEngine& env)
     m_macSymTab(env.m_macSymTab),
     m_pTiming(env.m_pTiming),
     m_wfArraySize(env.m_wfArraySize),
-    m_currSymtabIdx(env.m_currSymtabIdx),
     m_WFEvalMap(env.m_WFEvalMap),
     m_eventList(env.m_eventList),
     m_currWFTName(env.m_currWFTName),
@@ -81,17 +80,13 @@ STILEvalEngine::STILEvalEngine (const STILEvalEngine& env)
     m_currWFCBuffer(env.m_currWFCBuffer),
     m_WFCBufferStack(env.m_WFCBufferStack),
     m_signalNameList(env.m_signalNameList),
-    m_inMacro(env.m_inMacro)
+    m_inMacro(env.m_inMacro),
+    m_validateOnlyMode(env.m_validateOnlyMode)
 {
   TRACEID("STILEvalEngine::copy ctor",SEV_4);
 
   LONG i, j;
-  STILWaveform* p_wf;
   LONG addr;
-
-
-  //m_signalSymtabs[0] = env.m_signalSymtabs[0];
-  //m_signalSymtabs[1] = env.m_signalSymtabs[1];
 
   // for both signallist tables
   for (LONG t = 0; t < 2; ++t) {
@@ -164,7 +159,6 @@ STILEvalEngine::STILEvalEngine(STIL* p_s)
     m_pTiming(NULL),
     m_wfArraySize(0),
     m_clocksArray(NULL),
-    m_currSymtabIdx(-1),
     m_WFEvalMap(),
     m_eventList(),
     m_currWFTName(),
@@ -182,13 +176,10 @@ STILEvalEngine::STILEvalEngine(STIL* p_s)
     m_WFCBufferStack(),
     m_signalNameList(),
     m_pProcReturnCondition(NULL),
-    m_inMacro(FALSE)
+    m_inMacro(FALSE),
+    m_validateOnlyMode(false)
 {
   TRACEID("STILEvalEngine::STILEvalEngine(STIL *)",SEV_4);
-
-
-  //m_signalSymtabs[0].clear();
-  //m_signalSymtabs[1].clear();
 
 }
 
@@ -207,7 +198,6 @@ STILEvalEngine::STILEvalEngine()
     m_macSymTab(),
     m_pTiming(NULL),
     m_wfArraySize(0),
-    m_currSymtabIdx(-1),
     m_WFEvalMap(),
     m_eventList(),
     m_currWFTName(),
@@ -226,12 +216,10 @@ STILEvalEngine::STILEvalEngine()
     m_WFCBufferStack(),
     m_signalNameList(),
     m_pProcReturnCondition(NULL),
-    m_inMacro(FALSE)
+    m_inMacro(FALSE),
+    m_validateOnlyMode(false)
 {
   TRACEID("STILEvalEngine::STILEvalEngine()",SEV_4);
-
-  //m_signalSymtabs[0].clear();
-  //m_signalSymtabs[1].clear();
 
 }
 
@@ -298,7 +286,6 @@ STILEvalEngine &  STILEvalEngine::operator=(const STILEvalEngine &ee)  {
   TRACEID("STILEvalEngine::operator=",SEV_4);
 
   LONG i, j, addr;
-  STILWaveform*  p_wf;
 
   m_pSTIL  = ee.m_pSTIL;
 
@@ -330,7 +317,6 @@ STILEvalEngine &  STILEvalEngine::operator=(const STILEvalEngine &ee)  {
   m_macSymTab       = ee.m_macSymTab;
   m_pTiming          = ee.m_pTiming;
   m_wfArraySize     = ee.m_wfArraySize;
-  m_currSymtabIdx   = ee.m_currSymtabIdx;
   m_WFEvalMap           = ee.m_WFEvalMap;
   m_eventList         = ee.m_eventList;
   m_currWFTName     = ee.m_currWFTName;
@@ -346,6 +332,7 @@ STILEvalEngine &  STILEvalEngine::operator=(const STILEvalEngine &ee)  {
   m_WFCBufferStack  = ee.m_WFCBufferStack;
   m_signalNameList  = ee.m_signalNameList;
   m_inMacro          = ee.m_inMacro;
+  m_validateOnlyMode = ee.m_validateOnlyMode;
 
   //! Copy the clocks array
   if (m_wfArraySize)  {
@@ -378,7 +365,6 @@ STILEvalEngine &  STILEvalEngine::operator=(const STILEvalEngine &ee)  {
     m_pProcReturnCondition = new STILCondition;
     (*m_pProcReturnCondition) = *(ee.m_pProcReturnCondition);
   } else { m_pProcReturnCondition = NULL; }
-
 
   return *this;
 }
@@ -973,12 +959,12 @@ void STILEvalEngine::loadTermination(const STILSigRefExpr & sre,
 //!
 //!\brief   Initialize the Evaluation Engine given a STIL object
 //!
-//!\param   m_pSTILobj Pointer to STIL object requiring evaluations
+//!\param   pSTILobj Pointer to STIL object requiring evaluations
 //!
 //!\return  void
 //!
 //--------------------------------------------------------------------------
-void STILEvalEngine::init(STIL* m_pSTILobj)
+void STILEvalEngine::init(STIL* pSTILobj)
 {
 
   TRACEID("STILEvalEngine::init",SEV_4);
@@ -1010,7 +996,6 @@ void STILEvalEngine::init(STIL* m_pSTILobj)
   m_proSymTab.init();
 
   // Reset variables-
-  m_currSymtabIdx = -1;
   m_pTiming = NULL;
   m_wfArraySize = 0;
   m_pCurrWFEval = NULL;
@@ -1038,7 +1023,7 @@ void STILEvalEngine::init(STIL* m_pSTILobj)
   m_scanMatrix.init();
 
   //! Set the ptr to the STIL object
-  m_pSTIL = m_pSTILobj;
+  m_pSTIL = pSTILobj;
 
   //! Create/reset the scan pins array
   LONG num_pins = m_pSTIL->getSignals()->getCount();
@@ -1141,14 +1126,9 @@ void STILEvalEngine::init(STIL* m_pSTILobj)
     signals_iter++;
   }
 
-  // Temporary constructors seeing that "assign()" in not here yet for
-  // this version of STL
-  vector<char> vc(m_pSTIL->getSignals()->getCount(),' ');
-  vector<bool> vb(m_pSTIL->getSignals()->getCount(),false);
-
   //! Initialize the m_padWFC vectors (used to save WFC's to use for padding)
-  m_padWFC = vc;
-  m_padWFCSaved = vb;
+  m_padWFC = vector<char>(num_pins,' ');
+  m_padWFCSaved = vector<bool>(num_pins,false);
 
   //! Get the globally defined symbols
   loadSignalGroups("");  // This will load m_signalSymtabs[0]
@@ -1173,28 +1153,20 @@ const STILSignalList*    STILEvalEngine::evalSigRefExpr(const STILSigRefExpr& sr
   TRACEID("STILEvalEngine::evalSigRefExpr",SEV_4);
 
   STILSignalList     *siglist(NULL);        // ptr to siglist to return
-  STILSigRefExpr     sre_copy(sre);         // local copy, can manipulate
-
-  //for debug
-  //MSG(SEV_S,("Evaluating SRE: '%s'",sre.getText().c_str()));
-
-  //! Get the location of the SigRef on the symbol table
-  LONG idx = getSymtabStackIdx(sre.getText());
 
   //! If the symbol is on the table, get it's corresponding SignalList and
   //!  return a ptr to it
-  if (idx != -1)  {
-    map<sstring, STILSignalList*>::const_iterator slIter = m_signalSymtabs[idx].find(sre.getText());
-    map<sstring, STILSignalList*>::const_iterator slIterEnd = m_signalSymtabs[idx].end();
-    if (slIter != slIterEnd) {
-      return (*slIter).second;
-    } else {
-      MSG(SEV_S,("Could not find symbol"));
-    }
+  map<sstring, STILSignalList*>::const_iterator slIter = m_signalSymtabs[0].find(sre.getText());
+  map<sstring, STILSignalList*>::const_iterator slIterEnd = m_signalSymtabs[0].end();
+  if (slIter == slIterEnd) {
+    slIter = m_signalSymtabs[1].find(sre.getText());
+    slIterEnd = m_signalSymtabs[1].end();
   }
 
-  //! Else if the symbol isnt on the table,
-  else {
+  //! If signal list not found in evaluated SRE "cached" list,
+  if (slIter == slIterEnd) {
+    STILSigRefExpr     sre_copy(sre);         // local copy, can manipulate
+
     //! Create a new SignalList
     siglist = new STILSignalList;
     //! Evaluate the current SRE
@@ -1202,6 +1174,9 @@ const STILSignalList*    STILEvalEngine::evalSigRefExpr(const STILSigRefExpr& sr
 
     //! And put the newly evaluated signal list on the hash table
     m_signalSymtabs[1][sre.getText()] = siglist;
+  }
+  else {
+    siglist = (*slIter).second;
   }
 
   return siglist;
@@ -1270,8 +1245,6 @@ const STILVectorEventList*  STILEvalEngine::evalWFCS(const STILWFCS& wfcs_obj,
   char            wfctr(' ');    // The WFC after translation
   const STILVectorEvent* p_ve;            // Pointer to current VectorEvent (added to VectorEventList)
   LONG            count;         // Counter- for each of Signals on siglist
-  sstring          wfc_list;      // WFC sstring (WFC or WFC List) from WI
-  LONG            wfc_select;    // The position in the WFC list of the vector-selected WFC
   LONG            id;            // Signal ID
   LONG            pos;           // Counter
 
@@ -1279,20 +1252,12 @@ const STILVectorEventList*  STILEvalEngine::evalWFCS(const STILWFCS& wfcs_obj,
 
   STILWaveformItem* p_wfi;     // Ptr to WaveformItem (in Waveform)
 
-  STILWaveform::Iterator wf_iter;      // Waveform Block iter
-  STILWaveformItem::Iterator wfi_iter; // WaveformItem Block iter
-
   sstring  wfcs("");            // plain sstring version of WFCS
-  //STILSignalBlock::STILBase    base;  // Signal base (Hex, Dec or Undefined(==WFC) )
-  //LONG numbits;
-
-  bool wfcs_is_scan(false);    // flag indicating if wfcs is scan data
-  bool wfc_special(false);     // is the current wfc special ('#' or '%')
-
-  const STILEntity* p_matching_parm(NULL);
-  sstring matching_parm_wfcs("");
 
   long sigListCnt = siglist.getCount(); // Save the # of signals in the list- this gets used a lot
+
+  const STILEntity * p_matching_parm(NULL);
+  sstring matching_parm_wfcs("");
 
   BOOLEAN scan_eval = FALSE;  // whether or not we're evaluating a scan
 
@@ -1308,7 +1273,7 @@ const STILVectorEventList*  STILEvalEngine::evalWFCS(const STILWFCS& wfcs_obj,
       //MSG(SEV_T,("Unsupported \\l specification. Mismatch in length values: "
       //           "WFCS(%s) WFCS.size(%d) \\l.size(%d) %s",wfcs.c_str(),wfcs.size(),
       //           wfcs_obj.getBackSlashLCount(), wfcs_obj.getParseInfo().c_str()));
-      MSG(SEV_W,("mismatch in \\l specification."));
+      MSG(SEV_W,("mismatch in \\l specification. %s", wfcs_obj.getParseInfo().c_str()));
     }
   }
 
@@ -1348,7 +1313,7 @@ const STILVectorEventList*  STILEvalEngine::evalWFCS(const STILWFCS& wfcs_obj,
   //! If we need to expand a single # or % to fit the number of signals
   if (wfcs == "#" || wfcs == "%") {
     //! expand the WFCS based on the count of signals
-    for (count=1; count < sigListCnt; count++) { wfcs += wfcs[0]; }
+    wfcs.resize(sigListCnt, '#');
   }
 
   //! Evaluate the WFC for each of the Signals on the list
@@ -1587,6 +1552,12 @@ const STILVectorEventList*  STILEvalEngine::evalWFCS(const STILWFCS& wfcs_obj,
 
     MSG(SEV_S,("Evaluation resulted in a mismatch in #signals(%d) and #events(%d).",
               sigListCnt, p_eventlist->getCount()))
+    // NOTE: Not sure what to do here... 'expand()' will return the expanded WFCS,
+    //       which might not match the actual parsed value. 'getValue()' will
+    //       return the parsed value but might not be set if user constructs a
+    //       WFCS object. Might need to create new 'getText()' type func that will
+    //       always set the value of getValue() if user forgets to set it explicitly??
+    //MSG(NOID ,("WFCS: '%s'  %s",wfcs_obj.expand().c_str(),wfcs_obj.getParseInfo().c_str()))
     MSG(NOID ,("WFCS: '%s'  %s",wfcs_obj.getValue().c_str(),wfcs_obj.getParseInfo().c_str()))
 
   }
@@ -1594,6 +1565,7 @@ const STILVectorEventList*  STILEvalEngine::evalWFCS(const STILWFCS& wfcs_obj,
   return p_eventlist;
 
 }
+
 
 //--------------------------------------------------------------------------
 //!
@@ -1639,7 +1611,7 @@ const STILProcedure *  STILEvalEngine::callProcedure(const STILCall & call)  {
     p_pro = (STILProcedure *)pSym;
 
     //! Do any setup processing of the procedure with called parameters
-    setupProcedure(*p_pro,call);
+    setupMacroOrProcedure(*p_pro,call);
 
   }
 
@@ -1667,7 +1639,7 @@ const STILCondition* STILEvalEngine::returnProcedure() {
   //!    prior to entering into this procedure
   restoreWaveformTable();
 
-  //! Initialize the parms symbol table
+  //! Initialize the parms string
   m_parmsTab.init(STILEntityTable::ALLOC);
 
 
@@ -1723,53 +1695,57 @@ const STILCondition* STILEvalEngine::returnProcedure() {
 
 //--------------------------------------------------------------------------
 //!
+//!\brief   Function to assist in finding the number of pre- or post- shifted vectors that use parameterized data ('#') for every signal
+//!
+//!\param   pVB             Vector to search, looking for # data
+//!\param   paramVecCounts  A pin-by-pin array of the count of vectors containing '#' data
+//!
+//!\return
+//!
+//! NOTE: paramVecCounts is a non-const (I/O) parameter, and will be modified by this routine
+//!
+//--------------------------------------------------------------------------
+void STILEvalEngine::getParameterizedVecCounts(const STILVectorBlock * pVB,
+                                               vector<LONG>& paramVecCounts)
+{
+
+  STILVectorBlock::ConstIterator vbIter(pVB->constIterator());
+  while (vbIter.isValid()) {
+    if ((*vbIter).getType() == STIL::VectorItem) {
+      const STILVectorItem & vecItem((const STILVectorItem &)(*vbIter));
+      sstring expWFCS = vecItem.getWFCS()->expand();
+      const STILSigRefExpr * pSRE = vecItem.getSigRefExpr();
+      const STILSignalList * pSL = evalSigRefExpr(*pSRE);
+      LONG idx = expWFCS.find('#');
+      if (idx > -1) {
+        if (expWFCS.size() == 1) expWFCS.resize(pSL->getCount(), '#');
+        for (int w = 0; w < expWFCS.size(); ++w) {
+          if (expWFCS[w] == '#') {
+            LONG id = ((*pSL)[w]).getID();
+            paramVecCounts[id]++;
+          }
+        }
+      }
+    }
+    vbIter++;
+  }
+
+}
+
+//--------------------------------------------------------------------------
+//!
 //!\brief   Do setup processing for the called macrodef with calling parms
 //!
-//!\param   pro  STILProcedure &  - Procedure to be setup
-//!\param   call const STILCall & - Calling Call block parms
+//!\param   pattBlock  (STILProcedure& or STILMacroDef&)     - Procedure/MacroDef to be setup
+//!\param   vecBlock   (const STILCall& or const STILMacro&) - Calling Call/Macro block parms
 //!
 //!\return  void
 //!
 //--------------------------------------------------------------------------
-void STILEvalEngine::setupProcedure(STILProcedure & pro,
-                                   const STILCall & call) {
+void STILEvalEngine::setupMacroOrProcedure(STILPatternBlock & pattBlock,
+                                           const STILVectorBlock & vecBlock) {
 
-  TRACEID("STILEvalEngine::setupProcedure",SEV_4);
-
-  STILProcedure::Iterator           pro_iter(pro.iterator());
-  STILCall::ConstIterator           call_iter(call.constIterator());
-
-  const STILSignalList            * p_sl;
-  const STILWFCS                  * p_wfcs;
-        STILWFCS                  * p_wfcs_new;
-
-  STILVectorItem                  * p_vi;
-  STILShift                       * p_shift(NULL);
-  STILVectorBlock                 * p_vb;
-
-  const STILEntity* pSym;
-
-  LONG num_pre_shift_scans(0);
-  LONG num_post_shift_scans(0);
-  LONG arg_count(0);
-
-  LONG i;
-  LONG pin_idx;
-
-  sstring parm_name;
-  sstring wfcs;
-
-  // Temporary constructors seeing that "assign()" in not here yet for
-  // this version of STL
-  vector<char> vc(m_pSTIL->getSignals()->getCount(),' ');
-  vector<bool> vb(m_pSTIL->getSignals()->getCount(),false);
-
-  //! Initialize the m_padWFC vector (used to save WFC's to use for padding)
-  m_padWFC = vc;
-  m_padWFCSaved = vb;
-
-  //! Init the scan matrix
-  m_scanMatrix.init();
+  TRACEID("STILEvalEngine::setupMacroOrProcedure",SEV_4);
 
   //! Ensure that we don't have the situation of nested procedures with
   //! parameters...if we get there then we need to make this a stack of
@@ -1778,176 +1754,185 @@ void STILEvalEngine::setupProcedure(STILProcedure & pro,
   //! If there are entries in the current parms symbol table
   if (m_parmsTab.size()) {
     MSG(SEV_T,("Unsupported STIL file: Nested procedures with parameters. %s",
-              call.getParseInfo().c_str()));
+              vecBlock.getParseInfo().c_str()));
   }
 
 
-  //! Loop through all parameters (vector items) in this call instance
-  while (call_iter.isValid()) {
-    //! If this entry is a VectorItem
-    if ((*call_iter).getType() == STIL::VectorItem) {
 
-      //! Increment the argument count
-      arg_count++;
+  STILPatternBlock::Iterator           pattBlockIter(pattBlock.iterator());
+  STILVectorBlock::ConstIterator       vecBlockIter(vecBlock.constIterator());
+  const STILSignalList               * pSigList;
+  const STILWFCS                     * pWFCSObj;
+  const STILVectorItem               * pVecItem;
+  STILShift                          * pShift(NULL);
+  sstring                              wfcsStr;
 
-      //! Get a pointer to the vector item
-      p_vi = (STILVectorItem *) &(*call_iter);
+  LONG numPins = m_pSTIL->getSignals()->getCount();
+  vector<LONG> preShiftScanArr;
+  vector<LONG> postShiftScanArr;
+  preShiftScanArr.resize(numPins, 0);
+  postShiftScanArr.resize(numPins, 0);
 
-      //! Call evalSigRefExpr to evaluate the signal reference expression
-      p_sl = evalSigRefExpr(*(p_vi->getSigRefExpr()) );
-
-      //! Get a pointer to the WFCS
-      p_wfcs = p_vi->getWFCS();
-
-      MSG(SEV_2,("Call arg #%d  SignalList-count: %d  WFCS-count: %d",
-                 arg_count,p_sl->getCount(),p_wfcs->expand().length()));
-
-      //! If this parameter is scan data
-      if (   (p_sl->getCount() == 1)
-          && (    (*p_sl)[0].getScanIn()  != -1
-              ||  (*p_sl)[0].getScanOut() != -1
-             )
-         ) {
-
-        //! Save the pin index
-        pin_idx = (*p_sl)[0].getID();
-
-        //! Initialize this pin's scan sstring to the appropriate scan type
-        if ((*p_sl)[0].getScanIn()  != -1) {
-          m_scanMatrix.setScanStringType(pin_idx,ScanIn);
-        }
-        else {
-          m_scanMatrix.setScanStringType(pin_idx,ScanOut);
-        }
-
-        //! Expand out and \r constructs and get it to a pure
-        wfcs = p_wfcs->expand();
-
-        //! Audit for a \l value which does not equal the wfcs length
-        //! When this happens, we'll need to deal with it but for now, when
-        //! the \l N value is identical to wfcs.size(), then things work
-        //! properly
-        if (p_wfcs->getBackSlashLCount() != STILWFCS::UndefinedBackSlashL) {
-          if (p_wfcs->getBackSlashLCount() != wfcs.size()) {
-            //MSG(SEV_T,("Unsupported \\l specification. Mismatch in length values: "
-            //           "WFCS(%s) WFCS.size(%d) \\l.size(%d) %s", wfcs.c_str(), wfcs.size(),
-            //           p_wfcs->getBackSlashLCount(), p_wfcs->getParseInfo().c_str()));
-            MSG(SEV_W,("mismatch in \\l specification."));
-          }
-        }
-
-        //! For all scan data events associated with this signal
-        for (i=0; i<wfcs.size(); i++) {
-
-// Severe error no longer valid now that we are storing STILVectorEvents
-// in the scan matrix instead of just single STILEvents
-//        // Ensure that this vector event has only one STILEvent
-//        if ( (*p_el)[i].getCount() > 1) {
-//          MSG(SEV_S,("Scan data WFC maps to multiple STIL Events. %s",
-//              (*call_iter).getParseInfo().c_str()));
-//          MSG(NOID, ("  All event other than the first are ignored."));
-//          MSG(NOID, ("  Pin index: %d", pin_idx));
-//        }
-
-          //! Add this scan data event to the scan matrix
-          //m_scanMatrix[pin_idx].addVectorEvent((*p_el)[i]);
-          m_scanMatrix[pin_idx].addWFC(wfcs[i]);
-
-
-
-        } // end for all scan data events
-      } // end if scan data
-      //! Else not scan data so save it as normal paramaterized data
-      else {
-
-        //! Get the text of the parameter name passed in
-        parm_name = p_vi->getSigRefExpr()->getText();
-
-        //! Attempt to locate the parameter in the current symbol table
-        pSym = m_parmsTab.locateTableEntity(parm_name);
-
-        //! If we did not find it
-        if (!pSym) {
-
-          //! Allocate a copy of the event list from the evaluation above
-          p_wfcs_new = new STILWFCS(*p_wfcs);
-          p_wfcs_new->setName(parm_name);
-
-          // Add this parm/wfcs to the parameter table
-          m_parmsTab.addTableEntity(p_wfcs_new);
-
-        }
-        //! Else parmeter already specified
-        else {
-          //! Severe error
-            MSG(SEV_S,("Duplicate parameter ignored: %s  %s",parm_name.c_str(),
-                      p_vi->getSigRefExpr()->getParseInfo().c_str()));
-        }
-
-      }
-
-    }
-
-    //! iterate to next parameter
-    call_iter++;
-
-
-  }
-
-  //! If the scan matrix has any data to process
-  if (m_scanMatrix.getMaxScanLength() > 0) {
-
-    //MSG(SEV_I,("Scan Matrix before normalize()..."));
-    //m_scanMatrix.print();
-
-    //! Normalize the scan matrix
-    m_scanMatrix.normalize();
-
-    //MSG(SEV_I,("Scan Matrix after normalize()..."));
-    //m_scanMatrix.print();
-  }
-
-  //! Now prepare the procedure based on new scan matrix above
-
-  //! While there are STIL entities within this procedure
-  while (pro_iter.isValid()) {
+  //! Look through the Procedure or MacroDef block and determine the number of
+  //!  vectors for each pin that have a '#', so the pre- & post- shift
+  //!  parameter data can be correctly normalized by the scan matrix.
+  while (pattBlockIter.isValid()) {
 
     //! Determine processing based on the entity type
-    switch ((*pro_iter).getType()) {
+    switch ((*pattBlockIter).getType()) {
 
-      //! When the entity type is a Vector
       case STIL::Vector:
-        p_vb = (STILVectorBlock *) &(*pro_iter);
+        STILVectorBlock * pVB;
+        pVB = (STILVectorBlock *) &(*pattBlockIter);
         //! If this vector has a #
-        if (p_vb->getHasPoundSign()) {
-          //! Incement the number of pre or post shift scan vectors
-          if (p_shift == NULL) { num_pre_shift_scans++; }
-          else                 { num_post_shift_scans++; }
+        //! Incement the number of pre or post shift parameterized vectors
+        if (pVB->getHasPoundSign()) {
+          if (pShift == NULL) { getParameterizedVecCounts(pVB, preShiftScanArr); }
+          else                 { getParameterizedVecCounts(pVB, postShiftScanArr); }
         }
         break;
 
       case STIL::Shift:
-        if (p_shift == NULL) {
-          p_shift = (STILShift *) &(*pro_iter);
+        if (pShift == NULL) {
+          pShift = (STILShift *) &(*pattBlockIter);
         }
         else {
           MSG(SEV_T,("Multiple Shift blocks within a procedure %s",
-                    pro.getParseInfo().c_str()));
+                    pattBlock.getParseInfo().c_str()));
         }
         break;
 
 
     } // end switch
 
-    pro_iter++;
+    pattBlockIter++;
 
   } // end while
 
+
+  //! Initialize the m_padWFC vector (used to save WFC's to use for padding)
+  m_padWFC = vector<char>(numPins,' ');
+  m_padWFCSaved = vector<bool>(numPins,false);
+
+  //! Init the scan matrix
+  m_scanMatrix.init();
+
+
+
+  //! Loop through all parameters (vector items) in this call instance
+  while (vecBlockIter.isValid()) {
+    //! If this entry is a VectorItem
+    if ((*vecBlockIter).getType() == STIL::VectorItem) {
+
+      //! Get a pointer to the vector item
+      pVecItem = (const STILVectorItem *) &(*vecBlockIter);
+
+      //! Call evalSigRefExpr to evaluate the signal reference expression
+      pSigList = evalSigRefExpr(*(pVecItem->getSigRefExpr()) );
+
+      //! Get a pointer to the WFCS
+      pWFCSObj = pVecItem->getWFCS();
+
+      //! If this parameter is scan data
+      if (   (pSigList->getCount() == 1)
+          && (    (*pSigList)[0].getScanIn()  != -1
+              ||  (*pSigList)[0].getScanOut() != -1
+             )
+         ) {
+
+        //! Save the pin index
+        LONG pin_idx = (*pSigList)[0].getID();
+
+        //! Initialize this pin's scan sstring to the appropriate scan type
+        if ((*pSigList)[0].getScanIn()  != -1) {
+          m_scanMatrix.setScanStringType(pin_idx,ScanIn);
+        }
+        else {
+          m_scanMatrix.setScanStringType(pin_idx,ScanOut);
+        }
+        m_scanMatrix[pin_idx].setNumPreShiftVecs(preShiftScanArr[pin_idx]);
+        m_scanMatrix[pin_idx].setNumPostShiftVecs(postShiftScanArr[pin_idx]);
+
+        //! Expand out and \r constructs and get it to a pure WFCS
+        wfcsStr = pWFCSObj->expand();
+
+        //! Audit for a \l value which does not equal the wfcs length
+        //! When this happens, we'll need to deal with it but for now, when
+        //! the \l N value is identical to wfcs.size(), then things work
+        //! properly
+        if (pWFCSObj->getBackSlashLCount() != STILWFCS::UndefinedBackSlashL) {
+          if (pWFCSObj->getBackSlashLCount() != wfcsStr.size()) {
+            MSG(SEV_W,("Bad \\l specification: Mismatch in length values: "
+                       "WFCS(%s) WFCS.size(%d) \\l.size(%d) %s", wfcsStr.c_str(), wfcsStr.size(),
+                       pWFCSObj->getBackSlashLCount(), pWFCSObj->getParseInfo().c_str()));
+          }
+        }
+
+        //! For all scan data events associated with this signal
+        LONG wfcsLen = wfcsStr.size();
+        for (LONG i=0; i<wfcsLen; i++) {
+          m_scanMatrix[pin_idx].addWFC(wfcsStr[i]);
+        } // end for all scan data events
+
+      } // end if scan data
+      //! Else not scan data so save it as normal paramaterized data
+      else {
+
+        //! Get the text of the parameter name passed in
+        sstring parm_name = pVecItem->getSigRefExpr()->getText();
+
+        //! Attempt to locate the parameter in the current symbol table
+        const STILEntity* pSym = m_parmsTab.locateTableEntity(parm_name);
+
+        //! If we did not find it
+        if (!pSym) {
+
+          //! Allocate a copy of the event list from the evaluation above
+          STILWFCS * pNewWFCSObj = new STILWFCS(*pWFCSObj);
+          pNewWFCSObj->setName(parm_name);
+
+          // Add this parm/wfcs to the parameter table
+          m_parmsTab.addTableEntity(pNewWFCSObj);
+
+        }
+        //! Else parmeter already specified
+        else {
+          //! Severe error
+            MSG(SEV_S,("Duplicate parameter ignored: %s  %s",parm_name.c_str(),
+                      pVecItem->getSigRefExpr()->getParseInfo().c_str()));
+        }
+
+      } // end else not scan data
+
+    } // end if vectoritem
+
+    //! iterate to next parameter
+    vecBlockIter++;
+
+  } // end while vectorblock iter is valid
+
+
+
+  LONG scanLen;
+  //! If the scan matrix has any data to process
+  if (m_scanMatrix.getMaxScanLength() > 0) {
+
+    //! Normalize the scan matrix
+    scanLen = m_scanMatrix.normalize();
+
+    //! If we are only validating the contents of the scan, we can flatten it
+    //!  so that we just validate 'unique' scan WFC's
+    if (m_validateOnlyMode) {
+      scanLen = m_scanMatrix.flatten();
+    }
+
+    //m_scanMatrix.print();
+  }
+
   //! If we encountered a shift block
-  if (p_shift) {
-    //! Patch the shift block count based on this scan matrix instance
-    p_shift->setCount(m_scanMatrix.getMaxScanLength() - (num_pre_shift_scans +
-                                                        num_post_shift_scans));
+  if (pShift) {
+    //! Set the shift block count based on this scan matrix instance
+    pShift->setCount(scanLen);
   }
 
 }
@@ -1988,7 +1973,7 @@ const STILMacroDef *  STILEvalEngine::callMacroDef(const STILMacro & macro)  {
     p_mac = (STILMacroDef *)pSym;
 
     //! Do any setup processing of the macrodef with called parameters
-    setupMacroDef(*p_mac,macro);
+    setupMacroOrProcedure(*p_mac,macro);
 
     //! Set flag indicating that we're currently processing a macro
     m_inMacro = TRUE;
@@ -2013,241 +1998,11 @@ void STILEvalEngine::returnMacroDef() {
 
   TRACEID("STILEvalEngine::returnMacroDef",SEV_4);
 
-  //! Initialize the parms symbol table
+  //! Initialize the parms table
   m_parmsTab.init(STILEntityTable::ALLOC);
 
   //! Set flag indicating that we're done processing a macro
   m_inMacro = FALSE;
-
-}
-
-//--------------------------------------------------------------------------
-//!
-//!\brief   Do setup processing for the called macrodef with calling parms
-//!
-//!\param    md    Macrodef to be setup
-//!\param    macro Calling Macro block parms
-//!
-//!\return  void
-//!
-//--------------------------------------------------------------------------
-void STILEvalEngine::setupMacroDef(const STILMacroDef & md,
-                                   const STILMacro & macro) {
-
-  TRACEID("STILEvalEngine::setupMacroDef",SEV_4);
-
-  STILMacroDef::ConstIterator       macdef_iter(md.constIterator());
-  STILMacro::ConstIterator          macro_iter(macro.constIterator());
-
-  const STILSignalList            * p_sl;
-  const STILWFCS                  * p_wfcs;
-        STILWFCS                  * p_wfcs_new;
-
-  STILVectorItem                  * p_vi;
-  STILShift                       * p_shift(NULL);
-  STILVectorBlock                 * p_vb;
-  STILVectorEventList             * p_vel;
-
-  const STILEntity* pSym;
-
-  LONG num_pre_shift_scans(0);
-  LONG num_post_shift_scans(0);
-  LONG arg_count(0);
-
-  LONG i;
-  LONG pin_idx;
-
-  sstring parm_name;
-  sstring wfcs;
-
-  // Temporary constructors seeing that "assign()" in not here yet for
-  // this version of STL
-  vector<char> vc(m_pSTIL->getSignals()->getCount(),' ');
-  vector<bool> vb(m_pSTIL->getSignals()->getCount(),false);
-
-  //! Initialize the m_padWFC vector (used to save WFC's to use for padding)
-  m_padWFC = vc;
-  m_padWFCSaved = vb;
-
-  //! Init the scan matrix
-  m_scanMatrix.init();
-
-  //! Ensure that we don't have the situation of nested procedures with
-  //! parameters...if we get there then we need to make this a stack of
-  //! symbol tables.
-
-  //! If there are entries in the current parms symbol table
-  if (m_parmsTab.size()) {
-    MSG(SEV_T,("Unsupported STIL file: Nested procedures with parameters. %s",
-              macro.getParseInfo().c_str()));
-  }
-
-
-  //! Loop through all parameters (vector items) in this macro instance
-  while (macro_iter.isValid()) {
-    //! If this entry is a VectorItem
-    if ((*macro_iter).getType() == STIL::VectorItem) {
-
-      //! Increment the argument count
-      arg_count++;
-
-      //! Get a pointer to the vector item
-      p_vi = (STILVectorItem *) &(*macro_iter);
-
-      //! Call evalSigRefExpr to evaluate the signal reference expression
-      p_sl = evalSigRefExpr(*(p_vi->getSigRefExpr()) );
-
-      //! Get a pointer to the WFCS
-      p_wfcs = p_vi->getWFCS();
-
-      MSG(SEV_2,("Macro arg #%d  SignalList-count: %d  WFCS-count: %d",
-                 arg_count,p_sl->getCount(),p_wfcs->expand().length()));
-
-      //! If this parameter is scan data
-      if (   (p_sl->getCount() == 1)
-          && (    (*p_sl)[0].getScanIn()  != -1
-              ||  (*p_sl)[0].getScanOut() != -1
-             )
-         ) {
-
-        //! Save the pin index
-        pin_idx = (*p_sl)[0].getID();
-
-        //! Initialize this pin's scan sstring to the appropriate scan type
-        if ((*p_sl)[0].getScanIn()  != -1) {
-          m_scanMatrix.setScanStringType(pin_idx,ScanIn);
-        }
-        else {
-          m_scanMatrix.setScanStringType(pin_idx,ScanOut);
-        }
-
-        //! Expand out and \r constructs and get it to a pure
-        wfcs = p_wfcs->expand();
-
-        //! Audit for a \l value which does not equal the wfcs length
-        //! When this happens, we'll need to deal with it but for now, when
-        //! the \l N value is identical to wfcs.size(), then things work
-        //! properly
-        if (p_wfcs->getBackSlashLCount() != STILWFCS::UndefinedBackSlashL) {
-          if (p_wfcs->getBackSlashLCount() != wfcs.size()) {
-            //MSG(SEV_T,("Unsupported \\l specification. Mismatch in length values: "
-            //           "WFCS(%s) WFCS.size(%d) \\l.size(%d) %s", wfcs.c_str(), wfcs.size(),
-            //           p_wfcs->getBackSlashLCount(), p_wfcs->getParseInfo().c_str()));
-            MSG(SEV_W,("mismatch in \\l specification."));
-          }
-        }
-
-        //! For all scan data events associated with this signal
-        for (i=0; i<wfcs.size(); i++) {
-
-// Severe error no longer valid now that we are storing STILVectorEvents
-// in the scan matrix instead of just single STILEvents
-//        // Ensure that this vector event has only one STILEvent
-//        if ( (*p_el)[i].getCount() > 1) {
-//          MSG(SEV_S,("Scan data WFC maps to multiple STIL Events. %s",
-//              (*macro_iter).getParseInfo().c_str()));
-//          MSG(NOID, ("  All event other than the first are ignored."));
-//          MSG(NOID, ("  Pin index: %d", pin_idx));
-//        }
-
-          //! Add this scan data event to the scan matrix
-          m_scanMatrix[pin_idx].addWFC(wfcs[i]);
-
-
-
-        } // end for all scan data events
-      } // end if scan data
-      //! Else not scan data so save it as normal paramaterized data
-      else {
-
-        //! Get the text of the parameter name passed in
-        parm_name = p_vi->getSigRefExpr()->getText();
-
-        //! Attempt to locate the parameter in the current symbol table
-        pSym = m_parmsTab.locateTableEntity(parm_name);
-
-        //! If we did not find it
-        if (!pSym) {
-
-          //! Allocate a copy of the event list from the evaluation above
-          p_wfcs_new = new STILWFCS(*p_wfcs);
-          p_wfcs_new->setName(parm_name);
-
-          // Add this parm/wfcs to the parameter table
-          m_parmsTab.addTableEntity(p_wfcs_new);
-
-        }
-        //! Else parmeter already specified
-        else {
-          //! Severe error
-            MSG(SEV_S,("Duplicate parameter ignored: %s  %s",parm_name.c_str(),
-                      p_vi->getSigRefExpr()->getParseInfo().c_str()));
-        }
-
-      }
-
-    }
-
-    //! iterate to next parameter
-    macro_iter++;
-
-  }
-
-  //! If the scan matrix has any data to process
-  if (m_scanMatrix.getMaxScanLength() > 0) {
-
-    //MSG(SEV_I,("Scan Matrix before normalize()..."));
-    //m_scanMatrix.print();
-
-    //! Normalize the scan matrix
-    m_scanMatrix.normalize();
-
-    //MSG(SEV_I,("Scan Matrix after normalize()..."));
-    //m_scanMatrix.print();
-  }
-
-  //! Now prepare the procedure based on new scan matrix above
-
-  //! While there are STIL entities within this procedure
-  while (macdef_iter.isValid()) {
-
-    //! Determine processing based on the entity type
-    switch ((*macdef_iter).getType()) {
-
-      //! When the entity type is a Vector
-      case STIL::Vector:
-        p_vb = (STILVectorBlock *) &(*macdef_iter);
-        //! If this vector has a #
-        if (p_vb->getHasPoundSign()) {
-          //! Incement the number of pre or post shift scan vectors
-          if (p_shift == NULL) { num_pre_shift_scans++; }
-          else                 { num_post_shift_scans++; }
-        }
-        break;
-
-      case STIL::Shift:
-        if (p_shift == NULL) {
-          p_shift = (STILShift *) &(*macdef_iter);
-        }
-        else {
-          MSG(SEV_T,("Multiple Shift blocks within a procedure %s",
-                    md.getParseInfo().c_str()));
-        }
-        break;
-
-
-    } // end switch
-
-    macdef_iter++;
-
-  } // end while
-
-  //! If we encountered a shift block
-  if (p_shift) {
-    //! Patch the shift block count based on this scan matrix instance
-    p_shift->setCount(m_scanMatrix.getMaxScanLength() - (num_pre_shift_scans +
-                                                        num_post_shift_scans));
-  }
 
 }
 
@@ -2284,7 +2039,7 @@ LONG STILEvalEngine::getSymtabStackIdx(const sstring & symbol) const {
 
   //! If not found, return -1, Otherwise return the stack index of the symbol
   if (!found) return -1;
-  else        return curr_stack_idx;
+  else return curr_stack_idx;
 
 }
 

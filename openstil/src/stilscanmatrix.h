@@ -13,9 +13,9 @@
  *    Douglas Sprague, Joel Wheeler - initial API and implementation
  *
  * Modification Log:
- *     $Log$
- *     Revision 1.1  2006/01/10 18:53:40  joel1234567
- *     Initial revision
+ *     $Log: stilscanmatrix.h,v $
+ *     Revision 1.1.1.1  2006/01/10 18:53:40  joel1234567
+ *     Initial checkin
  *
  *
  *****************************************************************************/
@@ -57,7 +57,10 @@ class STILScanMatrix  {
 
     // - Normalize all scan sstring to the same length
     //   Pre-pad all ScanIn pins and post-pad all ScanOut pins
-    void  normalize();
+    LONG  normalize();
+
+    // - "Flatten" this scan down into just it's 'unique' states
+    LONG flatten();
 
     // - Print contents of this scan matrix for debug purposes
     void  print();

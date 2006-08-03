@@ -13,7 +13,7 @@
  *    Douglas Sprague, Joel Wheeler - initial API and implementation
  *
  * Modification Log:
- *     $Log$
+ *     $Log: stilevalengine.h,v $
  *     Revision 1.2  2006/04/10 13:10:55  joel1234567
  *     Get currently loaded timing entity instead of just timing name
  *
@@ -45,14 +45,15 @@ class STILProcedure;
 class STILCall;
 class STILMacroDef;
 class STILMacro;
+class STILPatternBlock;
 class STILTiming;
 class STILWaveformTable;
 class STILWaveform;
 class STILWFCS;
 class STILCondition;
-
 class STILSignalList;
 class STILWaveformEval;
+class STILVectorBlock;
 
 
 //---------------------------------------------------------------------------
@@ -176,8 +177,6 @@ class STILEvalEngine  {
   LONG                        getScanLength(LONG idx);
 
   // - Return the current Timing block name
-  //const sstring& getTimingName() const;
-  // - Return the current Timing block
   const STILTiming * getTiming() const;
 
   // - Member function to find pins which are potentially clocks
@@ -186,16 +185,26 @@ class STILEvalEngine  {
   // - Member function to find pins which are potentially scan clocks
   void findScanClocks();
 
+  // - Get whether or not we are operating in a 'validate-only' mode, where
+  // _ only unique proc/macro parms are evaluated.
+  void setValidateOnlyMode(bool valOnly);
+  bool getValidateOnlyMode();
+
  private:
 
-  // - Return the type of clock (A,B,C...) for Signal ID=idx
+
+  //--- funcs: ---//
+  // - Return the number of pre- & post- shift scan vectors with '#' per pin
+  void getParameterizedVecCounts(const STILVectorBlock * pVB, std::vector<LONG>& paramVecCounts);
+
+  // - Perform setup processing on a Procedure given the Call parms, or
+  // - perform setup processing on a Macrodef given the Macro parms
+  void setupMacroOrProcedure(STILPatternBlock & pattBlock,
+                             const STILVectorBlock & vecBlock);
+
+  // - Return the type of clock for Signal ID=idx
   LONG                clockType(LONG idx);
 
-  // - Perform setup processing on a procedure given the call parms
-  void setupProcedure(STILProcedure &, const STILCall &);
-
-  // - Perform setup processing on a macrodef given the call parms
-  void setupMacroDef(const STILMacroDef &, const STILMacro &);
 
   // - Save the current Waveform table for later restoring
   void saveWaveformTable();
@@ -206,33 +215,37 @@ class STILEvalEngine  {
   // - Return an index into the symbol table stack for a sstring symbol ref
   LONG getSymtabStackIdx(const sstring &) const;
 
-  STIL             *m_pSTIL;      // Pointer to the STIL object which contains this environment
 
-  std::map<sstring, STILSignalList*>  m_signalSymtabs[2]; //[0] = signals/global signal groups, [1] = loaded signal groups (can override [0])
-  LONG  m_currSymtabIdx;
+  //--- data: ---//
+  STIL*                 m_pSTIL; // Pointer to the STIL object which contains this environment
+
+  std::map<sstring, STILSignalList*>  m_signalSymtabs[2];
+                                 //[0] = signals/global signal groups,
+                                 //[1] = loaded signal groups (can override [0])
 
 
-  STILEntityTable  m_proSymTab;  // Procedures symbol table
-  STILEntityTable  m_macSymTab;  // MacroDefs symbol table
-  STILTiming*      m_pTiming;     // Ptr to Timings used to resolve all Waveformtable references
+  STILEntityTable       m_proSymTab;    // Procedures symbol table
+  STILEntityTable       m_macSymTab;    // MacroDefs symbol table
+  STILTiming*           m_pTiming;      // Ptr to Timings used to resolve all Waveformtable references
 
-  LONG m_wfArraySize;            // # of Signals
-                                 //  also the size of the m_clocksArray(==#of Signals)
-  STILWaveformEval* m_pCurrWFEval;  // Pointer to the current waveform table evaluator
+  LONG                  m_wfArraySize;  // WaveFormArray size (==# of Signals)
+                                        //  also the size of the m_clocksArray(==#of Signals)
+  STILWaveformEval*     m_pCurrWFEval;  // Pointer to the current waveform table evaluator object
 
-  // Map used to store arrays of waveforms for quick loadWaveformTable
-  std::map<sstring, STILWaveformEval> m_WFEvalMap; // indexed into by name of WaveformTable
-  typedef std::map<sstring, STILWaveformEval>::iterator WFMIterator;  // indexed into by name of WaveformTable
+  std::map<sstring, STILWaveformEval> m_WFEvalMap;
+  typedef std::map<sstring, STILWaveformEval>::iterator WFMIterator;
+                                 // Map used to store arrays of waveforms
+                                 // for quick loadWaveformTable
+                                 // indexed into by name of WaveformTable
 
-  STILVectorEventList m_eventList; // For use with evalWFCS
+  STILVectorEventList   m_eventList;    // For use with evalWFCS
 
-  UCHAR* m_clocksArray;    // Array of clocks/clock types
+  UCHAR*                m_clocksArray;  // Array of clocks/clock types
+  UCHAR*                m_scansArray;   // Array of scan pins/pin types
+  LONG*                 m_scanlenArray; // Array of scan lengths
 
-  UCHAR* m_scansArray;    // Array of scan pins/pin types
-  LONG* m_scanlenArray;   // Array of scan lengths
-
-  sstring          m_currWFTName; // Current active waveform table name
-  sstring          m_currTimName; // Current active Timing block name
+  sstring               m_currWFTName;  // Current active waveform table name
+  sstring               m_currTimName;  // Current active Timing block name
 
   std::stack<sstring,std::list<sstring> > m_WFTStack;
                                  // Stack for managing the active waveform
@@ -244,29 +257,36 @@ class STILEvalEngine  {
                                  // be called once a WFT name is popped
                                  // off this stack.
 
-  STILScanMatrix   m_scanMatrix;  // two dimensional scan matrix used
+  STILScanMatrix        m_scanMatrix;
+                                 // two dimensional scan matrix used
                                  // for storing scan data for a given instance
                                  // of a procedure or macrodef
 
-  STILEntityTable  m_parmsTab;    // SymbolTable of parameteters passed to
+  STILEntityTable       m_parmsTab;
+                                 // SymbolTable of parameteters passed to
                                  // procedures or macros.  Key is parameter
                                  // name in call instance, Value is a pointer
                                  // to a STILVectorEventList
 
-  BOOLEAN          m_findScanClkFlag; // Whether or not we want to findScanClocks
+  BOOLEAN               m_findScanClkFlag;
+                                 // Whether or not we want to findScanClocks
                                  //  when a waveformtable is loaded.
 
 
-  std::vector<char>     m_padWFC;       // Vector (indexed via ID) which holds the
+  std::vector<char>     m_padWFC;
+                                 // Vector (indexed via signal ID) which holds the
                                  // WFC to use for padding for the given ID.
                                  // This is needed to implement padding as
                                  // specified in the 1450 spec clause 24.5
                                  // one of my favorite clauses!!
-  std::vector<bool>     m_padWFCSaved;  // Vector of flags (indexed via ID) indicating
+
+  std::vector<bool>     m_padWFCSaved;
+                                 // Vector of flags (indexed via signal ID) indicating
                                  // that the pad WFC has been saved for this
                                  // signal for this procedure/macrodef
 
-  BOOLEAN          m_inMacro;     // Whether or not a macro is currently being
+  BOOLEAN               m_inMacro;
+                                 // Whether or not a macro is currently being
                                  //  processed.
 
   std::stack< sstring ,std::list<sstring> > m_WFCBufferStack;
@@ -274,14 +294,21 @@ class STILEvalEngine  {
                                  //  prior to procedure calls may be restored
                                  //  after the procedure is exited.
 
-  sstring m_currWFCBuffer;        // The currently buffered up WFCs
+  sstring               m_currWFCBuffer;
+                                 // The currently buffered up WFCs
 
-  std::vector<sstring>               m_signalNameList; // List of all signal names, by ID
+  std::vector<sstring>  m_signalNameList;
+                                // List of all signal names, by ID
 
-  STILCondition *  m_pProcReturnCondition;
+  STILCondition *       m_pProcReturnCondition;
                                  // A Condition statement to return
                                  //  pins to their state before a Procedure call
                                  //  after exiting the Procedure.
+
+  bool                  m_validateOnlyMode;
+                                 // Whether or not to process procs/macros in
+                                 // a "flattened" 'validate-only' mode
+
 };
 
 
@@ -363,7 +390,47 @@ inline   LONG                        STILEvalEngine::getScanLength(LONG idx) { r
 //!\return
 //!
 //--------------------------------------------------------------------------
-//inline   const sstring& STILEvalEngine::getTimingName() const { return m_currTimName; }
 inline const STILTiming * STILEvalEngine::getTiming() const { return (m_pTiming); }
+
+
+//--------------------------------------------------------------------------
+//!
+//!\brief  Set whether to use a 'validate-only' mode when processing parameterized (macro/proc) data
+//!
+//!\param  valOnly  true if validate-only mode used, false if full processing
+//!
+//!\return void
+//!
+//! If validate-only mode is used, scan data is 'flattened' into the scan
+//!  matrix so that the matrix only contains UNIQUE values, and not all of the
+//!  scan parameter values. Any pre/post shift parameters are preserved and
+//!  not flattened.
+//! Default is false.
+//! For example, if a procedures scan data consisted of
+//!   "000011101010000111...."
+//!  The resultant matrix would contain only unique value '0' & '1'.
+//!
+//--------------------------------------------------------------------------
+inline void STILEvalEngine::setValidateOnlyMode(bool valOnly)
+{
+  m_validateOnlyMode = valOnly;
+}
+
+//--------------------------------------------------------------------------
+//!
+//!\brief   Return whether or not validate-only mode is being used.
+//!
+//!\param
+//!
+//!\return  bool
+//!
+//!  See notes in setValidateOnlyMode
+//!
+//--------------------------------------------------------------------------
+inline bool STILEvalEngine::getValidateOnlyMode()
+{
+  return m_validateOnlyMode;
+}
+
 
 #endif

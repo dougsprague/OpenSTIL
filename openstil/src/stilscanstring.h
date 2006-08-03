@@ -13,9 +13,9 @@
  *    Douglas Sprague, Joel Wheeler - initial API and implementation
  *
  * Modification Log:
- *     $Log$
- *     Revision 1.1  2006/01/10 18:53:40  joel1234567
- *     Initial revision
+ *     $Log: stilscanstring.h,v $
+ *     Revision 1.1.1.1  2006/01/10 18:53:40  joel1234567
+ *     Initial checkin
  *
  *
  *****************************************************************************/
@@ -83,12 +83,23 @@ class STILScanString {
     // - Move to next shift position for this scan
     void moveToNextShiftPos();
 
+    // - Get/Set the number of states to be applied before scan shifting
+    void setNumPreShiftVecs(LONG n);
+    LONG getNumPreShiftVecs() const;
+
+    // - Get/Set the number of states to be applied after scan shifting
+    void setNumPostShiftVecs(LONG n);
+    LONG getNumPostShiftVecs() const;
+
   // - Private members
   private:
 
     std::vector<char> m_scanString;       // underlying sstring of WFC's
     STILScanType      m_scanType;         // type of scan sstring (ScanIn/ScanOut)
     LONG              m_currentShiftPos;  // current shift position for this scan
+
+    LONG              m_preShiftVecs;      // number of states that are applied before a shift block
+    LONG              m_postShiftVecs;     // number of states that are applied after a shift block
 
 };
 
@@ -146,11 +157,57 @@ inline void STILScanString::moveToNextShiftPos() {
   m_currentShiftPos++;
 }
 
+//--------------------------------------------------------------------------
+//!
+//!\brief  Set the number of states to be applied before scan shifting
+//!
+//!\param  n The # of states applied before a shift block
+//!
+//!\return (void)
+//!
+//--------------------------------------------------------------------------
+inline void STILScanString::setNumPreShiftVecs(LONG n) { m_preShiftVecs = n; }
+
+//--------------------------------------------------------------------------
+//!
+//!\brief  Get the number of states to be applied before scan shifting
+//!
+//!\param
+//!
+//!\return LONG - the # of states
+//!
+//--------------------------------------------------------------------------
+inline LONG STILScanString::getNumPreShiftVecs() const { return m_preShiftVecs; }
+
+//--------------------------------------------------------------------------
+//!
+//!\brief  Set the number of states to be applied after scan shifting
+//!
+//!\param  n The # of states applied before a shift block
+//!
+//!\return (void)
+//!
+//--------------------------------------------------------------------------
+inline void STILScanString::setNumPostShiftVecs(LONG n) { m_postShiftVecs = n; }
+
+//--------------------------------------------------------------------------
+//!
+//!\brief  Get the number of states to be applied after scan shifting
+//!
+//!\param
+//!
+//!\return LONG - the # of states
+//!
+//--------------------------------------------------------------------------
+inline LONG STILScanString::getNumPostShiftVecs() const { return m_postShiftVecs; }
+
+
 // Following inline functions will prevent errors when compiling the
 // template code for the STL lists of the pointers to these types.
 // This is needed because the compiler does not know how to ignore
 // delete when called on pointers with one level of indirection too much
 // (so says the STILBlock class, anyhow...)
 inline void destroy(STILScanString**) { }
+
 
 #endif

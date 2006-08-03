@@ -13,9 +13,9 @@
  *    Douglas Sprague, Joel Wheeler - initial API and implementation
  *
  * Modification Log:
- *     $Log$
- *     Revision 1.1  2006/01/10 18:53:40  joel1234567
- *     Initial revision
+ *     $Log: stilscanstring.cpp,v $
+ *     Revision 1.1.1.1  2006/01/10 18:53:40  joel1234567
+ *     Initial checkin
  *
  *
  *****************************************************************************/
@@ -56,7 +56,9 @@ STILScanString::STILScanString()
 STILScanString::STILScanString(const STILScanString & ss)
 :            m_scanString(ss.m_scanString),
              m_scanType(ss.m_scanType),
-             m_currentShiftPos(ss.m_currentShiftPos)
+             m_currentShiftPos(ss.m_currentShiftPos),
+             m_preShiftVecs(ss.m_preShiftVecs),
+             m_postShiftVecs(ss.m_postShiftVecs)
 {
   TRACEID("STILScanString::STILScanString(copy ctor)",SEV_4);
 }
@@ -95,7 +97,9 @@ STILScanString & STILScanString::operator=(const STILScanString & arg) {
   //! Assign this class's elements
   m_scanString       = arg.m_scanString;
   m_scanType         = arg.m_scanType;
-  m_currentShiftPos = arg.m_currentShiftPos;
+  m_currentShiftPos  = arg.m_currentShiftPos;
+  m_preShiftVecs     = arg.m_preShiftVecs;
+  m_postShiftVecs    = arg.m_postShiftVecs;
 
   return *this;
 }
@@ -136,7 +140,9 @@ void STILScanString::init()  {
   //! Initialize this class's elements
   m_scanString.clear();
   m_scanType         = ScanDisabled;
-  m_currentShiftPos = 0;
+  m_currentShiftPos  = 0;
+  m_preShiftVecs     = 0;
+  m_postShiftVecs    = 0;
 
 }
 

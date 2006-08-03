@@ -1,5 +1,6 @@
 /* $Revision$ */
 
+
 /* $Id$ */
 
 /*******************************************************************************
@@ -13,17 +14,21 @@
  *    Douglas Sprague, Joel Wheeler - initial API and implementation
  *
  * Modification Log:
- *     $Log$
- *     Revision 1.1  2006/01/10 18:53:40  joel1234567
- *     Initial revision
+ *     $Log: stilscanmatrix.cpp,v $
+ *     Revision 1.1.1.1  2006/01/10 18:53:40  joel1234567
+ *     Initial checkin
  *
  *
  *****************************************************************************/
 
+#include <string>
+#include <vector>
 
 #include "stilscanmatrix.h"        // STIL Scan String Matrix interface
 
 #include "stilcomstr.h"
+
+using namespace std;
 
 
 //-----------------------------------------------------------------------------
@@ -69,6 +74,8 @@ STILScanMatrix::STILScanMatrix(const STILScanMatrix & sm)
 //-----------------------------------------------------------------------------
 STILScanMatrix::~STILScanMatrix() {
 
+  TRACEID("STILScanMatrix::~STILScanMatrix",SEV_4);
+
   LONG i;
 
   //! Loop through the vector of scan sstrings and delete any non-NULL entries
@@ -79,7 +86,6 @@ STILScanMatrix::~STILScanMatrix() {
   } // end for loop
 
 
-  TRACEID("STILScanMatrix::~STILScanMatrix",SEV_4);
 }
 
 //-----------------------------------------------------------------------------
@@ -181,10 +187,12 @@ void STILScanMatrix::init()  {
 //!
 //!\param
 //!
-//!\return  (void)
+//!\return  LONG  The shift length
 //!
+//! NOTE: This data substitution scheme was pulled from the description in
+//!       1450.0, Section 24.5 - outlined in Table 14.
 //--------------------------------------------------------------------------
-void STILScanMatrix::normalize()  {
+LONG STILScanMatrix::normalize()  {
 
   TRACEID("STILScanMatrix::normalize",SEV_4);
 
@@ -195,34 +203,182 @@ void STILScanMatrix::normalize()  {
 
   //! get max scan length (force recalculation by setting to -1)
   m_maxScanLength = -1;
-  getMaxScanLength();
+  getMaxScanLength(); // need to always call getmaxlen here, even if lhs is not set
 
+  LONG maxPreShiftVecs = 0;
+  LONG maxPostShiftVecs = 0;
+  LONG scanLen = 0;
+  LONG maxShifts = 0;
 
-  //! For each scan
+  //! For each scan, find max number of vectors to be shifted
   for (i = 0; i < m_ssVector.size(); i++) {
 
     //! If this scan sstring is active
-    if (   m_ssVector[i] != NULL
-        && (   m_ssVector[i]->getScanType() == ScanIn
-            || m_ssVector[i]->getScanType() == ScanOut)
+    if ( m_ssVector[i] != NULL &&
+         (m_ssVector[i]->getScanType() == ScanIn ||
+          m_ssVector[i]->getScanType() == ScanOut) )
+    {
+      // This formula comes from 1450.0, section 24.5
+      maxShifts = MAX(maxShifts,
+                      m_ssVector[i]->getCount() -
+                       (m_ssVector[i]->getNumPreShiftVecs() + m_ssVector[i]->getNumPostShiftVecs()) );
 
-       ) {
-
-      //! If padding is required for this scan
-      if (m_maxScanLength > m_ssVector[i]->getCount()) {
-
-        //! Pad the scan
-        if (m_ssVector[i]->getScanType() == ScanIn) {
-          m_ssVector[i]->padFront(m_maxScanLength - m_ssVector[i]->getCount(),
-                                 PAD_CHAR);
-        }
-        else {
-          m_ssVector[i]->padBack(m_maxScanLength - m_ssVector[i]->getCount(),
-                                 PAD_CHAR);
-        }
-      } // end if padding required
     } // end if scan sstring is active
   } // end for loop
+
+
+  //! For each scan, do some padding
+  for (i = 0; i < m_ssVector.size(); i++) {
+
+    //! If this scan sstring is active
+    if ( m_ssVector[i] != NULL &&
+         (m_ssVector[i]->getScanType() == ScanIn ||
+          m_ssVector[i]->getScanType() == ScanOut) )
+    {
+
+      // This formula comes from 1450.0, section 24.5
+      LONG numShiftPads = maxShifts -
+                          ( m_ssVector[i]->getCount() -
+                            (m_ssVector[i]->getNumPreShiftVecs() + m_ssVector[i]->getNumPostShiftVecs()) );
+
+      if ( (m_ssVector[i]->getScanType() == ScanIn) && (numShiftPads > 0) ) {
+        //! Pad front of scanins
+        m_ssVector[i]->padFront(numShiftPads,
+                                 PAD_CHAR);
+      }
+      else if ( (m_ssVector[i]->getScanType() == ScanOut) && (numShiftPads > 0) ) {
+        //! Pad back of scanins
+        m_ssVector[i]->padBack(numShiftPads,
+                                 PAD_CHAR);
+      } // end scanout padding
+
+    } // end if scan sstring is active
+
+  } // end for each scan
+
+  return maxShifts;
+}
+
+//--------------------------------------------------------------------------
+//!
+//!\brief   Flatten this scan matrix so that it only contains 'unique' states
+//!
+//!\param
+//!
+//!\return  void
+//!
+//! In the case of validation, we dont need to evaluate the same WFC data
+//!  over and over again, so flatten the scan chain to a chain of only the
+//!  unique WFC states (plus the pre-shift & post-shift WFC data)
+//!
+//--------------------------------------------------------------------------
+LONG STILScanMatrix::flatten()  {
+
+  TRACEID("STILScanMatrix::flatten",SEV_4);
+
+  // Process:
+  // 1. create string of unique wfc's per pin
+  // 2. pad those strings out to the longest unique string
+  // 3. pre-shift state copy
+  // 4. copy strings of unique wfc's
+  // 5. post-shift state copy
+  // 6. copy over new scan string, delete old string
+
+  vector<string> uniqueShiftWFCS;  // an array of strings containing unique shift WFC's per signal
+  uniqueShiftWFCS.resize(m_ssVector.size(), "");
+
+  // step1
+  char wfcsUsed[256];   // "mask" of unique WFC's that are shifted for the current signal
+  LONG maxShiftLen = 0; // maximum shift vector length (after flattening) (== the # of unique shifted states)
+
+  // For all signals
+  for (LONG i = 0; i < m_ssVector.size(); i++) {
+
+    //! If this scan sstring is active
+    if ( m_ssVector[i] != NULL &&
+         (m_ssVector[i]->getScanType() == ScanIn ||
+          m_ssVector[i]->getScanType() == ScanOut) )
+    {
+      // Reset the mask of unique states for this signal
+      memset(wfcsUsed, 0, 256);
+
+      LONG shiftStartIdx = m_ssVector[i]->getNumPreShiftVecs();
+      LONG shiftEndIdx = m_ssVector[i]->getCount() - m_ssVector[i]->getNumPostShiftVecs();
+      // For all of the shifted vector states, find the unique values
+      for (LONG j = shiftStartIdx; j < shiftEndIdx; ++j) {
+        char nextWFC = (*m_ssVector[i])[j];
+        if ((nextWFC != '.') && (wfcsUsed[nextWFC] == 0)) {
+          uniqueShiftWFCS[i] += nextWFC;  // save this unique value
+          wfcsUsed[nextWFC] = 1;          // update the mask of unique values
+        }
+      }
+
+      maxShiftLen = MAX(maxShiftLen, uniqueShiftWFCS[i].size()); // update the new max shift len to be the # of unique states
+    }
+  }
+
+  // step2
+  for (LONG i = 0; i < m_ssVector.size(); i++) {
+
+    //! If this scan sstring is active
+    if ( m_ssVector[i] != NULL &&
+         (m_ssVector[i]->getScanType() == ScanIn ||
+          m_ssVector[i]->getScanType() == ScanOut) )
+    {
+      // If the flattened string of unique values is a little short (because it
+      //  didnt have as many unique WFC's as another signal) pad it out so
+      //  that the shift data is normalized
+      uniqueShiftWFCS[i].resize(maxShiftLen, uniqueShiftWFCS[i][0]); // pad with first char on the list
+    }
+  }
+
+
+
+  for (LONG i = 0; i < m_ssVector.size(); i++) {
+
+    //! If this scan sstring is active
+    if ( m_ssVector[i] != NULL &&
+         (m_ssVector[i]->getScanType() == ScanIn ||
+          m_ssVector[i]->getScanType() == ScanOut) )
+    {
+
+      STILScanString * pFlatScanString = new STILScanString;
+
+      //! Initialize this new scanstring & set attributes
+      pFlatScanString->init();
+      pFlatScanString->setNumPreShiftVecs(m_ssVector[i]->getNumPreShiftVecs());
+      pFlatScanString->setNumPostShiftVecs(m_ssVector[i]->getNumPostShiftVecs());
+      pFlatScanString->setScanType(m_ssVector[i]->getScanType());
+
+      LONG shiftStartIdx = m_ssVector[i]->getNumPreShiftVecs();
+      LONG shiftEndIdx = m_ssVector[i]->getCount() - m_ssVector[i]->getNumPostShiftVecs();
+
+      // step3: Copy all of the pre-shift data
+      for (LONG j = 0; j < shiftStartIdx; ++j) {
+        pFlatScanString->addWFC((*m_ssVector[i])[j]);
+      }
+
+      // step4: Copy only the unique scan data
+      for (LONG j = 0; j < maxShiftLen; ++j) {
+        pFlatScanString->addWFC(uniqueShiftWFCS[i][j]);
+      }
+
+      // step5: Copy all of the post-shift data
+      for (LONG j = shiftEndIdx; j < m_ssVector[i]->getCount(); ++j) {
+        pFlatScanString->addWFC((*m_ssVector[i])[j]);
+      }
+
+      // step6: copy over new scan string, delete old string
+      delete m_ssVector[i];
+      m_ssVector[i] = pFlatScanString;
+
+    }
+
+  }
+
+  // Return the new 'flattened' shift length
+  return maxShiftLen;
+
 }
 
 //--------------------------------------------------------------------------
@@ -242,6 +398,23 @@ void STILScanMatrix::print() {
   LONG   tot_scans(0);
   sstring tmp,tmp2;
   LONG   event_num;
+
+  LONG maxPreShiftVecs = 0;
+  LONG maxPostShiftVecs = 0;
+  //! For each scan, find max pre & post shift vector count
+  for (i = 0; i < m_ssVector.size(); i++) {
+
+    //! If this scan sstring is active
+    if ( m_ssVector[i] != NULL &&
+         (m_ssVector[i]->getScanType() == ScanIn ||
+          m_ssVector[i]->getScanType() == ScanOut) )
+    {
+
+      maxPreShiftVecs = MAX(maxPreShiftVecs, m_ssVector[i]->getNumPreShiftVecs());
+      maxPostShiftVecs = MAX(maxPostShiftVecs, m_ssVector[i]->getNumPostShiftVecs());
+
+    } // end if scan sstring is active
+  } // end for loop
 
   MSG(SEV_I,("STIL Scan Matrix:   Total Scans: %d  Max Length: %d",
              tot_scans, getMaxScanLength()));
@@ -265,12 +438,36 @@ void STILScanMatrix::print() {
       }
 
       tmp2 = "";
+      LONG stateCnt = 0;
+
+      //! For all pre-shift vectors, pad with '-' chars
+      LONG prePads = maxPreShiftVecs - m_ssVector[i]->getNumPreShiftVecs();
+      for (j=0; j< prePads; j++) {
+        tmp2 += "-";
+
+        ++stateCnt;
+        if (stateCnt%10 == 0) { tmp2 += " "; } // output in blocks of 10 for readability
+      }
+
+
       //! For all events in this scan
       for (j=0; j< m_ssVector[i]->getCount(); j++) {
 
         //! Append a char equivilant to an event
         tmp2 += (*m_ssVector[i])[j];
-        if (j%10 == 9) { tmp2 += " "; } // output in blocks of 10 for readability
+
+        //if (j%10 == 9) { tmp2 += " "; } // output in blocks of 10 for readability
+        ++stateCnt;
+        if (stateCnt%10 == 0) { tmp2 += " "; } // output in blocks of 10 for readability
+      }
+
+      //! For all pre-shift vectors, pad with '-' chars
+      LONG postPads = maxPostShiftVecs - m_ssVector[i]->getNumPostShiftVecs();
+      for (j=0; j< postPads; j++) {
+        tmp2 += "-";
+
+        ++stateCnt;
+        if (stateCnt%10 == 0) { tmp2 += " "; } // output in blocks of 10 for readability
       }
 
       //! Output this scan sstring's data
@@ -289,6 +486,15 @@ void STILScanMatrix::print() {
 //!\param
 //!
 //!\return  void
+//!
+//! NOTE: This may be longer than the actual number of shifts that occur on the
+//!       data. It returns the longest scan string length.
+//!       It doesnt return the shift count, because there may be data in the scan
+//!       matrix even if there is a shift count of 0 (due to pre & post-shift
+//!       WFC's in the matrix). So, this function is mainly used to query
+//!       whether or not there is data in the matrix.
+//!       Maybe a rename would be useful (to be something like 'hasData()'),
+//!      along with a 'getShiftCount()' func??
 //!
 //----------------------------------------------------------------------
 LONG STILScanMatrix::getMaxScanLength()  {
