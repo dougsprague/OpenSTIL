@@ -23,7 +23,6 @@
 #ifndef STILEntity_H
 #define STILEntity_H
 
-
 #include "stilcom.h"               // Common include
 #include "stilcomstr.h"
 
