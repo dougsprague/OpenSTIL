@@ -13,12 +13,13 @@
  *    Douglas Sprague, Joel Wheeler - initial API and implementation
  *
  * Modification Log:
- *     $Log$
- *     Revision 1.1  2006/01/10 18:53:39  joel1234567
- *     Initial revision
+ *     $Log: stilblock.h,v $
+ *     Revision 1.1.1.1  2006/01/10 18:53:39  joel1234567
+ *     Initial checkin
  *
  *
  *****************************************************************************/
+
 
 #ifndef STILBlock_H
 #define STILBlock_H
@@ -47,7 +48,9 @@
 // Integer value to place in the linenumber field
 // of a STILEntity object when it's derived class
 // contents are not copied correctly.
-const LONG STILBLOCK_BAD_COPY (-99);
+//const LONG STILBLOCK_BAD_COPY (-99);
+// SWIG doesnt seem to like 'const'- change to #define:
+#define STILBLOCK_BAD_COPY -99
 
 class STILBlockIterator;                 // Prototype of iterator class
 class STILBlockConstIterator;            // Prototype of iterator class
@@ -71,8 +74,8 @@ class STILBlock : public STILEntity {
 
 
   // - Make iterator class a friend for access to
-  friend class STILBlockIterator;
-  friend class STILBlockConstIterator;
+friend class STILBlockIterator;
+friend class STILBlockConstIterator;
 
   // - Public members
   public:

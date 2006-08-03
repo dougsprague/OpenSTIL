@@ -13,16 +13,15 @@
  *    Douglas Sprague, Joel Wheeler - initial API and implementation
  *
  * Modification Log:
- *     $Log$
- *     Revision 1.1  2006/01/10 18:53:39  joel1234567
- *     Initial revision
+ *     $Log: stilcom.h,v $
+ *     Revision 1.1.1.1  2006/01/10 18:53:39  joel1234567
+ *     Initial checkin
  *
  *
  *****************************************************************************/
 
 #ifndef COM_H
 #define COM_H
-
 
 /*=== C Libraries ===========================================================*/
 #include <iostream>
@@ -31,8 +30,12 @@
 
 
 typedef int                    BOOLEAN;
-#define TRUE           1
-#define FALSE          0
+#ifndef TRUE
+  #define TRUE           1
+#endif
+#ifndef FALSE
+  #define FALSE          0
+#endif
 typedef char                    *STRING;
 typedef unsigned char            UCHAR;
 typedef signed char              SCHAR;

@@ -13,15 +13,16 @@
  *    Douglas Sprague, Joel Wheeler - initial API and implementation
  *
  * Modification Log:
- *     $Log$
- *     Revision 1.1  2006/01/10 18:53:39  joel1234567
- *     Initial revision
+ *     $Log: stilentity.h,v $
+ *     Revision 1.1.1.1  2006/01/10 18:53:39  joel1234567
+ *     Initial checkin
  *
  *
  *****************************************************************************/
 
 #ifndef STILEntity_H
 #define STILEntity_H
+
 
 #include "stilcom.h"               // Common include
 #include "stilcomstr.h"
@@ -201,8 +202,8 @@ class STILEntity {
     void           setFileName(const sstring &);
 
     // - Get/Set the LineNumber attribute
-    ULONG          getLineNumber() const;
-    void           setLineNumber(ULONG);
+    LONG          getLineNumber() const;
+    void           setLineNumber(LONG);
 
     // - Get/Set the Referenced attribute (has this entity been referenced)
     bool           getReferenced() const;
@@ -229,7 +230,7 @@ class STILEntity {
     sstring        m_label;            // Label for this entity (optional)
 
     sstring        m_filename;         // Name of associated STIL file
-    ULONG          m_linenumber;       // Line number in associated STIL file
+    LONG           m_linenumber;       // Line number in associated STIL file
     bool           m_semanticErrors;  // Does this entity have semantic errors
 
 }; // end STILEntity class
@@ -354,7 +355,7 @@ inline void             STILEntity::setFileName(const sstring &f) { m_filename =
 //!\return
 //!
 //--------------------------------------------------------------------------
-inline ULONG            STILEntity::getLineNumber() const { return m_linenumber; }
+inline LONG            STILEntity::getLineNumber() const { return m_linenumber; }
 
 //--------------------------------------------------------------------------
 //!
@@ -365,7 +366,7 @@ inline ULONG            STILEntity::getLineNumber() const { return m_linenumber;
 //!\return (void)
 //!
 //--------------------------------------------------------------------------
-inline void             STILEntity::setLineNumber(ULONG l) { m_linenumber = l; }
+inline void             STILEntity::setLineNumber(LONG l) { m_linenumber = l; }
 
 //--------------------------------------------------------------------------
 //!
