@@ -1,3 +1,46 @@
+
+2006-08-03  Joel Wheeler
+
+  * Small tweaks to enable SWIG code wrapper (initially for Perl)
+  * Fixed bug in scan normalize code with some pre or post shifted vectors using
+    parameterized data ('#'). Occurred when parameterized data
+    was applied in a pre or post shifted vector to a subset of the pins that
+    would use this data in a shifted vector.
+
+     Ex: (forgive my syntax...):
+       Procedure abc {
+         V {scanout1=#;}
+         Shift { V{scanin1=#; scanout1=#;} }
+       }
+       Pattern {
+         Call abc { scanin1=001; scanout1=HLLL; }
+       }
+
+       The "normalize" code would set up a scan matrix like:
+          scanin1:   .001  ("." is a pad)
+          scanout1:  HLLL
+       It would see that there was 4 normalized states, and one pre-shift vector,
+        and decide that the shift count was 3.
+       During procedure processing,
+        scanout1 would see a "#" in pre-shift, and get a "H".
+       Then, 3 shifts would be processed-
+        scanin1 would then be passed ".00"
+        scanout1 would be passed "LLL"
+       This is INCORRECT. The existing algorithm always expected to see
+        both scanin1 and scanout1 in the pre-shift vector, and had a single
+        pre-shift vector count that was generically applied to all pins. The
+        new algorithm saves a per-pin pre & post shift vector count, in
+        accordance with the description in 1450.0, section 24.5.
+
+       I outline this here mostly so hopefully I can remember in the future
+        the specific circumstances behind why these changes were needed...
+
+  * Completed first round of performance improvements
+     - removing temporary constructors where not needed
+     - removing/replacing unneccessary slow calls.
+     - shuffling order of code processing for "optimal" paths
+     - changes to data structures for more optimal lookup/processing
+
 2006-04-28  Douglas E. Sprague  <dsprague@mainiac.btv.ibm.com>
 
  * Finish off support for backslash L functionality
