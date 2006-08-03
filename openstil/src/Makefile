@@ -13,7 +13,7 @@
 #     Douglas Sprague, Joel Wheeler - initial API and implementation
 #
 #  Modification Log:
-#      $Log$
+#      $Log: Makefile,v $
 #      Revision 1.6  2006/04/10 13:08:13  joel1234567
 #      Added stil2wave
 #
@@ -42,26 +42,35 @@ ifeq ($(OSTYPE),AIX)
   CPUTYPE=$(shell uname -m)
 endif
 
+# Sometimes we want to disable building shared libs to enable easier debugging;
+# If so, set SHARED=FALSE before calling make.
+ifeq ($(SHARED), FALSE)
+  SHARED_FLAGS=
+  LIBEXT=a
+else
+  # Default settings
+  SHARED_FLAGS=-shared -fPIC
+  LIBEXT=so
+endif
+
 ifeq ($(OSTYPE),AIX)
   CXX=xlC
   CC=xlC
   CXXFLAGS=-q64	-qnolm
   LDFLAGS=-lpthread -q64
   LEX_OPTS=-t
-  LIBEXT=a
+  SHARED_FLAGS=
 endif
 ifeq ($(OSTYPE),Linux)
   CXX=g++
   CC=g++
   LEX_OPTS=-t -l
-  LIBEXT=so
   CPUTYPE=$(shell uname -m)
   ifeq ($(CPUTYPE),x86_64)
-    CXXFLAGS=-Wno-deprecated -m64 -shared -fPIC
+    CXXFLAGS=-m64 $(SHARED_FLAGS)
     LDFLAGS=-lpthread -m64
   else
-    #CXXFLAGS=-Wno-deprecated
-    CXXFLAGS=-shared -fPIC
+    CXXFLAGS=$(SHARED_FLAGS)
     LDFLAGS=-lpthread
   endif
 endif
@@ -70,8 +79,13 @@ ifeq ($(OPT),TRUE)
   CXXFLAGS:=$(CXXFLAGS) -O3
   LDFLAGS:=$(LDFLAGS) -O3
 else
-  CXXFLAGS:=$(CXXFLAGS) -g -shared
-  LDFLAGS:=$(LDFLAGS) -g
+  ifeq ($(PROF),TRUE)
+    CXXFLAGS:=$(CXXFLAGS) -pg
+    LDFLAGS:=$(LDFLAGS) -pg
+  else
+    CXXFLAGS:=$(CXXFLAGS) -g
+    LDFLAGS:=$(LDFLAGS) -g
+  endif
 endif
 
 
