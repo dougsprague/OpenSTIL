@@ -37,6 +37,8 @@
 
 
 OSTYPE=$(shell uname -s)
+YACC=yacc
+LEX=leX
 
 ifeq ($(OSTYPE),AIX)
   CPUTYPE=$(shell uname -m)
@@ -71,6 +73,23 @@ ifeq ($(OSTYPE),Linux)
     LDFLAGS=-lpthread -m64
   else
     CXXFLAGS=$(SHARED_FLAGS)
+    LDFLAGS=-lpthread
+  endif
+endif
+ifeq ($(OSTYPE),CYGWIN_NT-5.1)
+  CXX=g++
+  CC=g++
+  YACC=byacc
+  LEX=flex   
+  LEX_OPTS=-t -l
+  LIBEXT=so
+  CPUTYPE=$(shell uname -m)
+  ifeq ($(CPUTYPE),x86_64)
+    CXXFLAGS=-Wno-deprecated -m64 -shared 
+    LDFLAGS=-lpthread -m64
+  else
+    #CXXFLAGS=-Wno-deprecated
+    CXXFLAGS=-shared 
     LDFLAGS=-lpthread
   endif
 endif
@@ -202,7 +221,7 @@ stil.deps:
 
 stilgmr.o: \
 	stilgmr.y
-	yacc -d	-b stilgmr_yacc	stilgmr.y
+	$(YACC) -d -b stilgmr_yacc	stilgmr.y
 	sed "s/yy/stil_yy/g" stilgmr_yacc.tab.c	> stilgmr_yacc.cpp
 	sed "s/yy/stil_yy/g" stilgmr_yacc.tab.h	> stilgmr.h
 	chmod +w stilgmr.h    #	allow to overwrite
@@ -211,7 +230,7 @@ stilgmr.o: \
 
 stiltok.o: \
 	stiltok.l
-	lex $(LEX_OPTS)	stiltok.l > stiltok_lex.tmp
+	$(LEX) $(LEX_OPTS) stiltok.l > stiltok_lex.tmp
 	sed "s/yy/stil_yy/g" stiltok_lex.tmp > stiltok_lex.cpp
 	${CXX} ${CXXFLAGS} -c stiltok_lex.cpp -o stiltok.o
 
