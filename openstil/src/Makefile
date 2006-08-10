@@ -38,7 +38,7 @@
 
 OSTYPE=$(shell uname -s)
 YACC=yacc
-LEX=leX
+LEX=lex
 
 ifeq ($(OSTYPE),AIX)
   CPUTYPE=$(shell uname -m)
