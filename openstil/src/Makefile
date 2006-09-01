@@ -35,7 +35,6 @@
 #
 # *****************************************************************************/
 
-
 OSTYPE=$(shell uname -s)
 YACC=yacc
 LEX=lex
@@ -46,7 +45,7 @@ endif
 
 # Sometimes we want to disable building shared libs to enable easier debugging;
 # If so, set SHARED=FALSE before calling make.
-ifeq ($(SHARED), FALSE)
+ifeq ($(SHARED),FALSE)
   SHARED_FLAGS=
   LIBEXT=a
 else
@@ -82,7 +81,12 @@ ifeq ($(OSTYPE),CYGWIN_NT-5.1)
   YACC=byacc
   LEX=flex   
   LEX_OPTS=-t -l
-  LIBEXT=so
+  ######################################################################################################
+  # NOTE: Below we hard code the extention to generate static libs (i.e. ".a" extension) for Cygwin
+  #       This is because for some reason, we get link errors when linking with the  .so files (dynamic libs).
+  #       The errors we get complain about multiple definitions of std::min()
+  ######################################################################################################
+  LIBEXT=a
   CPUTYPE=$(shell uname -m)
   ifeq ($(CPUTYPE),x86_64)
     CXXFLAGS=-Wno-deprecated -m64 -shared 
