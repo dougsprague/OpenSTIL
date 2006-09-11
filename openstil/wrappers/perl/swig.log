@@ -1,0 +1,120 @@
+../../src/stilentity.h:170: Warning(362): operator= ignored
+../../src/stilblock.h:102: Warning(362): operator= ignored
+../../src/stil.h:138: Warning(362): operator= ignored
+../../src/stilblockconstiterator.h:58: Warning(362): operator= ignored
+../../src/stilblockconstiterator.h:62: Warning(314): next is a perl keyword
+../../src/stilblockiterator.h:59: Warning(362): operator= ignored
+../../src/stilblockiterator.h:63: Warning(314): next is a perl keyword
+../../src/stilcall.h:53: Warning(362): operator= ignored
+../../src/stilcategory.h:61: Warning(362): operator= ignored
+../../src/stilcondition.h:53: Warning(362): operator= ignored
+../../src/stilevalengine.h:106: Warning(362): operator= ignored
+../../src/stileventlist.h:54: Warning(362): operator= ignored
+../../src/stileventlist.h:63: Warning(389): operator[] ignored (consider using %extend)
+../../src/stilfixed.h:51: Warning(362): operator= ignored
+../../src/stilheader.h:59: Warning(362): operator= ignored
+../../src/stilhistory.h:57: Warning(362): operator= ignored
+../../src/stilloop.h:58: Warning(362): operator= ignored
+../../src/stilmacrodef.h:52: Warning(362): operator= ignored
+../../src/stilmacrodefs.h:60: Warning(362): operator= ignored
+../../src/stilmacro.h:52: Warning(362): operator= ignored
+../../src/stilnumber.h:52: Warning(365): operator+= ignored
+../../src/stilnumber.h:58: Warning(366): operator-= ignored
+../../src/stilnumber.h:64: Warning(367): operator*= ignored
+../../src/stilnumber.h:70: Warning(368): operator/= ignored
+../../src/stilnumber.h:106: Warning(362): operator= ignored
+../../src/stilnumber.h:109: Warning(362): operator= ignored
+../../src/stilnumber.h:112: Warning(362): operator= ignored
+../../src/stilnumber.h:133: Warning(367): operator*= ignored
+../../src/stilnumber.h:136: Warning(367): operator*= ignored
+../../src/stilnumber.h:145: Warning(366): operator-= ignored
+../../src/stilnumber.h:148: Warning(365): operator+= ignored
+../../src/stilnumber.h:157: Warning(368): operator/= ignored
+../../src/stilpatlist.h:60: Warning(362): operator= ignored
+../../src/stilpatternblock.h:79: Warning(362): operator= ignored
+../../src/stilpatternburstblock.h:88: Warning(362): operator= ignored
+../../src/stilpatternburst.h:63: Warning(362): operator= ignored
+../../src/stilpatternexec.h:62: Warning(362): operator= ignored
+../../src/stilpattern.h:59: Warning(362): operator= ignored
+../../src/stilprocedure.h:52: Warning(362): operator= ignored
+../../src/stilprocedures.h:59: Warning(362): operator= ignored
+../../src/stilscanchain.h:58: Warning(362): operator= ignored
+../../src/stilscanstructures.h:66: Warning(362): operator= ignored
+../../src/stilselector.h:60: Warning(362): operator= ignored
+../../src/stilshift.h:56: Warning(362): operator= ignored
+../../src/stilsignalblock.h:80: Warning(312): Nested struct not currently supported (ignored).
+../../src/stilsignalblock.h:96: Warning(362): operator= ignored
+../../src/stilsignalgroup.h:58: Warning(362): operator= ignored
+../../src/stilsignalgroups.h:56: Warning(362): operator= ignored
+../../src/stilsignal.h:71: Warning(362): operator= ignored
+../../src/stilsignallist.h:48: Warning(362): operator= ignored
+../../src/stilsignallist.h:51: Warning(389): operator[] ignored (consider using %extend)
+../../src/stilsignallist.h:58: Warning(365): operator+= ignored
+../../src/stilsignallist.h:64: Warning(366): operator-= ignored
+../../src/stilsignals.h:56: Warning(362): operator= ignored
+../../src/stilsigrefexpr.h:75: Warning(362): operator= ignored
+../../src/stilsigrefexpr.h:106: Warning(312): Nested struct not currently supported (ignored).
+../../src/stilsigrefexpr.h:114: Warning(312): Nested struct not currently supported (ignored).
+../../src/stilsigrefexpr.h:128: Warning(314): eval is a perl keyword
+../../src/stilsigrefexpr.h:128: Warning(314): eval is a perl keyword
+../../src/stilspec.h:58: Warning(362): operator= ignored
+../../src/stilsubwaveform.h:56: Warning(362): operator= ignored
+../../src/stilsubwaveforms.h:56: Warning(362): operator= ignored
+../../src/stilterminationitem.h:57: Warning(362): operator= ignored
+../../src/stilterminations.h:58: Warning(362): operator= ignored
+../../src/stiltimeexpr.h:68: Warning(362): operator= ignored
+../../src/stiltimeexpr.h:89: Warning(314): eval is a perl keyword
+../../src/stiltimeexpr.h:92: Warning(314): eval is a perl keyword
+../../src/stiltimelist.h:54: Warning(362): operator= ignored
+../../src/stiltimelist.h:63: Warning(389): operator[] ignored (consider using %extend)
+../../src/stiltiming.h:62: Warning(362): operator= ignored
+../../src/stiltimingwaveformref.h:56: Warning(362): operator= ignored
+../../src/stilvariable.h:60: Warning(362): operator= ignored
+../../src/stilvectorblock.h:60: Warning(362): operator= ignored
+../../src/stilvectorevent.h:56: Warning(362): operator= ignored
+../../src/stilvectoreventlist.h:52: Warning(362): operator= ignored
+../../src/stilvectoreventlist.h:55: Warning(389): operator[] ignored (consider using %extend)
+../../src/stilvector.h:51: Warning(362): operator= ignored
+../../src/stilvectoritem.h:57: Warning(362): operator= ignored
+../../src/stilwaveformevent.h:60: Warning(362): operator= ignored
+../../src/stilwaveform.h:57: Warning(362): operator= ignored
+../../src/stilwaveformitem.h:78: Warning(362): operator= ignored
+../../src/stilwaveforms.h:56: Warning(362): operator= ignored
+../../src/stilwaveformtable.h:59: Warning(362): operator= ignored
+../../src/stilwfcs.h:107: Warning(362): operator= ignored
+../../src/stilwfcsitem.h:85: Warning(362): operator= ignored
+../../src/stilcall.h:38: Warning(401): Base class 'STILVectorBlock' undefined.
+../../src/stilvectorblock.h:42: Warning(401): 'STILVectorBlock' must be defined before it is used as a base class.
+../../src/stilcondition.h:38: Warning(401): Base class 'STILVectorBlock' undefined.
+../../src/stilvectorblock.h:42: Warning(401): 'STILVectorBlock' must be defined before it is used as a base class.
+../../src/stilfixed.h:36: Warning(401): Base class 'STILVectorBlock' undefined.
+../../src/stilvectorblock.h:42: Warning(401): 'STILVectorBlock' must be defined before it is used as a base class.
+../../src/stilloop.h:40: Warning(401): Base class 'STILPatternBlock' undefined.
+../../src/stilpatternblock.h:57: Warning(401): 'STILPatternBlock' must be defined before it is used as a base class.
+../../src/stilmacrodef.h:37: Warning(401): Base class 'STILPatternBlock' undefined.
+../../src/stilpatternblock.h:57: Warning(401): 'STILPatternBlock' must be defined before it is used as a base class.
+../../src/stilmacro.h:37: Warning(401): Base class 'STILVectorBlock' undefined.
+../../src/stilvectorblock.h:42: Warning(401): 'STILVectorBlock' must be defined before it is used as a base class.
+../../src/stilcategory.h:47: Warning(503): Can't wrap 'operator <<' unless renamed to a valid identifier.
+../../src/stilnumber.h:46: Warning(503): Can't wrap 'operator <<' unless renamed to a valid identifier.
+../../src/stilnumber.h:49: Warning(503): Can't wrap 'operator +' unless renamed to a valid identifier.
+../../src/stilnumber.h:55: Warning(503): Can't wrap 'operator -' unless renamed to a valid identifier.
+../../src/stilnumber.h:61: Warning(503): Can't wrap 'operator *' unless renamed to a valid identifier.
+../../src/stilnumber.h:67: Warning(503): Can't wrap 'operator /' unless renamed to a valid identifier.
+../../src/stilnumber.h:73: Warning(503): Can't wrap 'operator >' unless renamed to a valid identifier.
+../../src/stilnumber.h:76: Warning(503): Can't wrap 'operator >=' unless renamed to a valid identifier.
+../../src/stilnumber.h:79: Warning(503): Can't wrap 'operator <' unless renamed to a valid identifier.
+../../src/stilnumber.h:82: Warning(503): Can't wrap 'operator <=' unless renamed to a valid identifier.
+../../src/stilnumber.h:85: Warning(503): Can't wrap 'operator ==' unless renamed to a valid identifier.
+../../src/stilpatlist.h:46: Warning(503): Can't wrap 'operator <<' unless renamed to a valid identifier.
+../../src/stilpatternblock.h:61: Warning(503): Can't wrap 'operator <<' unless renamed to a valid identifier.
+../../src/stilpatternburstblock.h:56: Warning(503): Can't wrap 'operator <<' unless renamed to a valid identifier.
+../../src/stilpatternburst.h:49: Warning(503): Can't wrap 'operator <<' unless renamed to a valid identifier.
+../../src/stilpatternexec.h:48: Warning(503): Can't wrap 'operator <<' unless renamed to a valid identifier.
+../../src/stilscanstructures.h:52: Warning(503): Can't wrap 'operator <<' unless renamed to a valid identifier.
+../../src/stilselector.h:46: Warning(503): Can't wrap 'operator <<' unless renamed to a valid identifier.
+../../src/stilsignalblock.h:46: Warning(503): Can't wrap 'operator <<' unless renamed to a valid identifier.
+../../src/stilsignalgroup.h:43: Warning(503): Can't wrap 'operator <<' unless renamed to a valid identifier.
+../../src/stilsignal.h:43: Warning(503): Can't wrap 'operator <<' unless renamed to a valid identifier.
+../../src/stiltiming.h:48: Warning(503): Can't wrap 'operator <<' unless renamed to a valid identifier.
+../../src/stilvariable.h:46: Warning(503): Can't wrap 'operator <<' unless renamed to a valid identifier.
