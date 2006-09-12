@@ -27,6 +27,7 @@ sub stilExample
 
   # ----- Call some methods -----
   $stil->open(string($file), $OSWpl::STIL::OPEN_READ);
+  #$stil->open(string($file), $OSWpl::STIL::OPEN_READ,OSWpl::long2ULONG(0));
 
   # ----- Example of how to iterate thru a block (in this case, Signals)
   my $maxid = processSignals($stil);
