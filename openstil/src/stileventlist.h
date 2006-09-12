@@ -60,6 +60,7 @@ class STILEventList  {
 
     // - Reference a specific event in the list
     const STILEvent& operator[](const LONG&) const;
+    const STILEvent& getEvent(const LONG) const;
 
     // - Add an event to the list
     void addEvent(const STILEvent&);

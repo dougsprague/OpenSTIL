@@ -112,6 +112,7 @@ STILVectorEventList&  STILVectorEventList::operator=(const STILVectorEventList &
   return *this;
 
 } // end STILVectorEventList::operator=
+
 //--------------------------------------------------------------------------
 //!
 //!\brief   Indexing operator.
@@ -136,6 +137,20 @@ const STILVectorEvent & STILVectorEventList::operator[](const LONG& index) const
   }
 
   return *p_ve;
+}
+
+//--------------------------------------------------------------------------
+//!
+//!\brief   Same functionality as the indexing operator.
+//!
+//!\param   index  Index of STILEvent in the vector
+//!
+//!\return  (STILVectorEvent &)
+//!
+//--------------------------------------------------------------------------
+const STILVectorEvent & STILVectorEventList::getVectorEvent(const LONG index) const
+{
+  return (operator[](index));
 }
 
 //--------------------------------------------------------------------------

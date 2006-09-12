@@ -53,6 +53,7 @@ class STILVectorEventList {
 
   // - Return values off of the list by subscripting
   const STILVectorEvent & operator[](const LONG&) const;
+  const STILVectorEvent & getVectorEvent(const LONG) const;
 
   // - Initialize this object
   void  init();

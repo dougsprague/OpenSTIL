@@ -110,6 +110,24 @@ const STILEvent& STILEventList::operator[](const LONG& index) const {
 
   //! If not, return the event
   return m_eventList[index];
+
+}
+
+//----------------------------------------------------------------------------
+//!
+//!\brief  Same functionality as the index operator
+//!
+//!\param  index Index of STILEvent element within the STILEventList
+//!
+//!\return (const STILEvent&) Event in list at indexed position
+//!
+//----------------------------------------------------------------------------
+const STILEvent& STILEventList::getEvent(const LONG index) const {
+
+  TRACEID("STILEventList::getEvent",SEV_4);
+
+  return (operator[](index));
+
 }
 
 //--------------------------------------------------------------------------

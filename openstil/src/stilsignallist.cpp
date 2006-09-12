@@ -142,6 +142,20 @@ const STILSignal & STILSignalList::operator[](const LONG& index) const  {
 
 //--------------------------------------------------------------------------
 //!
+//!\brief   Same functionality as the indexing operator.
+//!
+//!\param   index Index of STILSignal in the list
+//!
+//!\return  (const STILSignal &)
+//!
+//--------------------------------------------------------------------------
+const STILSignal & STILSignalList::getSignal(const LONG index) const
+{
+  return (operator[](index));
+}
+
+//--------------------------------------------------------------------------
+//!
 //!\brief   Append a list to another list-
 //!             list1 + list2 returns list2 appended to end of list1
 //!

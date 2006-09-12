@@ -44,7 +44,7 @@ class STILLoop : public STILPatternBlock  {
     STILLoop();
 
     // - Construct given some entity type
-    STILLoop(Type t);
+    STILLoop(STILEntity::Type t);
 
     // - Copy Constructor
     STILLoop(const STILLoop &);

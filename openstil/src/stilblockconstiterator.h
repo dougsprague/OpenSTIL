@@ -59,9 +59,11 @@ class STILBlockConstIterator {
 
     // - Iterate to the next entry.
     void operator++(int);
+    void next();
 
     // - De-reference this iterator
     const STILEntity & operator*() const;
+    const STILEntity & asEntity() const;
 
     // - Initialize this STILBlockConstIterator object.
     void init();

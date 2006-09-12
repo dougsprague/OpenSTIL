@@ -344,6 +344,20 @@ void  STILBlockIterator::operator++(int) {
 
 } // end STILBlockIterator::operator++
 
+//--------------------------------------------------------------------------
+//!
+//!\brief  Same as operator++ (Advance iterator to the next entry in the block)
+//!
+//!\param
+//!
+//!\return
+//!
+//--------------------------------------------------------------------------
+void  STILBlockIterator::next() {
+  int tmp;
+  operator++(tmp);
+}
+
 
 //--------------------------------------------------------------------------
 //!
@@ -371,6 +385,19 @@ STILEntity &  STILBlockIterator::operator*() const {
   return **m_listIterator;
 
 } // end STILBlockIterator::operator*
+
+//--------------------------------------------------------------------------
+//!
+//!\brief   Same functionality as operator* (Get a reference to the object the iterator is pointing to)
+//!
+//!\param
+//!
+//!\return  (STILEntity&) The object referenced by the iterator
+//!
+//--------------------------------------------------------------------------
+STILEntity &  STILBlockIterator::asEntity() const {
+  return (operator*());
+}
 
 
 //--------------------------------------------------------------------------

@@ -49,6 +49,7 @@ class STILSignalList {
 
   // - Return values off of the list by subscripting
   const STILSignal & operator[](const LONG&) const;
+  const STILSignal & getSignal(const LONG) const;
 
   // - Put two lists together
   STILSignalList operator+(const STILSignalList &);
