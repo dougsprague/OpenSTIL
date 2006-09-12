@@ -63,11 +63,11 @@ class STILTerminationItem  {
     void  write(FILE *) const;
 
     // - Set/Get the SigRefExpr for this STILTerminationItem
-    const STILSigRefExpr * getSigRefExpr();
+    //const STILSigRefExpr * getSigRefExpr();
     void                   setSigRefExpr(const STILSigRefExpr&);
 
     // - Set/Getthe Termination for this STILTerminationItem
-    STILTermination        getTermination();
+    //STILTermination        getTermination();
     void                   setTermination(STILTermination);
 
   private:

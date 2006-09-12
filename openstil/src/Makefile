@@ -79,21 +79,16 @@ ifeq ($(OSTYPE),CYGWIN_NT-5.1)
   CXX=g++
   CC=g++
   YACC=byacc
-  LEX=flex   
+  LEX=flex
   LEX_OPTS=-t -l
-  ######################################################################################################
-  # NOTE: Below we hard code the extention to generate static libs (i.e. ".a" extension) for Cygwin
-  #       This is because for some reason, we get link errors when linking with the  .so files (dynamic libs).
-  #       The errors we get complain about multiple definitions of std::min()
-  ######################################################################################################
-  LIBEXT=a
+  LIBEXT=dll
   CPUTYPE=$(shell uname -m)
   ifeq ($(CPUTYPE),x86_64)
-    CXXFLAGS=-Wno-deprecated -m64 -shared 
+    CXXFLAGS=-Wno-deprecated -m64 -shared
     LDFLAGS=-lpthread -m64
   else
     #CXXFLAGS=-Wno-deprecated
-    CXXFLAGS=-shared 
+    CXXFLAGS=-shared
     LDFLAGS=-lpthread
   endif
 endif
@@ -198,6 +193,11 @@ libstil.a:  \
 	ar rs libstil.a $(OBJS)
 
 libstil.so:  \
+	  $(OBJS)
+	${CXX} ${CXXFLAGS} -o libstil.$(LIBEXT) \
+	  $(OBJS)
+
+libstil.dll:  \
 	  $(OBJS)
 	${CXX} ${CXXFLAGS} -o libstil.$(LIBEXT) \
 	  $(OBJS)

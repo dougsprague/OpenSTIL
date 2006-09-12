@@ -206,8 +206,8 @@ class STILEntity {
     void           setLineNumber(LONG);
 
     // - Get/Set the Referenced attribute (has this entity been referenced)
-    bool           getReferenced() const;
-    void           setReferenced(bool);
+    //bool           getReferenced() const;
+    //void           setReferenced(bool);
 
     // - Get/Set the Semantic error flag
     bool           getSemanticErrors() const;

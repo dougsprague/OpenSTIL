@@ -112,22 +112,22 @@ class STILNumber  {
     STILNumber & operator=(const STILNumber &);
 
     // - Overload the '+' operator with a character
-    STILNumber  operator+(const char *);
+    //STILNumber  operator+(const char *);
 
     // - Overload the '+' operator with a STILNumber  object
-    STILNumber  operator+(const STILNumber &);
+    //STILNumber  operator+(const STILNumber &);
 
     // - Overload the '*' operator with a character
-    STILNumber  operator*(const char *);
+    //STILNumber  operator*(const char *);
 
     // - Overload the '*' operator with a type double
-    STILNumber  operator*(double);
+    //STILNumber  operator*(double);
 
     // - Overload the '*' operator with a type LONG
-    STILNumber  operator*(LONG);
+    //STILNumber  operator*(LONG);
 
     // - Overload the '*' operator with a STILNumber  object
-    STILNumber  operator*(const STILNumber &);
+    //STILNumber  operator*(const STILNumber &);
 
     // - Overload the '*=' operator with a STILNumber  object
     STILNumber & operator*=(const STILNumber &);
@@ -136,10 +136,10 @@ class STILNumber  {
     STILNumber & operator*=(double val);
 
     // - Overload the '-' operator with a STILNumber  object
-    STILNumber  operator-(const STILNumber &);
+    //STILNumber  operator-(const STILNumber &);
 
     // - Overload the '-' operator with a character
-    STILNumber  operator-(const char *);
+    //STILNumber  operator-(const char *);
 
     // - Overload the '-=' operator with a STILNumber  object
     STILNumber & operator-=(const STILNumber &);
@@ -148,34 +148,34 @@ class STILNumber  {
     STILNumber & operator+=(const STILNumber &);
 
     // - Overload the '/' operator with a character
-    STILNumber  operator/(const char *);
+    //STILNumber  operator/(const char *);
 
     // - Overload the '/' operator with a STILNumber  object
-    STILNumber  operator/(const STILNumber &);
+    //STILNumber  operator/(const STILNumber &);
 
     // - Overload the '/=' operator with a STILNumber  object
     STILNumber & operator/=(const STILNumber &);
 
     // - Overload the '<' operator with a character
-    BOOLEAN operator<(const char*) const;
+    //BOOLEAN operator<(const char*) const;
 
     // - Overload the '<' operator with a STILNumber object
     BOOLEAN operator<(const STILNumber &n) const;
 
     // - Overload the '<=' operator with a character
-    BOOLEAN operator<=(const char * val) const;
+    //BOOLEAN operator<=(const char * val) const;
 
     // - Overload the '<=' operator with a STILNumber object
     BOOLEAN operator<=(const STILNumber &) const;
 
     // - Overload the '>' operator with a character
-    BOOLEAN operator>(const char*) const;
+    //BOOLEAN operator>(const char*) const;
 
     // - Overload the '>' operator with a STILNumber object
     BOOLEAN operator>(const STILNumber &) const;
 
     // - Overload the '>=' operator with a character
-    BOOLEAN operator>=(const char* val) const;
+    //BOOLEAN operator>=(const char* val) const;
 
     // - Overload the '>=' operator with a STILNumber object
     BOOLEAN operator>=(const STILNumber &) const;
@@ -184,13 +184,13 @@ class STILNumber  {
     BOOLEAN operator==(const STILNumber &) const;
 
     // - Overload the '==' operator with a type integer
-    BOOLEAN operator==(int) const;
+    //BOOLEAN operator==(int) const;
 
     // - Overload the '!=' operator with a STILNumber  object
-    BOOLEAN operator!=(const STILNumber &) const;
+    //BOOLEAN operator!=(const STILNumber &) const;
 
     // - Overload the '!=' operator with a type integer
-    BOOLEAN operator!=(const int &) const;
+    //BOOLEAN operator!=(const int &) const;
 
     // - Return the representation as a sstring object
     sstring getText() const;

@@ -46,7 +46,7 @@ class STILTimingWaveformRef : public STILEntity {
     STILTimingWaveformRef(const STILTimingWaveformRef &);
 
     // - Constructor
-    STILTimingWaveformRef(sstring);
+    //STILTimingWaveformRef(sstring);
 
     // - Destructor
     virtual ~STILTimingWaveformRef();
