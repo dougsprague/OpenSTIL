@@ -9,6 +9,7 @@ INCLUDES   = -I../../src
 
 all::
 	cd ../../src && make -f Makefile
+	mkdir -p obj
 	cp ../../src/*.o obj
 	rm obj/stileval.o obj/stil2wave.o obj/stilverify.o
 	# Results of swig are saved in swig.log

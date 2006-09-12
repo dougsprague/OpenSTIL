@@ -1,12 +1,14 @@
 #!/usr/bin/perl
 
-# file: runme.pl
+## file: runme.pl
+#
+#use OSWpl;
+#use strict;
+#
+## This file illustrates the C++ interface created by SWIG.
+#stilExample();
 
-use OSWpl;
-use strict;
-
-# This file illustrates the C++ interface created by SWIG.
-stilExample();
+print "hi\n";
 
 ######################################################################
 sub stilExample
