@@ -11,3 +11,4 @@ else
   echo "SWIG Perl wrapper not yet supported on this platform."
   exit 16
 fi
+
