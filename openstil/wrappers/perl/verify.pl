@@ -15,11 +15,8 @@ $s = new OSWpl::STIL();
 print "    Created STIL $c\n";
 
 # ----- Call some methods -----
-$file="/local/stil/samples/stil.simplescan";
-#$s->open($file, 1, 20); # OPEN_READ==1, STIL_DEFAULT_PAT_BUF_SIZE=20
-#$s->open($file); # OPEN_READ==1, STIL_DEFAULT_PAT_BUF_SIZE=20
-#$s->ropen($file);
-OSWpl::ropen($file, $s);
+$file="test.stil";
+$s->open(OSWpl::chars2STR($file), $OSWpl::STIL::OPEN_READ);
 $s->verify();
 $s->close();
 
