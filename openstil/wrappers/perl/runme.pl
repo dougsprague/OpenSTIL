@@ -18,7 +18,7 @@ sub stilExample
   #my $file="Z:/v1/stil/testcases/test24pr/input/test24pr.input.stil";
   #my $pattName = "scan_loads";
 
-  my $file="tilperf1stilgz";
+  my $file="test.stil";
   my $pattName = "\"__pattern__\"";
 
 
