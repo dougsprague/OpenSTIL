@@ -36,8 +36,15 @@
 # *****************************************************************************/
 
 OSTYPE=$(shell uname -s)
+#YACC=bison
 YACC=yacc
 LEX=lex
+
+ifeq ($(YACC),bison)
+  PP_SUFFIX=pp
+else
+  PP_SUFFIX=
+endif
 
 ifeq ($(OSTYPE),AIX)
   CPUTYPE=$(shell uname -m)
@@ -224,12 +231,16 @@ stil.deps:
 	touch stil.deps
 
 stilgmr.o: \
-	stilgmr.y
-	$(YACC) -d -b stilgmr_yacc	stilgmr.y
-	sed "s/yy/stil_yy/g" stilgmr_yacc.tab.c	> stilgmr_yacc.cpp
-	sed "s/yy/stil_yy/g" stilgmr_yacc.tab.h	> stilgmr.h
-	chmod +w stilgmr.h    #	allow to overwrite
-	${CXX} ${CXXFLAGS} -c stilgmr_yacc.cpp -o stilgmr.o
+	stilgmr.ypp
+	$(YACC)  -d -b stilgmr -p stil_yy stilgmr.ypp
+	#sed "s/yy/stil_yy/g" stilgmr_yacc.tab.c	> stilgmr_yacc.cpp
+	#sed "s/yy/stil_yy/g" stilgmr_yacc.tab.h	> stilgmr.h
+	chmod +w stilgmr.tab.h$(PP_SUFFIX)    #	allow to overwrite
+	# if older yacc tool being used, build symbolic link to yacc tab.hpp file
+ifeq ($(PP_SUFFIX),)
+	ln -sf stilgmr.tab.h stilgmr.tab.hpp
+endif
+	${CXX} ${CXXFLAGS} -c stilgmr.tab.c$(PP_SUFFIX) -o stilgmr.o
 
 
 stiltok.o: \
@@ -241,6 +252,7 @@ stiltok.o: \
 clean:
 	rm -f *.o
 	rm -f *_yacc* *_lex* stilgmr.h
+	rm -f *gmr.tab.* stilgmr.tab.*
 	rm -f stilverify
 	rm -f stileval
 	rm -f stil2wave
