@@ -85,7 +85,6 @@ endif
 ifeq ($(OSTYPE),CYGWIN_NT-5.1)
   CXX=g++
   CC=g++
-  YACC=byacc
   LEX=flex
   LEX_OPTS=-t -l
   LIBEXT=dll
