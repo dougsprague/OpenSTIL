@@ -1,3 +1,31 @@
+2006-11-18  Joel J. Wheeler
+
+	* Created tag/branch v1_0_3
+
+ We'd like to welcome the addition of Navneet Jain to the OpenSTIL development
+  team. Navneet has been working on updating the make process to provide a
+  more portable "configure/make" process that is typically found on a number
+  of open source projects when building the source.
+
+ OK, I see we're missing a few entries here in the change log. Based on the
+  entries from the developers mailing list, I'll try to capture all of the
+  changes made since the last release. Forgive me if I missed anything...
+
+ A summary of the changes since the last release:
+ * Addition of Navneet Jain to the developer team
+ * Switch from the CVS repository to SVN (SubVersion) - Doug Sprague
+ * Move regressions from CVS-based repository to SVN  - Joel Wheeler
+ * configure/make Makefile process updates            - Navneet Jain
+ * configure/make Makefile debug- Cygwin, Ubuntu      - Navneet Jain, Doug Sprague
+ * SWIG-based OpenSTIL Perl interface                 - Joel Wheeler
+ * Performance improvements, Code cleanup             - JW
+ * Bug fix for scan with certain pre-padded Shift vectors - JW
+ * Support for builds on the Cygwin platform          - Doug Sprague
+ * Enablement of 'bison' builds (instead of byacc)
+   to enable first steps towards multi-threaded parsing - Doug Sprague
+
+
+==============================================================================
 
 2006-08-03  Joel Wheeler
 
@@ -41,6 +69,10 @@
      - shuffling order of code processing for "optimal" paths
      - changes to data structures for more optimal lookup/processing
 
+2006-07-07  Navneet Jain   <njain@transmeta.com>, <navneet_jain@yahoo.com>
+
+	* Created files for GNU build system {NEWS, AUTHORS,  configure.in, Makefile.am src/Makefile.am docs/Makefile.am and docs/dox/Makefile.am}
+
 2006-04-28  Douglas E. Sprague  <dsprague@mainiac.btv.ibm.com>
 
  * Finish off support for backslash L functionality
@@ -79,6 +111,3 @@
 	* Initial checkin. Created tag/branch v1_0_0
 
 
-2006-07-07  Navneet Jain   <njain@transmeta.com>, <navneet_jain@yahoo.com>
-
-	* Created files for GNU build system {NEWS, AUTHORS,  configure.in, Makefile.am src/Makefile.am docs/Makefile.am and docs/dox/Makefile.am}
