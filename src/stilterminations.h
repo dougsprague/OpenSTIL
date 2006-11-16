@@ -55,7 +55,7 @@ class STILTerminations : public STILBlock {
     STILTerminations &  operator=(const STILTerminations & arg);
 
     // - Write the STILTerminations object to a FILE
-    void  write(FILE * p_fout) const;
+    void  write(FILE * p_fout, LONG indentation=0) const;
 
     // - add a Termination to the list of Terminations
     void  addTerminationItem(const STILTerminationItem &);

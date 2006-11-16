@@ -153,7 +153,7 @@ void STILTerminations::init()  {
 //!\return  (void)
 //!
 //--------------------------------------------------------------------------
-void  STILTerminations::write(FILE * p_fout) const {
+void  STILTerminations::write(FILE * p_fout, LONG indentation) const {
 
   TRACEID("STILTerminations::write()",SEV_4);
 
