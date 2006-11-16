@@ -30,11 +30,11 @@ be set in your environment prior to running:
 STILROOT=<full path to modules>
   Where <full path to modules> is the base where all modules will reside.
   For example, if your sandbox tree looks something like this:
-    /local/stil/openstil
-               /devel-tools
-               /testcases
+    /local/stil/trunk/src
+                     /devel-tools
+                     /testcases
 
-  then your STILROOT will be STILROOT=/local/stil
+  then your STILROOT will be STILROOT=/local/stil/trunk
 
 ------------------------------------------------------------------------------
 (2) STILUSER
@@ -45,7 +45,7 @@ STILUSER=<SourceForge userid>
 (3) PATH
 Also, your PATH must include the full path to the devel-tools directory and
  to the path of the OpenSTIL executables.
-For example, PATH=$PATH:$STILROOT/devel-tools:$STILROOT/openstil/src
+For example, PATH=$PATH:$STILROOT/devel-tools:$STILROOT/src
 
 
 ------------------------------------------------------------------------------
@@ -55,4 +55,4 @@ Also, the path to dynamically loaded libs must be set to the location that
 For Linux, this is your LD_LIBRARY_PATH variable.
 On AIX, this is your LIBPATH variable.
 
-For example, LD_LIBRARY_PATH=$LD_LIBRARY_PATH:$STILROOT/openstil/src
+For example, LD_LIBRARY_PATH=$LD_LIBRARY_PATH:$STILROOT/src

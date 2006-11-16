@@ -43,7 +43,7 @@ set -x
 
 
 # Reset STILROOT to some temp value here...
-export STILROOT=/tmp/stil
+export STILROOT=/tmp/stil/trunk
 mkdir -p $STILROOT
 
 varcheck.sh
@@ -69,18 +69,17 @@ fi
 # Always grab everything to the last possible date (if todays date is used, it
 #  will not pick up the changes made today- so run to end of the year)
 cd $STILROOT
-rm -rf $STILROOT/openstil
 #CVS_RSH=ssh cvs -z3 -d:ext:joel1234567@openstil.cvs.sourceforge.net:/cvsroot/openstil export -D $(date +%Y-12-31) openstil
-svn export https://svn.sourceforge.net/svnroot/openstil/trunk/openstil openstil
+svn export https://svn.sourceforge.net/svnroot/openstil/trunk/src
 if [[ $? -gt 0 ]]; then
   echo "Error grabbing openstil module. Aborting."
   exit 16
 fi
 
 # Run the script to execute doxygen for OpenSTIL
-$STILROOT/openstil/docs/dox/doxit.sh
+$STILROOT/docs/dox/doxit.sh
 
-tar -hcvf- -C $STILROOT/openstil/docs/dox/gen html  | gzip > $STILROOT/openstil-html.tar.gz
+tar -hcvf- -C $STILROOT/docs/dox/gen html  | gzip > $STILROOT/openstil-html.tar.gz
 
 # Remove the old documentation
 ssh $STILUSER@shell.sourceforge.net rm -rf /home/groups/o/op/openstil/htdocs/dox/*

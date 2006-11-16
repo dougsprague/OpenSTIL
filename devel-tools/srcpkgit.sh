@@ -66,12 +66,17 @@ svn copy \
   -m "Creating branch $TAG"
 
 
+####### THIS NEEDS TO BE MODIFIED TO USE A NEW CONFIG FILE FOR PKGING, WHICH
+####### CAN SPECIFY ONLY THE DIRECTORIES TO RELEASE IN THE PKG, NOW THAT THERE
+####### IS A NEW DIRECTORY STRUCTURE (WITHOUT EVERYTHING UNDER 'OPENSTIL' SUBDIR)
+
 PKG=$(date +%m%d%y)
 mkdir -p $STILROOT/pkgs
 rm -rf $STILROOT/pkgs/srcpkg_${PKG}
 mkdir -p $STILROOT/pkgs/srcpkg_${PKG}
 cd $STILROOT/pkgs/srcpkg_${PKG}
-svn export -r HEAD https://svn.sourceforge.net/svnroot/openstil/trunk/openstil openstil
+svn export -r HEAD https://svn.sourceforge.net/svnroot/openstil/trunk
+ln -sf trunk openstil
 if [[ $? -gt 0 ]]; then
   echo "Error getting files from CVS. Maybe you used the wrong tag? Aborting."
   exit 16

@@ -44,7 +44,7 @@
 # *****************************************************************************
 
 # Reset STILROOT to some temp value here...
-export STILROOT=/tmp/stil
+export STILROOT=/tmp/stil/trunk
 mkdir -p $STILROOT
 
 varcheck.sh
@@ -62,15 +62,16 @@ export CVS_RSH=ssh
 if [[ "$DOWNLOAD" = "TRUE" ]]; then
   # Always grab everything to the last possible date (if todays date is used, it
   #  will not pick up the changes made today- so run to end of the year)
+  rm -rf $STILROOT
+  mkdir -p $STILROOT
   cd $STILROOT
-  rm -rf $STILROOT/openstil
   #cvs -z3 -d:ext:joel1234567@openstil.cvs.sourceforge.net:/cvsroot/openstil export -D $(date +%Y-12-31) openstil
-  svn export https://svn.sourceforge.net/svnroot/openstil/trunk/openstil openstil
+  svn export https://svn.sourceforge.net/svnroot/openstil/trunk
 else
   echo "Skipping download."
 fi
 
-cd $STILROOT/openstil/src
+cd $STILROOT/src
 echo "Executing gmake..."
 MAKELOG=$RESULTSDIR/make.log
 HTMLPAGE=$HTMLDIR/results.summary.html
