@@ -58,7 +58,8 @@ class STILSubWaveform : public STILBlock {
     void init();
 
     // - Write out this obecjt to a file
-    void write(FILE*) const;
+    virtual void write(FILE * p_fout, LONG indentation=0) const;
+
 
     // - Set/get the Duration
     void setDuration(const STILTimeExpr &);

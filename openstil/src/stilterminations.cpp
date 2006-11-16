@@ -160,15 +160,15 @@ void  STILTerminations::write(FILE * p_fout) const {
   //! Iterate through list of termination items
   list<STILTerminationItem>::const_iterator  termination_iter(m_termItemList.begin());
 
-  //! Write the termination item
-  fprintf(p_fout,"  Termination { \n");
+  static char whitespace[] = "";
+  fprintf(p_fout, "%*sTermination { ", indentation, whitespace);
 
   while (termination_iter != m_termItemList.end() )  {
     (*termination_iter).write(p_fout);
     termination_iter++;
   }
 
-  fprintf(p_fout,"  }\n");
+  fprintf(p_fout," }\n");
 
 } // end STILTerminations::write
 

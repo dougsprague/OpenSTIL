@@ -171,7 +171,7 @@ void  STILLoop::write(FILE * p_fout, LONG indentation) const {
   fprintf(p_fout, "Loop %d {\n",m_count);
 
   //! Write out common pattern block contents
-  STILPatternBlock::write(p_fout,indentation);
+  STILBlock::write(p_fout,indentation);
 
 } // end STILLoop::write
 

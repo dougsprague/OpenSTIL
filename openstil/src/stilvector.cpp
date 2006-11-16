@@ -146,7 +146,8 @@ void  STILVector::write(FILE * p_fout, LONG indentation) const {
   //! Write out the "V" keyword
   fprintf(p_fout,"V ");
 
-  //! Call common code to write out block contents
+  //! Call vectorblock code (rather than plain old stilblock code)
+  //!  to write out block contents all on a single line.
   STILVectorBlock::write(p_fout);
 
 

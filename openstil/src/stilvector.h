@@ -53,7 +53,8 @@ class STILVector : public STILVectorBlock {
     void init();
 
     // - Write out this object to a given FILE
-    void write(FILE * p_fout, LONG indentation = 2) const;
+    virtual void write(FILE * p_fout, LONG indentation=0) const;
+
 
   // Private section
   private:

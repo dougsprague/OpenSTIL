@@ -158,22 +158,29 @@ void STILScanChain::init(const sstring& domain)
 //!\return  (void)
 //!
 //------------------------------------------------------------------------
-void STILScanChain::write(FILE * p_fout) const
+void STILScanChain::write(FILE * p_fout, LONG indentation) const
 {
   TRACEID("STILScanChain::write",SEV_4);
 
-  fprintf(p_fout,"  ScanChain %s {\n",m_name.c_str());
+  // * Implementation note:
+  // We may want to make a call to addEntity() when each of the values below is
+  //  set. Then, we could use an iterator here to preserve
+  //  the order of the statements in the output as they appeared in the input.
+  //  (check the grammar- is the order fixed??)
+  // For now, just keep it this way unless the change is needed.
 
-  fprintf(p_fout,"    ScanLength %d;\n",m_scanLen);
-  if (m_scanOutLen != -1)      fprintf(p_fout,"    ScanOutLength %d;\n",m_scanOutLen);
-  if (m_scanCells.getText() != "")        fprintf(p_fout,"    ScanCells %s;\n",m_scanCells.getText().c_str());
-  if (m_scanIn != "")           fprintf(p_fout,"    ScanIn %s;\n",m_scanIn.c_str());
-  if (m_scanOut != "")          fprintf(p_fout,"    ScanOut %s;\n",m_scanOut.c_str());
-  if (m_scanMasterClk.getText() != "")   fprintf(p_fout,"    ScanMasterClock %s;\n",m_scanMasterClk.getText().c_str());
-  if (m_scanSlaveClk.getText() != "")    fprintf(p_fout,"    ScanSlaveClock %s;\n",m_scanSlaveClk.getText().c_str());
-  if (m_scanInv != -1)           fprintf(p_fout,"    ScanInversion %d;\n",m_scanInv);
+  fprintf(p_fout,"%*sScanChain %s {\n",indentation, " ", m_name.c_str());
 
-  fprintf(p_fout,"   } // End ScanChain\n");
+  fprintf(p_fout,"%*sScanLength %d;\n",indentation+2," ",m_scanLen);
+  if (m_scanOutLen != -1)      fprintf(p_fout,"%*sScanOutLength %d;\n",indentation+2," ",m_scanOutLen);
+  if (m_scanCells.getText() != "")        fprintf(p_fout,"%*sScanCells %s;\n",indentation+2," ",m_scanCells.getText().c_str());
+  if (m_scanIn != "")           fprintf(p_fout,"%*sScanIn %s;\n",indentation+2," ",m_scanIn.c_str());
+  if (m_scanOut != "")          fprintf(p_fout,"%*sScanOut %s;\n",indentation+2," ",m_scanOut.c_str());
+  if (m_scanMasterClk.getText() != "")   fprintf(p_fout,"%*sScanMasterClock %s;\n",indentation+2," ",m_scanMasterClk.getText().c_str());
+  if (m_scanSlaveClk.getText() != "")    fprintf(p_fout,"%*sScanSlaveClock %s;\n",indentation+2," ",m_scanSlaveClk.getText().c_str());
+  if (m_scanInv != -1)           fprintf(p_fout,"%*sScanInversion %d;\n",indentation+2," ",m_scanInv);
+
+  fprintf(p_fout,"%*s} // End ScanChain\n", indentation, " ");
 
 }
 

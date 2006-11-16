@@ -57,7 +57,8 @@ class STILSpec : public STILBlock {
     void        init();
 
     // - Write out Spec to a given FILE
-    void        write(FILE * p_fout) const;
+    virtual void write(FILE * p_fout, LONG indentation=0) const;
+
 
     //***This got the title from when it was 'Header' class-
     //***do we need a 'getCategory' function or is it handled by parser?

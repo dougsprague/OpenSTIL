@@ -182,48 +182,21 @@ void STILWaveform::addWaveformItem(const STILWaveformItem & wi)
 //!\return  (void)
 //!
 //--------------------------------------------------------------------------
-void STILWaveform::write(FILE * p_fout) {
+void STILWaveform::write(FILE * p_fout, LONG indentation) const {
 
   TRACEID("STILWaveform::write",SEV_4);
-
-  STILTimingWaveformRef * p_twfr;
-  STILWaveformItem  * p_wi;
-
-  ConstIterator   entity_iter = constIterator();  // get an entity iterator for this block
 
   //! If this is an empty block, don't write it
   if (!m_sigRefExpr.getText().size())  return;
 
-  fprintf(p_fout,"    %s %s {\n",m_sigRefExpr.getText().c_str(), getLabel().c_str() );
 
-  while (entity_iter.isValid()) {
-    // To print the Period, etc blocks :
-    if ((*entity_iter).isSimple()) { (*entity_iter).write(p_fout,3); }
+  static char whitespace[] = "";
+  fprintf(p_fout, "%*s%s %s ", indentation,
+                               whitespace,
+                               m_sigRefExpr.getText().c_str(),
+                               getLabel().c_str());
 
-    // To print the WaveformItem, and InheritWaveform blocks :
-    else {
-
-      //! Determine the entity type and process accordingly
-      switch ((*entity_iter).getType()) {
-        case TimingWaveformRef :
-          p_twfr = (STILTimingWaveformRef *)(&(*entity_iter));
-          fprintf(p_fout, "      InheritWaveform %s;\n",p_twfr->getText().c_str() );
-          break;
-        case WaveformItem :
-          p_wi = (STILWaveformItem *)(&(*entity_iter));
-          p_wi->write(p_fout);
-          break;
-        default:
-          MSG(SEV_S,("Invalid entry (%d) for this block type",(*entity_iter).getType()));
-          break;
-      } // end switch
-    } // end else
-    entity_iter++;   // iterate to next entry
-
-  } // end while loop over all entities
-
-  fprintf(p_fout,"    } // end Waveform\n");
-
+  STILBlock::write(p_fout, indentation);
 
 }
 

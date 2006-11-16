@@ -134,11 +134,10 @@ void  STILMacroDef::write(FILE * p_fout, LONG indentation) const {
 
   TRACEID("STILMacroDef::write()",SEV_4);
 
-  //! Write top of MacroDef block
-  fprintf(p_fout, "%*s%s",indentation, " ", m_name.c_str());
+  static char whitespace[] = "";
+  fprintf(p_fout, "%*s%s ",indentation, whitespace, m_name.c_str());
 
-  //! Write out common pattern block contents
-  STILPatternBlock::write(p_fout,indentation+2);
+  STILBlock::write(p_fout,indentation);
 
 } // end STILMacroDef::write
 

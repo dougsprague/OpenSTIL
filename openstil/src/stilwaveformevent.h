@@ -89,7 +89,8 @@ class STILWaveformEvent : public STILEntity {
     LONG getSubWaveformRepeat() const;
 
     // - Write this object out to a file
-    void write (FILE*) const;
+    virtual void write(FILE * p_fout, LONG indentation=0) const;
+
 
   // - Private members
   private:

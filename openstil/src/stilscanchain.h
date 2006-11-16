@@ -59,7 +59,7 @@ class STILScanChain : public STILBlock {
     void                        init(const sstring& domain="");
 
     // - Member function to write the object
-    void                        write(FILE * p_fout) const;
+    virtual void write(FILE * p_fout, LONG indentation=0) const;
 
     // - Member functions to set/get ScanLength
     void setScanLength(LONG);

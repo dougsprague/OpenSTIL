@@ -180,50 +180,17 @@ void  STILWaveformTable::updateEntityList(void)  {
 //!\return  (void)
 //!
 //--------------------------------------------------------------------------
-void  STILWaveformTable::write(FILE * p_fout) const {
+void  STILWaveformTable::write(FILE * p_fout, LONG indentation) const {
 
   TRACEID("STILWaveformTable::write()",SEV_4);
 
-  STILWaveforms     * p_wfs;
-  STILTimingWaveformRef * p_twfr;
-  STILSubWaveforms  * p_swfs;
+  static char whitespace[] = "";
+  fprintf(p_fout, "%*sWaveformTable %s ", indentation,
+                                          whitespace,
+                                          getName().c_str());
 
-  ConstIterator   entity_iter = constIterator();  // get an entity iterator for this block
+  STILBlock::write(p_fout, indentation);
 
-  fprintf(p_fout,"  WaveformTable %s {\n",getName().c_str() );
-
-  while (entity_iter.isValid()) {
-
-    // To print the ResourceTag, Period, and InheritWaveformTable blocks :
-    if ((*entity_iter).isSimple()) { (*entity_iter).write(p_fout,3); }
-
-    // To print the SubWaveforms, and Waveforms blocks :
-    else {
-
-      //! Determine the entity type and process accordingly
-      switch ((*entity_iter).getType()) {
-        case TimingWaveformRef :
-          p_twfr = (STILTimingWaveformRef *)(&(*entity_iter));
-          fprintf(p_fout, "    InheritWaveformTable %s;\n",p_twfr->getText().c_str() );
-          break;
-        case Waveforms :
-          p_wfs = (STILWaveforms *)(&(*entity_iter));
-          p_wfs->write(p_fout);
-          break;
-        case SubWaveforms :
-          p_swfs = (STILSubWaveforms *)(&(*entity_iter));
-          p_swfs->write(p_fout);
-          break;
-        default:
-          MSG(SEV_S,("Invalid entry (%d) for this block type",(*entity_iter).getType()));
-          break;
-      } // end switch
-    } // end else
-    entity_iter++;   // iterate to next entry
-
-  } // end while loop over all entities
-
-  fprintf(p_fout,"  } // end WaveformTable\n");
 }
 
 //--------------------------------------------------------------------------

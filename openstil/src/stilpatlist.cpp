@@ -209,40 +209,9 @@ void  STILPatList::write(FILE * p_fout, LONG indentation) const {
   TRACEID("STILPatList::write",SEV_4);
 
   static char        whitespace[] = "";
-  STILPatternBurstBlock*  p_patternburstblock;
-  ConstIterator      entity_iter = constIterator();  // get an entity iterator for this block
+  fprintf(p_fout,"%*sPatList ",indentation,whitespace);
 
-  // Ensure that the PatList is not empty
-  if (!entity_iter.isValid()) {
-     MSG(SEV_S,("[make -T] There are no PatList objects"));
-  } else {
-
-     fprintf(p_fout,"%*sPatList { \n",indentation,whitespace);
-
-     while (entity_iter.isValid()) {
-       if ((*entity_iter).isSimple()) { (*entity_iter).write(p_fout,indentation+3); }
-       else {
-
-         //! Determine the entity type and process accordingly
-         switch ((*entity_iter).getType()) {
-            case Pattern_or_PatternBurst :
-              p_patternburstblock = (STILPatternBurstBlock *)(&(*entity_iter));
-              p_patternburstblock->write(p_fout,indentation+3);
-              break;
-            default:
-              MSG(SEV_S,("Invalid entry (%d) for this block type",(*entity_iter).getType()));
-              break;
-
-         } // end switch
-
-       } // end else
-
-       entity_iter++;   // iterate to next entry
-
-     } // end while loop over all entities
-
-     fprintf(p_fout,"%*s} // end PatList \n",indentation,whitespace);
-  }
+  STILBlock::write(p_fout, indentation);
 
 } // end STILPatList::write
 

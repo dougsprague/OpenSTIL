@@ -45,7 +45,7 @@ STILHeader::STILHeader() :
                m_date(""),
                m_source(""),
                m_history()
-             {
+{
 
   TRACEID("STILHeader::STILHeader",SEV_4);
 
@@ -189,32 +189,21 @@ void  STILHeader::init() {
 //!
 //!\brief   Write the STILHeader object to a FILE
 //!
-//!\param   p_fout FILE * to write output
+//!\param   pOutFile     FILE * to write output
+//!         indentation  The number of formatting indentation spaces
 //!
 //!\return  (void)
 //!
 //--------------------------------------------------------------------------
-void  STILHeader::write(FILE * p_fout) const {
+void  STILHeader::write(FILE * pOutFile, LONG indentation) const {
 
   TRACEID("STILHeader::write()",SEV_4);
 
-  //! Write "Header" keyword and then Title, Date, & Source attributes
-  fprintf(p_fout,"Header {\n");
-  if (m_title.size() > 0) {
-    fprintf(p_fout,"  Title  %s;\n",m_title.c_str());
-  }
-  if (m_date.size() > 0) {
-    fprintf(p_fout,"  Date   %s;\n",m_date.c_str());
-  }
-  if (m_source.size() > 0) {
-    fprintf(p_fout,"  Source %s;\n",m_source.c_str());
-  }
+  static char whitespace[] = "";
+  fprintf(pOutFile, "%*sHeader ", indentation,
+                                   whitespace );
 
-  //! Write out the History block
-  m_history.write(p_fout);
-
-  //! Write closing brace for "Header" block
-  fprintf(p_fout,"} // End Header\n");
+  STILBlock::write(pOutFile, indentation);
 
 } // end STILHeader::write
 

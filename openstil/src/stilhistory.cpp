@@ -127,32 +127,14 @@ void  STILHistory::init() {
 //!\return  (void)
 //!
 //------------------------------------------------------------------------
-void  STILHistory::write(FILE * p_fout) const {
+void  STILHistory::write(FILE * p_fout, LONG indentation) const {
 
   TRACEID("STILHistory::write()",SEV_4);
 
-  ConstIterator entity_iter;
+  static char whitespace[] = "";
+  fprintf(p_fout, "%*sHistory ", indentation, whitespace, m_name.c_str());
 
-  entity_iter = constIterator();  // get an entity iterator for this block
-
-  bool printed_first_entry(false);
-
-  //! Write "History" data
-  while (entity_iter.isValid()) {
-
-    if (!printed_first_entry) {
-      fprintf(p_fout,"  History {\n");
-      printed_first_entry = true;
-    }
-
-    (*entity_iter).write(p_fout,4);
-
-    entity_iter++;   // iterate to next entry
-  }
-
-  if (printed_first_entry) {
-    fprintf(p_fout,"  } // End History\n");
-  }
+  STILBlock::write(p_fout,indentation);
 
 } // end STILHistory::write
 

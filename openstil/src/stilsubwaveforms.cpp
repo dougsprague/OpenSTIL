@@ -132,40 +132,14 @@ void STILSubWaveforms::init(void)
 //!\return  (void)
 //!
 //-----------------------------------------------------------------------------
-void STILSubWaveforms::write(FILE *p_fout) const
+void STILSubWaveforms::write(FILE *p_fout, LONG indentation) const
 {
   TRACEID("STILSubWaveforms::write",SEV_4);
 
-  STILSubWaveform  * p_swf;
+  static char whitespace[] = "";
+  fprintf(p_fout,"%*sSubWaveforms ", indentation, whitespace);
 
-  ConstIterator   entity_iter = constIterator();  // get an entity iterator for this block
-
-  fprintf(p_fout,"   SubWaveforms {\n" );
-
-  while (entity_iter.isValid()) {
-    // To print the Duration block :
-    if ((*entity_iter).isSimple()) { (*entity_iter).write(p_fout,3); }
-
-    // To print a SubWaveform block :
-    else {
-
-      //! Determine the entity type and process accordingly
-      switch ((*entity_iter).getType()) {
-        case SubWaveform :
-          p_swf = (STILSubWaveform *)(&(*entity_iter));
-          p_swf->write(p_fout);
-          break;
-        default:
-          MSG(SEV_S,("Invalid entry (%d) for this block type",(*entity_iter).getType()));
-          break;
-      } // end switch
-    } // end else
-
-    entity_iter++;   // iterate to next entry
-
-  } // end while loop over all entities
-
-  fprintf(p_fout,"   } // end SubWaveforms\n");
+  STILBlock::write(p_fout, indentation);
 
 }
 

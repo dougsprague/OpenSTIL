@@ -65,6 +65,16 @@ class STILTerminations : public STILBlock {
 
   private:
 
+    // ***** Implementation NOTE: ***
+    //   After looking at this code quickly again just now, it looks like
+    //    the list below should instead be replaced by the base entity list,
+    //    and then adding each
+    //    termination item would be a call to an addEntity (simple entity) call.
+    //   Not sure why this is implemented as it's own list. It could be
+    //    that this code hasnt been touched since the very beginning.
+    //   In any case - see if this can be replaced with an addEntity() call,
+    //    and if so, fix it !!!
+
     // list of STILTerminationItems for this Termination block
     std::list<STILTerminationItem> m_termItemList;
 

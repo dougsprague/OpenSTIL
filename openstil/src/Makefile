@@ -115,6 +115,7 @@ endif
 
 all:\
 	stilverify \
+	vtest \
 	stileval \
 	stil2wave
 
@@ -212,6 +213,10 @@ stilverify:	\
 	  stilverify.o \
 	  libstil.$(LIBEXT)
 
+vtest:	\
+	  vtest.o \
+	  libstil.$(LIBEXT)
+
 stileval: \
 	  stileval.o \
 	  libstil.$(LIBEXT)
@@ -253,6 +258,7 @@ clean:
 	rm -f *_yacc* *_lex* stilgmr.h
 	rm -f *gmr.tab.* stilgmr.tab.*
 	rm -f stilverify
+	rm -f vtest
 	rm -f stileval
 	rm -f stil2wave
 	rm -f stil.deps

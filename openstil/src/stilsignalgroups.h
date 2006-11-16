@@ -57,7 +57,7 @@ class STILSignalGroups : public STILBlock {
     void init();
 
     // - Write out this object to a given FILE
-    void write(FILE * p_fout);
+    virtual void write(FILE * p_fout, LONG indentation=0) const;
 
     // - Add a SignalGroup to this object.
     void addSignalGroup(const STILSignalGroup &);

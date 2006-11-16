@@ -135,19 +135,18 @@ void  STILMacro::write(FILE * p_fout, LONG indentation) const {
 
   static char         whitespace[] = "";
 
-  //! Write a label if it exists
-  fprintf(p_fout,"%*s%s",indentation,whitespace,getLabel().c_str());
-
   //! If we wrote out a label then write out a colon
   if ( (getLabel().length()) > 0)  {
-    fprintf(p_fout,": ");
+    //! Write a label if it exists
+    fprintf(p_fout,"%*s%s: Macro %s",indentation,whitespace,getLabel().c_str(), getName().c_str() );
+  }
+  else {
+    //! Just write out the "Call" keyword
+    fprintf(p_fout,"%*sMacro %s", indentation, " ", getName().c_str());
   }
 
-  //! Write out the "Macro" keyword
-  fprintf(p_fout,"Macro %s", getName().c_str());
-
   //! Macro common code to write out block contents
-  STILVectorBlock::write(p_fout, 4);
+  STILVectorBlock::write(p_fout, indentation);
 
 
 } // end STILMacro::write

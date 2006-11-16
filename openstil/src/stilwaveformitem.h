@@ -80,7 +80,8 @@ class STILWaveformItem : public STILBlock {
     void init();
 
     // - Write this object out to a file
-    void write(FILE*);
+    virtual void write(FILE * p_fout, LONG indentation=0) const;
+
 
     // - Set/Get the waveform character list
     void setWFCList(const STILWFCS w);

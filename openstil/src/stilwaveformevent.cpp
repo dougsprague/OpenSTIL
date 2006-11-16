@@ -272,7 +272,8 @@ void STILWaveformEvent::setEventList(const STILEventList & el) {
 //!\return  (void)
 //!
 //-----------------------------------------------------------------------------
-void STILWaveformEvent::write(FILE* p_fout)   const {
+void STILWaveformEvent::write(FILE* p_fout, LONG indentation) const
+{
 
   TRACEID("STILWaveformEvent::write",SEV_4);
 
@@ -280,8 +281,8 @@ void STILWaveformEvent::write(FILE* p_fout)   const {
   STILEvent event;
 
   //! Print the label
-  if (getLabel().size()) fprintf(p_fout,"      %s:",getLabel().c_str() );
-  else fprintf(p_fout,"      ");
+  if (getLabel().size()) fprintf(p_fout,"%*s%s:",indentation," ",getLabel().c_str() );
+  else fprintf(p_fout,"%*s", indentation, " ");
 
   //! Print the TimeExpr if one exists
   // If length of TimeExpr == 2 then it does not exist (getText() returns '')
@@ -385,6 +386,6 @@ void STILWaveformEvent::write(FILE* p_fout)   const {
     if (m_eventNum != UNDEFD_VAL) fprintf(p_fout, "[%d]",m_eventNum);
   } // end else
 
-  fprintf(p_fout,";  ");
+  fprintf(p_fout,";");
 
 }

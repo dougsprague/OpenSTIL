@@ -453,7 +453,7 @@ void  STILSigRefExpr::copyTree(STILSigRefExpr_Node *& p_target,
 //!\return  (void)
 //!
 //--------------------------------------------------------------------------
-void  STILSigRefExpr::write(FILE * p_fout) const {
+void  STILSigRefExpr::write(FILE * p_fout, LONG indentation) const {
 
   TRACEID("STILSigRefExpr::write()",SEV_4);
 

@@ -705,19 +705,19 @@ void STIL::write(FILE * p_fout) const {
   }
 
 
-  STILHeader         * p_header;
-  STILSignals        * p_signals;
-  STILSignalGroups   * p_signalgroups;
-  STILPattern        * p_pattern;
-  STILPatternBurst   * p_patternburst;
-  STILPatternExec    * p_patternexec;
-  STILCategory       * p_category;
-  STILSelector       * p_selector;
-  STILTiming         * p_timing;
-  STILScanStructures * p_scanstructures;
-  STILProcedures     * p_procedures;
-  STILMacroDefs      * p_macrodefs;
-
+  //STILHeader         * p_header;
+  //STILSignals        * p_signals;
+  //STILSignalGroups   * p_signalgroups;
+  //STILPattern        * p_pattern;
+  //STILPatternBurst   * p_patternburst;
+  //STILPatternExec    * p_patternexec;
+  //STILCategory       * p_category;
+  //STILSelector       * p_selector;
+  //STILTiming         * p_timing;
+  //STILScanStructures * p_scanstructures;
+  //STILProcedures     * p_procedures;
+  //STILMacroDefs      * p_macrodefs;
+  //
   ConstIterator            entity_iter;
 
   entity_iter = constIterator();  // get an entity iterator for this block
@@ -727,65 +727,67 @@ void STIL::write(FILE * p_fout) const {
   //! While entities remain to be written
   while (entity_iter.isValid()) {
 
-    if ((*entity_iter).isSimple()) { (*entity_iter).write(p_fout,0); }
-    else {
-      //! Determine the entity type and process accordingly
-      switch ((*entity_iter).getType()) {
-        case Header        :
-          p_header = (STILHeader *)(&(*entity_iter));
-          p_header -> write(p_fout);
-          break;
-        case Signals       :
-          p_signals = (STILSignals *)(&(*entity_iter));
-          p_signals -> write(p_fout);
-          break;
-        case SignalGroups  :
-          p_signalgroups = (STILSignalGroups *)(&(*entity_iter));
-          p_signalgroups -> write(p_fout);
-          break;
-        case Pattern       :
-          p_pattern = (STILPattern *)(&(*entity_iter));
-          p_pattern -> write(p_fout);
-          break;
-        case PatternBurst  :
-          p_patternburst = (STILPatternBurst *)(&(*entity_iter));
-          p_patternburst -> write(p_fout);
-          break;
-        case PatternExec   :
-          p_patternexec = (STILPatternExec *)(&(*entity_iter));
-          p_patternexec -> write(p_fout);
-          break;
-        case Category      :
-          p_category = (STILCategory *)(&(*entity_iter));
-          p_category -> write(p_fout);
-          break;
-        case Selector      :
-          p_selector = (STILSelector *)(&(*entity_iter));
-          p_selector -> write(p_fout);
-          break;
-        case Timing        :
-          p_timing = (STILTiming *)(&(*entity_iter));
-          p_timing -> write(p_fout);
-          break;
-        case ScanStructures:
-          p_scanstructures = (STILScanStructures *)(&(*entity_iter));
-          p_scanstructures -> write(p_fout);
-          break;
-        case Procedures    :
-          p_procedures = (STILProcedures *)(&(*entity_iter));
-          p_procedures -> write(p_fout);
-          break;
-        case MacroDefs     :
-          p_macrodefs = (STILMacroDefs *)(&(*entity_iter));
-          p_macrodefs -> write(p_fout);
-          break;
-        default:
-          MSG(SEV_S,("Invalid entry (%d) for this block type",(*entity_iter).getType()));
-          break;
+    //if ((*entity_iter).isSimple()) { (*entity_iter).write(p_fout,0); }
+    //else {
+    //  //! Determine the entity type and process accordingly
+    //  switch ((*entity_iter).getType()) {
+    //    case Header        :
+    //      p_header = (STILHeader *)(&(*entity_iter));
+    //      p_header -> write(p_fout);
+    //      break;
+    //    case Signals       :
+    //      p_signals = (STILSignals *)(&(*entity_iter));
+    //      p_signals -> write(p_fout);
+    //      break;
+    //    case SignalGroups  :
+    //      p_signalgroups = (STILSignalGroups *)(&(*entity_iter));
+    //      p_signalgroups -> write(p_fout);
+    //      break;
+    //    case Pattern       :
+    //      p_pattern = (STILPattern *)(&(*entity_iter));
+    //      p_pattern -> write(p_fout);
+    //      break;
+    //    case PatternBurst  :
+    //      p_patternburst = (STILPatternBurst *)(&(*entity_iter));
+    //      p_patternburst -> write(p_fout);
+    //      break;
+    //    case PatternExec   :
+    //      p_patternexec = (STILPatternExec *)(&(*entity_iter));
+    //      p_patternexec -> write(p_fout);
+    //      break;
+    //    case Category      :
+    //      p_category = (STILCategory *)(&(*entity_iter));
+    //      p_category -> write(p_fout);
+    //      break;
+    //    case Selector      :
+    //      p_selector = (STILSelector *)(&(*entity_iter));
+    //      p_selector -> write(p_fout);
+    //      break;
+    //    case Timing        :
+    //      p_timing = (STILTiming *)(&(*entity_iter));
+    //      p_timing -> write(p_fout);
+    //      break;
+    //    case ScanStructures:
+    //      p_scanstructures = (STILScanStructures *)(&(*entity_iter));
+    //      p_scanstructures -> write(p_fout);
+    //      break;
+    //    case Procedures    :
+    //      p_procedures = (STILProcedures *)(&(*entity_iter));
+    //      p_procedures -> write(p_fout);
+    //      break;
+    //    case MacroDefs     :
+    //      p_macrodefs = (STILMacroDefs *)(&(*entity_iter));
+    //      p_macrodefs -> write(p_fout);
+    //      break;
+    //    default:
+    //      MSG(SEV_S,("Invalid entry (%d) for this block type",(*entity_iter).getType()));
+    //      break;
+    //
+    //  } // end switch
+    //
+    //} // end else
 
-      } // end switch
-
-    } // end else
+    (*entity_iter).write(p_fout);
 
     entity_iter++;   // iterate to next entry
 

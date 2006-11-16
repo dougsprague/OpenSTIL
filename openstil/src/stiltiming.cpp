@@ -147,35 +147,16 @@ void  STILTiming::init(const sstring& name) {
 //!\return  (void)
 //!
 //------------------------------------------------------------------------
-void  STILTiming::write(FILE * p_fout) const {
+void  STILTiming::write(FILE * p_fout, LONG indentation) const {
 
   TRACEID("STILTiming::write()",SEV_4);
 
-  STILWaveformTable  * p_wft;
+  static char whitespace[] = "";
+  fprintf(p_fout, "%*sTiming %s ", indentation,
+                                   whitespace,
+                                   getName().c_str());
 
-  ConstIterator   entity_iter = constIterator();  // get an entity iterator for this block
-
-  fprintf(p_fout,"Timing %s {\n",getName().c_str());
-
-  while (entity_iter.isValid()) {
-    if ((*entity_iter).isSimple()) { (*entity_iter).write(p_fout,2); }
-    else {
-
-      //! Determine the entity type and process accordingly
-      switch ((*entity_iter).getType()) {
-        case WaveformTable :
-          p_wft = (STILWaveformTable *)(&(*entity_iter));
-          p_wft->write(p_fout);
-          break;
-        default:
-          MSG(SEV_S,("Invalid entry (%d) for this block type",(*entity_iter).getType()));
-          break;
-      } // end switch
-    } // end else
-    entity_iter++;   // iterate to next entry
-  } // end while loop over all entities
-
-  fprintf(p_fout,"} // End Timing\n");
+  STILBlock::write(p_fout, indentation);
 
 } // end STILTiming::write
 

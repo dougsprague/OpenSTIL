@@ -290,51 +290,31 @@ void STILWaveformItem::addInheritWaveform(const STILTimingWaveformRef & twfr)
 //!\return  (void)
 //!
 //--------------------------------------------------------------------------
-void STILWaveformItem::write(FILE* p_fout)
+void STILWaveformItem::write(FILE* p_fout, LONG indentation) const
 {
   TRACEID("STILWaveformItem::write",SEV_4);
 
-  STILWaveformEvent  * p_we;
-  STILTimingWaveformRef * p_twfr;
-
-  ConstIterator   entity_iter = constIterator();  // get an entity iterator for this block
+  static char whitespace[] = "";
 
   if (m_resourceTag != "") {
-    fprintf(p_fout,"      %s %s { " , m_resourceTag.c_str(), m_WFCS.getValue().c_str() );    // <WFC | WFC_LIST>
+    fprintf(p_fout,"%*s%s %s { " , indentation, " ", m_resourceTag.c_str(), m_WFCS.getValue().c_str() );    // <WFC | WFC_LIST>
   }
   else {
-    fprintf(p_fout,"      %s { " , m_WFCS.getValue().c_str() );    // <WFC | WFC_LIST>
+    fprintf(p_fout,"%*s%s { " , indentation, " ", m_WFCS.getValue().c_str() );    // <WFC | WFC_LIST>
   }
 
-  while (entity_iter.isValid()) {
-    if ((*entity_iter).isSimple()) {
-      // already printed resource tag, above
-      if ((*entity_iter).getType() != ResourceTag) {
-        (*entity_iter).write(p_fout,3);
-      }
-    }
-    else {
-      //! Determine the entity type and process accordingly
-      switch ((*entity_iter).getType()) {
-        case WaveformEvent :
-          p_we = (STILWaveformEvent *)(&(*entity_iter));
-          fprintf(p_fout," ");
-          p_we->write(p_fout);
-          break;
-        case TimingWaveformRef :
-          p_twfr = (STILTimingWaveformRef *)(&(*entity_iter));
-          fprintf(p_fout, "       InheritWaveform %s;\n",p_twfr->getText().c_str() );
-          break;
-        default:
-          MSG(SEV_S,("Invalid entry (%d) for this block type",(*entity_iter).getType()));
-          break;
-      } // end switch
-    } // end else
+  // I could call STILBlock::write() here, but I prefer to override that
+  //  particular formatting with my own formatting here.
 
+  ConstIterator   entity_iter = constIterator();  // get an entity iterator for this block
+  while (entity_iter.isValid()) {
+    // Set indentation to 0 here, because we'll keep all of the
+    //  waveformevents on the same line
+    (*entity_iter).write(p_fout, 0);
     entity_iter++;   // iterate to next entry
   } // end while loop over all entities
 
-  fprintf(p_fout,"      } // end WaveformItem\n" );
+  fprintf(p_fout," }\n");
 
 }
 

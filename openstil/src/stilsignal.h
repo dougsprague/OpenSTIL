@@ -74,7 +74,8 @@ class STILSignal : public STILSignalBlock {
     void        init();
 
     // - Write out this object to a given FILE
-    void write(FILE * p_fout);
+    virtual void write(FILE * p_fout, LONG indentation=0) const;
+
 
     // - Member functions to set/get Usage
     void              setUsage(Usage) ;

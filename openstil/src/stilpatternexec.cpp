@@ -132,25 +132,16 @@ void  STILPatternExec::init() {
 //!\return  (void)
 //!
 //--------------------------------------------------------------------------
-void  STILPatternExec::write(FILE * p_fout) const {
+void  STILPatternExec::write(FILE * p_fout, LONG indentation) const {
 
   TRACEID("STILPatternExec::write()",SEV_4);
 
-  ConstIterator   entity_iter = constIterator();  // get an entity iterator for this block
+  static char whitespace[] = "";
+  fprintf(p_fout,"%*sPatternExec %s ", indentation,
+                                       whitespace,
+                                       m_name.c_str());
 
-  // report if the PatternExec has semantic errors
-  if (getSemanticErrors()) {
-     fprintf(p_fout,"// **** The following PatternExec has semantic errors ****\n");
-  }
-
-  fprintf(p_fout,"PatternExec %s {\n",m_name.c_str());
-
-  while (entity_iter.isValid()) {
-    (*entity_iter).write(p_fout,3);
-    entity_iter++;   // iterate to next entry
-  } // end while loop over all entities
-
-  fprintf(p_fout,"} // End PatternExec\n");
+  STILBlock::write(p_fout, indentation);
 
 } // end STILPatternExec::write
 

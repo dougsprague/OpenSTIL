@@ -176,8 +176,8 @@ class STILEvalEngine  {
   // - Return the overriding scan length of a given signal
   LONG                        getScanLength(LONG idx);
 
-  // - Return the current Timing block name
-  const STILTiming * getTiming() const;
+  // - Return the currently loaded Timing block
+  const STILTiming * getLoadedTiming() const;
 
   // - Member function to find pins which are potentially clocks
   void findClocks();
@@ -390,7 +390,7 @@ inline   LONG                        STILEvalEngine::getScanLength(LONG idx) { r
 //!\return
 //!
 //--------------------------------------------------------------------------
-inline const STILTiming * STILEvalEngine::getTiming() const { return (m_pTiming); }
+inline const STILTiming * STILEvalEngine::getLoadedTiming() const { return (m_pTiming); }
 
 
 //--------------------------------------------------------------------------

@@ -134,19 +134,18 @@ void  STILCall::write(FILE * p_fout, LONG indentation) const {
 
   static char         whitespace[] = "";
 
-  //! Write a label if it exists
-  fprintf(p_fout,"%*s%s",indentation,whitespace,getLabel().c_str());
-
   //! If we wrote out a label then write out a colon
   if ( (getLabel().length()) > 0)  {
-    fprintf(p_fout,": ");
+    //! Write a label if it exists
+    fprintf(p_fout,"%*s%s: Call %s",indentation,whitespace,getLabel().c_str(), getName().c_str() );
+  }
+  else {
+    //! Just write out the "Call" keyword
+    fprintf(p_fout,"%*sCall %s", indentation, " ", getName().c_str());
   }
 
-  //! Write out the "Call" keyword
-  fprintf(p_fout,"Call ");
-
   //! Call common code to write out block contents
-  STILVectorBlock::write(p_fout);
+  STILVectorBlock::write(p_fout, indentation);
 
 
 } // end STILCall::write

@@ -73,7 +73,8 @@ class STILSigRefExpr : public STILEntity {
     void        init();
 
     // - Write out this object to a given FILE
-    void write(FILE * p_fout) const;
+    virtual void write(FILE * p_fout, LONG indentation=0) const;
+
 
     // - Add an operator to this expression
     void           addOp(Operator op);

@@ -110,6 +110,9 @@ friend class STILBlockConstIterator;
     // - Clear out this block of any stored up entities.
     void        clear();
 
+    // - Write out Header to a given FILE
+    virtual void write(FILE * p_fout, LONG indentation=0) const;
+
     // - Get an iterator to iterate over all entities in this block
     Iterator                iterator();
 

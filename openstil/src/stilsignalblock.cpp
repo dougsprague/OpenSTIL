@@ -219,46 +219,6 @@ void  STILSignalBlock::init() {
 
 } // end STILSignalBlock::init
 
-
-//--------------------------------------------------------------------------
-//!
-//!\brief   Write the STILSignalBlock object to a FILE
-//!
-//!\param   p_fout       FILE * of output file
-//!
-//!\return  (void)
-//!
-//--------------------------------------------------------------------------
-void  STILSignalBlock::write(FILE * p_fout) {
-
-  TRACEID("STILSignalBlock::write()",SEV_4);
-
-  Iterator            entity_iter;
-  entity_iter = iterator();  // get an entity iterator for this block
-
-  BOOLEAN printed_first_entry(FALSE);
-
-  //! Write common Signal/SignalGroup block data
-  while (entity_iter.isValid()) {
-    if (!printed_first_entry) {
-      fprintf(p_fout," {\n");
-      printed_first_entry = TRUE;
-    }
-    if ((*entity_iter).isSimple()) { (*entity_iter).write(p_fout,4); }
-    else {
-      MSG(SEV_S,("Invalid entry (%d) for this block type",(*entity_iter).getType()));
-    } // end else
-
-    entity_iter++;   // iterate to next entry
-
-  } // end while loop over all entities
-
-  if (printed_first_entry) { fprintf(p_fout,"  }\n"); }
-  else                     { fprintf(p_fout,";\n"); }
-
-} // end STILSignalBlock::write
-
-
 //--------------------------------------------------------------------------
 //!
 //!\brief   Convert a Termination enumeration to a sstring equivilant

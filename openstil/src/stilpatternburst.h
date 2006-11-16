@@ -67,7 +67,7 @@ class STILPatternBurst : public STILPatternBurstBlock {
     void  init();
 
     // - Member function to write the PatternBurst block
-    void  write(FILE * p_fout, LONG indentation=0) const;
+    virtual void write(FILE * p_fout, LONG indentation=0) const;
 
     // - Member function to add a PatList block
     void  addPatList(const STILPatList& patlist);

@@ -59,7 +59,8 @@ class STILLoop : public STILPatternBlock  {
     void init();
 
     // - Write contents to a file
-    void write(FILE * f, LONG indentation) const;
+    virtual void write(FILE * p_fout, LONG indentation=0) const;
+
 
     // - Set the number of times to loop
     void setCount (unsigned int times);

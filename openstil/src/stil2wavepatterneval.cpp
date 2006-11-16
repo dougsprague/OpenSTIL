@@ -125,7 +125,7 @@ void STIL2WAVEPatternEval::saveTiming()
 {
   TRACEID(" STIL2WAVEPatternEval::saveTiming",SEV_2);
 
-  m_pTiming = getCurrEvalEngine()->getTiming();
+  m_pTiming = getCurrEvalEngine()->getLoadedTiming();
 
   if (m_pTiming == NULL) {
     MSG(SEV_T,("Error locating Timing block."));

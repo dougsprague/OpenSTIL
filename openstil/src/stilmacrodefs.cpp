@@ -165,43 +165,14 @@ void  STILMacroDefs::init() {
 //!\return  (void)
 //!
 //--------------------------------------------------------------------------
-void  STILMacroDefs::write(FILE * p_fout) const {
+void  STILMacroDefs::write(FILE * p_fout, LONG indentation) const {
 
   TRACEID("STILMacroDefs::write()",SEV_4);
 
-  STILMacroDef  * p_macrodef;
+  static char whitespace[] = "";
+  fprintf(p_fout,"%*sMacroDefs %s ", indentation, whitespace, m_name.c_str());
 
-  ConstIterator  entity_iter;
-
-  entity_iter = constIterator();  // get an entity iterator for this block
-
-  //! Write start of "MacroDefs" block
-  fprintf(p_fout,"MacroDefs %s {\n",m_name.c_str());
-
-  //! While macrodefs exist
-  while (entity_iter.isValid()) {
-    if ((*entity_iter).isSimple()) { (*entity_iter).write(p_fout,2); }
-    else {
-
-      //! Determine the entity type and process accordingly
-      switch ((*entity_iter).getType()) {
-        case MacroDef :
-          p_macrodef= (STILMacroDef *)(&(*entity_iter));
-          p_macrodef->write(p_fout, 2);
-          break;
-        default:
-          MSG(SEV_S,("Invalid entry (%d) for this \"MacroDefs\" block type",(*entity_iter).getType()));
-          break;
-
-      } // end switch
-
-    } // end else
-
-    entity_iter++;   // iterate to next entry
-
-  } // end while loop over all entities
-
-  fprintf(p_fout,"} // End MacroDefs Block %s\n",m_name.c_str());
+  STILBlock::write(p_fout, indentation);
 
 } // end STILMacroDefs::write
 

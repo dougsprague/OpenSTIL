@@ -151,7 +151,6 @@ void  STILPatternBurstBlock::init() {
 
 } // end STILPatternBurstBlock::init
 
-
 //--------------------------------------------------------------------------
 //!
 //!\brief   Write the STILPatternBurstBlock object to a FILE
@@ -167,34 +166,10 @@ void  STILPatternBurstBlock::write(FILE * p_fout, LONG indentation) const {
   TRACEID("STILPatternBurstBlock::write()",SEV_4);
 
   static char       whitespace[] = "";
-  ConstIterator     entity_iter;
-  STILTerminations* p_terminations;
+  // A reference to a Pattern or PatternBurst block
+  fprintf(p_fout,"%*s%s",indentation, whitespace, m_name.c_str());
 
-  entity_iter = constIterator();  // get an entity iterator for this block
-
-  if (entity_iter.isValid()) {
-     fprintf(p_fout,"%*s%s {\n",indentation,whitespace,m_name.c_str());
-     while (entity_iter.isValid()) {
-       if ((*entity_iter).isSimple()) {
-          (*entity_iter).write(p_fout,indentation+3);
-       } else  {
-         //! Determine the entity type and process accordingly
-         switch ((*entity_iter).getType()) {
-           case Termination :
-             p_terminations = (STILTerminations *)(&(*entity_iter));
-             p_terminations->write(p_fout);
-             break;
-           default:
-             MSG(SEV_S,("Invalid entry (%d) for this block type",(*entity_iter).getType()));
-             break;
-         }
-       }
-       entity_iter++;   // iterate to next entry
-     } // end while loop over all entities
-     fprintf(p_fout,"%*s} \n",indentation,whitespace);
-  } else {
-     fprintf(p_fout,"%*s%s;\n",indentation,whitespace,m_name.c_str());
-  }
+  STILBlock::write(p_fout, indentation);
 
 } // end STILPatternBurstBlock::write
 

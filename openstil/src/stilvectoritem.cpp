@@ -153,7 +153,8 @@ void  STILVectorItem::write(FILE * p_fout, LONG indentation) const {
 
 
   const sstring & sigrefText = m_sigRefExpr.getText();
-  const sstring & WFCStr = m_WFCS.expand();
+  const sstring & WFCStr = m_WFCS.expand(); // I might need to change this to getValue(), rather than expanding it...
+                                            // Could be a problem if the vecitem is something like "\r20 X"- would be output as "XXXXX....XX"
   LONG WFCSLen = WFCStr.size();
 
   // Make sure we fit inside the token length (with room to spare)

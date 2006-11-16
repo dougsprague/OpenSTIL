@@ -180,39 +180,31 @@ void  STILVectorBlock::write(FILE * p_fout, LONG indentation) const {
 
   TRACEID("STILVectorBlock::write()",SEV_4);
 
-  STILVectorItem  * p_vectoritem;
+  // I do my own formatting here, to keep all of the data on a single line,
+  //  rather than having one vectoritem per line.
 
   ConstIterator  entity_iter;
-
   entity_iter = constIterator();  // get an entity iterator for this block
 
-  //! Write common "VectorBlock" contents
-  fprintf(p_fout," { ");
+  // If this is a block statement, enclose in curly braces
+  if (entity_iter.isValid()) {
 
-  //! While vector items exist
-  while (entity_iter.isValid()) {
-    if ((*entity_iter).isSimple()) { (*entity_iter).write(p_fout,2); }
-    else {
+    //! Write common "VectorBlock" contents
+    fprintf(p_fout," { ");
 
-      //! Determine the entity type and process accordingly
-      switch ((*entity_iter).getType()) {
-        case VectorItem :
-          p_vectoritem = (STILVectorItem *)(&(*entity_iter));
-          p_vectoritem->write(p_fout, indentation+2);
-          break;
-        default:
-          MSG(SEV_S,("Invalid entry (%d) for this block type",(*entity_iter).getType()));
-          break;
+    //! While vector items exist
+    while (entity_iter.isValid()) {
+      (*entity_iter).write(p_fout, 1); // set indent to 1
+      entity_iter++;   // iterate to next entry
+    } // end while loop over all entities
 
-      } // end switch
+    fprintf(p_fout," }\n");
 
-    } // end else
-
-    entity_iter++;   // iterate to next entry
-
-  } // end while loop over all entities
-
-  fprintf(p_fout,"%*s}\n", indentation, " ");
+  }
+  // Otherwise, this is not a block, so tack on a semicolon
+  else {
+    fprintf(p_fout,";\n");
+  }
 
 } // end STILVectorBlock::write
 

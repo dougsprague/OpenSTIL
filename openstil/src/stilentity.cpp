@@ -205,6 +205,7 @@ void  STILEntity::init(Type t) {
   m_linenumber      = 0;
   m_semanticErrors  = FALSE;
 
+
 } // end STILEntity::init
 
 
@@ -223,31 +224,40 @@ void  STILEntity::write(FILE * p_fout, LONG indentation) const {
   TRACEID("STILEntity::write()",SEV_4);
 
   static char whitespace[] = "";
+  fprintf(p_fout,"%*s",indentation,whitespace);
+  if (getLabel().size())  {
+    fprintf(p_fout,"%s: ", m_label.c_str() );
+  }
 
   //! Determine the entity type and process accordingly
   switch (m_type) {
-    case Ann:
-      fprintf(p_fout,"%*sAnn %s\n",indentation,whitespace,m_value.c_str());
+    //case Ann:
+    //  fprintf(p_fout,"%*sAnn %s\n",indentation,whitespace,m_value.c_str());
+    //  break;
+    //case ResourceTag:
+    //  fprintf(p_fout,"%*s%s ",indentation,whitespace,m_value.c_str());
+    //  break;
+    //case UserStatement:
+    //  fprintf(p_fout,"%*s%s %s;",indentation,whitespace,m_name.c_str(),
+    //                               m_value.c_str());
+    //  break;
+    case ScanOut:
+    case ScanIn:
+      if (atoi(m_value.c_str()) > 0) {
+        fprintf(p_fout,"%s %s;\n",m_name.c_str(), m_value.c_str());
+      }
+      else {
+        fprintf(p_fout,"%s;\n",m_name.c_str());
+      }
       break;
-    case ResourceTag:
-      fprintf(p_fout,"%*s%s ",indentation,whitespace,m_value.c_str());
-      break;
-    case UserStatement:
-      fprintf(p_fout,"%*s%s %s;\n",indentation,whitespace,m_name.c_str(),
-                                   m_value.c_str());
-      break;
+
     default:
-      if (getLabel().size())  {
-        fprintf(p_fout,"%*s%s:%s %s;\n", indentation, whitespace, m_label.c_str(),
-                                         m_name.c_str(), m_value.c_str() );
-      }
-      else  {
-        fprintf(p_fout,"%*s%s %s;\n",indentation,whitespace,m_name.c_str(),
-                                   m_value.c_str());
-      }
+      fprintf(p_fout,"%s %s;\n", m_name.c_str(), m_value.c_str());
+      break;
+
   } // end switch
 
-  // uncomment follwing line when trying to debug output of STIL
+  // uncomment following line when trying to debug output of STIL
   //fflush(p_fout);
 
 } // end STILEntity::write

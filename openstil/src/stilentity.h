@@ -178,7 +178,7 @@ class STILEntity {
     void        init(Type t);
 
     // - Write out this object to a given FILE with the specified indentation
-    void write(FILE * p_fout, LONG indentation=0) const;
+    virtual void write(FILE * p_fout, LONG indentation=0) const;
 
     // - Get/Set the Name attribute
     const sstring & getName() const;
@@ -232,6 +232,7 @@ class STILEntity {
     sstring        m_filename;         // Name of associated STIL file
     LONG           m_linenumber;       // Line number in associated STIL file
     bool           m_semanticErrors;  // Does this entity have semantic errors
+
 
 }; // end STILEntity class
 

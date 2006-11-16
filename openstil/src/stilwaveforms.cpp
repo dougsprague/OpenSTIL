@@ -177,38 +177,16 @@ void STILWaveforms::updateEntityList(void) {
 //!\return  (void)
 //!
 //-----------------------------------------------------------------------------
-void STILWaveforms::write(FILE* p_fout)
+void STILWaveforms::write(FILE* p_fout, LONG indentation) const
 {
   TRACEID("STILWaveforms::init",SEV_4);
 
-  STILWaveform * p_wav;
+  static char whitespace[] = "";
+  fprintf(p_fout, "%*sWaveforms ", indentation,
+                                   whitespace);
 
-  ConstIterator   entity_iter = constIterator();  // get an entity iterator for this block
+  STILBlock::write(p_fout, indentation);
 
-  fprintf(p_fout,"  Waveforms  {\n");
-
-  while (entity_iter.isValid()) {
-    if ((*entity_iter).isSimple()) { (*entity_iter).write(p_fout,3); }
-
-    // To print the Waveform blocks :
-    else {
-
-      //! Determine the entity type and process accordingly
-      switch ((*entity_iter).getType()) {
-        case Waveform :
-          p_wav = (STILWaveform *)(&(*entity_iter));
-          p_wav->write(p_fout);
-          break;
-        default:
-          MSG(SEV_S,("Invalid entry (%d) for this block type",(*entity_iter).getType()));
-          break;
-      } // end switch
-    } // end else
-    entity_iter++;   // iterate to next entry
-
-  } // end while loop over all entities
-
-  fprintf(p_fout,"   } // end Waveforms\n");
 }
 
 //--------------------------------------------------------------------------

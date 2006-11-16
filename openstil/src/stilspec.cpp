@@ -192,7 +192,7 @@ void  STILSpec::init() {
 //!\return  (void)
 //!
 //--------------------------------------------------------------------------
-void  STILSpec::write(FILE * p_fout) const {
+void  STILSpec::write(FILE * p_fout, LONG indentation) const {
 
   TRACEID("STILSpec::write()",SEV_4);
 
@@ -205,8 +205,8 @@ void  STILSpec::write(FILE * p_fout) const {
   // ***check on after compile.
 
   //! Write out the Category block
-  m_category.write(p_fout);
-  m_variable.write(p_fout);
+  m_category.write(p_fout, indentation+2);
+  m_variable.write(p_fout, indentation+2);
 
   //! Write closing brace for "Spec" block
   fprintf(p_fout,"} // End Spec\n");

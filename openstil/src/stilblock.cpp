@@ -46,7 +46,7 @@ STILBlock::STILBlock() :
                m_entityList(),
                m_simpleEntityList(),
                m_badCopyEntityList()
-             {
+{
 
   TRACEID("STILBlock::STILBlock",SEV_4);
 
@@ -67,8 +67,7 @@ STILBlock::STILBlock(Type t) :
                               m_entityList(),
                               m_simpleEntityList(),
                               m_badCopyEntityList()
-                             {
-
+{
   TRACEID("STILBlock::STILBlock",SEV_4);
 
 } // end STILBlock::STILBlock
@@ -319,6 +318,62 @@ void  STILBlock::init(Type t) {
   m_badCopyEntityList.clear();
 
 } // end STILBlock::init
+
+//--------------------------------------------------------------------------
+//!
+//!\brief   Write the STILBlock object to a FILE
+//!
+//!\param   pOutFile     FILE * to write output
+//!         indentation  The number of formatting indentation spaces
+//!
+//!\return  (void)
+//!
+//!  This just defines a default formatting for a block of STIL data.
+//!  This virtual method can be reimplemented in any particular block to
+//!   allow for a different formatting of the output data.
+//!
+//--------------------------------------------------------------------------
+void  STILBlock::write(FILE * pOutFile, LONG indentation) const {
+
+  TRACEID("STILBlock::write()",SEV_4);
+
+  static char whitespace[] = "";
+
+  ConstIterator            entityIter;
+  entityIter = constIterator();  // get an entity iterator for this block
+
+  // If there are a block of iterable entities, then print out curly braces for
+  //  the block
+  if (entityIter.isValid()) {
+
+    fprintf(pOutFile,"{\n");
+
+    // report if the PatternExec has semantic errors
+    // ?? Is this needed or useful ??
+    if (getSemanticErrors()) {
+       fprintf(pOutFile,"// **** The following %s has semantic errors ****\n", (*entityIter).getTypeAsString().c_str());
+     }
+
+    //! Write block
+    while (entityIter.isValid()) {
+      (*entityIter).write(pOutFile, indentation+2);
+      entityIter++;   // iterate to next entry
+    } // end while loop over all entities
+
+    fprintf(pOutFile, "%*s}\n", indentation,
+                              whitespace );
+
+
+  }
+  // If no entities to iterate over, just add a semi-colon
+  else {
+    fprintf(pOutFile,";\n");
+  }
+
+
+
+} // end STILBlock::write
+
 
 
 //--------------------------------------------------------------------------

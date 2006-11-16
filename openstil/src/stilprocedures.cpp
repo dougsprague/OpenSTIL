@@ -165,43 +165,17 @@ void  STILProcedures::init() {
 //!\return  (void)
 //!
 //--------------------------------------------------------------------------
-void  STILProcedures::write(FILE * p_fout) const {
+void  STILProcedures::write(FILE * p_fout, LONG indentation) const {
 
   TRACEID("STILProcedures::write()",SEV_4);
 
-  STILProcedure  * p_procedure;
+  static char whitespace[] = "";
+  fprintf(p_fout, "%*sProcedures %s ", indentation,
+                                       whitespace,
+                                       m_name.c_str() );
 
-  ConstIterator  entity_iter;
+  STILBlock::write(p_fout, indentation);
 
-  entity_iter = constIterator();  // get an entity iterator for this block
-
-  //! Write start of "Procedures" block
-  fprintf(p_fout,"Procedures %s {\n",m_name.c_str());
-
-  //! While procedures exist
-  while (entity_iter.isValid()) {
-    if ((*entity_iter).isSimple()) { (*entity_iter).write(p_fout,2); }
-    else {
-
-      //! Determine the entity type and process accordingly
-      switch ((*entity_iter).getType()) {
-        case Procedure :
-          p_procedure= (STILProcedure *)(&(*entity_iter));
-          p_procedure->write(p_fout);
-          break;
-        default:
-          MSG(SEV_S,("Invalid entry (%d) for this \"Procedures\" block type",(*entity_iter).getType()));
-          break;
-
-      } // end switch
-
-    } // end else
-
-    entity_iter++;   // iterate to next entry
-
-  } // end while loop over all entities
-
-  fprintf(p_fout," } // End Procedures Block %s\n",m_name.c_str());
 
 } // end STILProcedures::write
 

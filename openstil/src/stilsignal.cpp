@@ -142,16 +142,18 @@ void  STILSignal::init() {
 //!
 //!\brief   Write the STILSignal object to a FILE
 //!
-//!\param   p_fout       FILE * of output file
+//!\param   pOutFile     FILE * to write output
+//!         indentation  The number of formatting indentation spaces
 //!
 //!\return  (void)
 //!
 //--------------------------------------------------------------------------
-void  STILSignal::write(FILE * p_fout) {
+void  STILSignal::write(FILE * p_fout, LONG indentation) const {
 
   TRACEID("STILSignal::write()",SEV_4);
 
   char tmp[64] = "";
+  static char whitespace[] = "";
 
   //! if this is an array then build up index specification
   if (m_firstIndex != -1) {
@@ -164,9 +166,9 @@ void  STILSignal::write(FILE * p_fout) {
   }
 
   //! Write signal information
-  fprintf(p_fout,"  %s%s %s",m_name.c_str(),tmp,convertUsage(m_usage).c_str());
+  fprintf(p_fout,"%*s%s%s %s",indentation,whitespace,m_name.c_str(),tmp,convertUsage(m_usage).c_str());
 
-  STILSignalBlock::write(p_fout);
+  STILBlock::write(p_fout, indentation);
 
 } // end STILSignal::write
 

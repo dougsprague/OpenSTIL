@@ -136,7 +136,7 @@ void  STILSignalGroup::init() {
 //!\return  (void)
 //!
 //--------------------------------------------------------------------
-void  STILSignalGroup::write(FILE * p_fout) {
+void  STILSignalGroup::write(FILE * p_fout, LONG indentation) const {
 
   TRACEID("STILSignalGroup::write()",SEV_4);
 
@@ -144,11 +144,7 @@ void  STILSignalGroup::write(FILE * p_fout) {
   fprintf(p_fout,"  %s = ",m_name.c_str());
   m_sigRefExpr.write(p_fout);
 
-  if (m_base != UndefinedBase) {
-    fprintf(p_fout,"  { Base %s %s; } ",convertBase(m_base).c_str(), m_baseWFCS.getValue().c_str() );
-  }
-
-  STILSignalBlock::write(p_fout);
+  STILBlock::write(p_fout, indentation);
 
 } // end STILSignalGroup::write
 

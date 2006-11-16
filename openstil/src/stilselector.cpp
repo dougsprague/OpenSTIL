@@ -135,20 +135,15 @@ void  STILSelector::init(const sstring& name) {
 //!\return  (void)
 //!
 //------------------------------------------------------------------------
-void  STILSelector::write(FILE * p_fout) const {
+void  STILSelector::write(FILE * p_fout, LONG indentation) const {
 
   TRACEID("STILSelector::write()",SEV_4);
 
-  ConstIterator   entity_iter = constIterator();  // get an entity iterator for this block
+  static char whitespace[] = "";
+  fprintf(p_fout, "%*sSelector %s ", indentation, whitespace, m_name.c_str());
 
-  fprintf(p_fout,"Selector %s {\n",m_value.c_str());
+  STILBlock::write(p_fout,indentation);
 
-  while (entity_iter.isValid()) {
-    (*entity_iter).write(p_fout,3);
-    entity_iter++;   // iterate to next entry
-  } // end while loop over all entities
-
-  fprintf(p_fout,"   } // End Selector\n");
 
 } // end STILSelector::write
 

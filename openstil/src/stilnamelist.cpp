@@ -120,7 +120,7 @@ sstring STILNameList::getText() const
 //!\return  (void)
 //!
 //--------------------------------------------------------------------------
-void STILNameList::write(FILE* p_fout) const
+void STILNameList::write(FILE* p_fout, LONG indentation) const
 {
   fprintf(p_fout,"%s", getText().c_str() );
 }

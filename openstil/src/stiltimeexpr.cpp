@@ -180,10 +180,10 @@ void STILTimeExpr::addNumber(const STILNumber & num)
 //!\return  (void)
 //!
 //-----------------------------------------------------------------------------
-void STILTimeExpr::write(FILE* p_fout) const
+void STILTimeExpr::write(FILE* p_fout, LONG indentation) const
 {
   TRACEID("STILTimeExpr::write",SEV_4);
 
-  fprintf(p_fout," %s \n",m_text.c_str() );
+  fprintf(p_fout," %s ",m_text.c_str() );
 
 }

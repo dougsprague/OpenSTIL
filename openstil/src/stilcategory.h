@@ -64,7 +64,8 @@ class STILCategory : public STILBlock {
     void                        init();         //***set it up, say that it's storing a category
 
     // - Member function to write the object
-    void                        write(FILE * p_fout) const;
+    virtual void write(FILE * p_fout, LONG indentation=0) const;
+
 
   private:
 

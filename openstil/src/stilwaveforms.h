@@ -58,7 +58,8 @@ class STILWaveforms : public STILBlock {
     void init();
 
     // - Write this object out to a file
-    void write(FILE*);
+    virtual void write(FILE * p_fout, LONG indentation=0) const;
+
 
     // - Add a waveform
     void addWaveform(const STILWaveform &);

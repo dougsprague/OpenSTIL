@@ -156,49 +156,27 @@ void STILSubWaveform::setDuration(const STILTimeExpr & te)
 //!\return  (void)
 //!
 //-----------------------------------------------------------------------------
-void STILSubWaveform::write(FILE *p_fout) const
+void STILSubWaveform::write(FILE *p_fout, LONG indentation) const
 {
   TRACEID("STILSubWaveform::write",SEV_4);
 
-  STILWaveformEvent  * p_we;
-
-  ConstIterator   entity_iter = constIterator();  // get an entity iterator for this block
+  static char whitespace[] = "";
 
   //! NOTE: Can't print Duration as a SIMPLE type because it is output with a
   //!  semicolon and it needs a { after it, so this case it taken care of
   //!  here.
   if (getLabel().size())
-    fprintf(p_fout,"    %s:Duration %s {\n" , getLabel().c_str(), m_duration.getText().c_str() );
+    fprintf(p_fout,"%*s%s:Duration %s {\n" , indentation, whitespace, getLabel().c_str(), m_duration.getText().c_str() );
   else
-    fprintf(p_fout,"    Duration %s {\n" , m_duration.getText().c_str() );
+    fprintf(p_fout,"%*sDuration %s {\n" , indentation, whitespace,m_duration.getText().c_str() );
 
+  ConstIterator   entity_iter = constIterator();  // get an entity iterator for this block
   while (entity_iter.isValid()) {
-    //! To print a simple block :
-    if ( (*entity_iter).isSimple() ) {
-      if ( (*entity_iter).getType() != TimeUnit) {
-        (*entity_iter).write(p_fout,3);
-      }
-    }
-
-    //! To print a WaveformEvent or TimeUnit block :
-    else {
-
-      //! Determine the entity type and process accordingly
-      switch ((*entity_iter).getType()) {
-        case WaveformEvent :
-          p_we = (STILWaveformEvent *)(&(*entity_iter));
-          p_we->write(p_fout);
-          break;
-        default:
-          MSG(SEV_S,("Invalid entry (%d) for this block type",(*entity_iter).getType()));
-          break;
-      } // end switch
-    } // end else
-
+    (*entity_iter).write(p_fout, indentation+2);
     entity_iter++;   // iterate to next entry
   } // end while loop over all entities
 
-  fprintf(p_fout,"    }\n" );
+  fprintf(p_fout,"%*s}\n", indentation, whitespace);
 
 }
 

@@ -83,9 +83,6 @@ class STILPatternBlock : public STILBlock {
     // - Clear out any currently stored up entities in this pattern block.
     void clear();
 
-    // - Write out this object to a given FILE
-    void write(FILE * p_fout, LONG indentation) const;
-
     // - Add a new vector to this pattern
     void addVector(const STILVector & v);
 

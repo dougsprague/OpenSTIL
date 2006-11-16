@@ -146,15 +146,14 @@ void  STILPattern::init() {
 //!\return  (void)
 //!
 //----------------------------------------------------------------------
-void  STILPattern::write(FILE * p_fout) const {
+void  STILPattern::write(FILE * p_fout, LONG indentation) const {
 
   TRACEID("STILPattern::write()",SEV_4);
 
-  //! Write top of Pattern block
-  fprintf(p_fout, "Pattern  %s ", m_name.c_str());
+  static char whitespace[] = "";
+  fprintf(p_fout, "%*sPattern  %s ", indentation, whitespace, m_name.c_str());
 
-  //! Write out common pattern block contents
-  STILPatternBlock::write(p_fout,2);
+  STILBlock::write(p_fout,indentation);
 
-} // end StilPattern::write
+} // end STILPattern::write
 

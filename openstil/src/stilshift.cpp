@@ -171,7 +171,7 @@ void  STILShift::write(FILE * p_fout, LONG indentation) const {
   fprintf(p_fout, "Shift ");
 
   //! Write out common pattern block contents
-  STILPatternBlock::write(p_fout,indentation + 2);
+  STILBlock::write(p_fout,indentation);
 
 } // end STILShift::write
 

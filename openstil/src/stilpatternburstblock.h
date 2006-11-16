@@ -87,8 +87,8 @@ class STILPatternBurstBlock : public STILBlock {
     // - Member function to initialize a PatternBurstBlock object
     void init();
 
-    // - Member function to write the PatternBurst_attr block
-    void write(FILE * p_fout, LONG indentation=0) const;
+    // - Member function to write the PatternBurst block
+    virtual void write(FILE * p_fout, LONG indentation=0) const;
 
     // - Member functions to set/get the Start label
     void setStart(const sstring & label);

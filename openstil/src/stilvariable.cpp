@@ -131,20 +131,14 @@ void STILVariable::init()  {
 //!\return  (void)
 //!
 //----------------------------------------------------------------------
-void  STILVariable::write(FILE * p_fout) const {
+void  STILVariable::write(FILE * p_fout, LONG indentation) const {
 
   TRACEID("STILVariable::write()",SEV_4);
 
-  ConstIterator   entity_iter = constIterator();  // get an entity iterator for this block
+  static char whitespace[] = "";
+  fprintf(p_fout, "%*sVariable  %s ", indentation, whitespace, m_name.c_str());
 
-  fprintf(p_fout,"Variable %s {\n",m_name.c_str());
-
-  while (entity_iter.isValid()) {
-    (*entity_iter).write(p_fout,3);
-    entity_iter++;   // iterate to next entry
-  } // end while loop over all entities
-
-  fprintf(p_fout,"   } // End Variable\n");
+  STILBlock::write(p_fout,indentation);
 
 } // end STILVariable::write
 

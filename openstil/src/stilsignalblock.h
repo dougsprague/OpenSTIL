@@ -96,9 +96,6 @@ class STILSignalBlock : public STILBlock {
     // - Initialize this STILSignalBlock object.
     void              init();
 
-    // - Write out this object to a given FILE
-    void write(FILE * p_fout);
-
     // - Member functions to set/get Termination
     void              setTermination(STILTermination);
     STILTermination   getTermination() const;

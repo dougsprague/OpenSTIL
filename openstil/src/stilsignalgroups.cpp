@@ -209,53 +209,22 @@ void  STILSignalGroups::init() {
 //!
 //!\brief   Write the STILSignalGroups object to a FILE
 //!
-//!\param   p_fout       FILE * of output file
+//!\param   pOutFile     FILE * to write output
+//!         indentation  The number of formatting indentation spaces
 //!
 //!\return  (void)
 //!
 //--------------------------------------------------------------------------
-void  STILSignalGroups::write(FILE * p_fout) {
+void  STILSignalGroups::write(FILE * pOutFile, LONG indentation) const {
 
   TRACEID("STILSignalGroups::write()",SEV_4);
 
-  STILSignalGroup  * p_signalgroup;
+  static char whitespace[] = "";
+  fprintf(pOutFile, "%*sSignalGroups %s ", indentation,
+                                           whitespace,
+                                           m_name.c_str() );
 
-  Iterator            entity_iter;
-
-  entity_iter = iterator();  // get an entity iterator for this block
-
-  BOOLEAN printed_first_entry(FALSE);
-
-  //! Write "SignalGroups" block
-  if (!printed_first_entry) {
-    fprintf(p_fout,"SignalGroups %s {\n",m_name.c_str());
-    printed_first_entry = TRUE;
-  }
-  while (entity_iter.isValid()) {
-    if ((*entity_iter).isSimple()) { (*entity_iter).write(p_fout,2); }
-    else {
-
-      //! Determine the entity type and process accordingly
-      switch ((*entity_iter).getType()) {
-        case SignalGroup :
-          p_signalgroup = (STILSignalGroup *)(&(*entity_iter));
-          p_signalgroup->write(p_fout);
-          break;
-        default:
-          MSG(SEV_S,("Invalid entry (%d) for this block type",(*entity_iter).getType()));
-          break;
-
-      } // end switch
-
-    } // end else
-
-    entity_iter++;   // iterate to next entry
-
-  } // end while loop over all entities
-
-  if (printed_first_entry) {
-    fprintf(p_fout,"} // End SignalGroups %s \n",m_name.c_str());
-  }
+  STILBlock::write(pOutFile, indentation);
 
 } // end STILSignalGroups::write
 

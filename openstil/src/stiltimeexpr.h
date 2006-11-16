@@ -70,7 +70,8 @@ class STILTimeExpr {
     void  init();
 
     // - Write this object out to a file
-    void write(FILE*) const;
+    virtual void write(FILE * p_fout, LONG indentation=0) const;
+
 
     // - Add operators, Id's and numbers to this expression
     void addOp(const Operator);

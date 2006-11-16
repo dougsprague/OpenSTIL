@@ -111,12 +111,12 @@ STILTerminationItem &  STILTerminationItem::operator=(const STILTerminationItem 
 //!\return  (void)
 //!
 //--------------------------------------------------------------------------
-void  STILTerminationItem::write(FILE * p_fout) const {
+void  STILTerminationItem::write(FILE * p_fout, LONG indentation) const {
 
   TRACEID("STILTerminationItem::write()",SEV_4);
 
   //! Write the termination item
-  fprintf(p_fout,"   %s ",m_sigRef.getText().c_str() );
+  fprintf(p_fout,"%*s%s ",indentation," ",m_sigRef.getText().c_str() );
 
   //! Write the termination item
   switch (m_termination)  {

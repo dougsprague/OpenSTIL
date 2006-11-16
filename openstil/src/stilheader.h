@@ -59,7 +59,8 @@ class STILHeader : public STILBlock {
     void        init();
 
     // - Write out Header to a given FILE
-    void        write(FILE * p_fout) const;
+    virtual void write(FILE * pOutFile, LONG indentation=0) const;
+
 
     // - Get/Set the current Title
     const sstring & getTitle() const;

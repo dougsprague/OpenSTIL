@@ -16,6 +16,7 @@ How to build the OpenSTIL project:
 
 - To generate the API documentation into your own sandbox, you can execute
     gmake docs
+    (* This requires the 'doxygen' application)
 
 
 NOTE: This is a very simple build/install procedure and Makefile.

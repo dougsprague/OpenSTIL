@@ -61,7 +61,8 @@ class STILWaveformTable : public STILBlock {
     void  init(const sstring&);
 
     // - Write this object out to a file
-    void write(FILE*) const;
+    virtual void write(FILE * p_fout, LONG indentation=0) const;
+
 
     // - Get/Set the period of the waveform table
     void setPeriod(const STILTimeExpr &per);

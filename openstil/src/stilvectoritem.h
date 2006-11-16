@@ -58,7 +58,8 @@ class STILVectorItem : public STILBlock {
     void init();
 
     // - Write out this object to a given FILE
-    void write(FILE * p_fout, LONG indentation=0) const;
+    virtual void write(FILE * p_fout, LONG indentation=0) const;
+
 
     // - Set/Get the SigRefExpr attribute
     void                     setSigRefExpr(const STILSigRefExpr &);

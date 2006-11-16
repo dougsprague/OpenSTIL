@@ -65,7 +65,8 @@ class STILNameList  {
     sstring getText() const;
 
     // - Write this out to a file
-    void write(FILE*) const;
+    virtual void write(FILE * p_fout, LONG indentation=0) const;
+
 
     // - Initialize/reset this object
     void init();

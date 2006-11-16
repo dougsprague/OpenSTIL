@@ -63,7 +63,8 @@ class STILPatternExec : public STILBlock {
     void init();
 
     // - Member function to write the object
-    void write(FILE * p_fout) const;
+    virtual void write(FILE * p_fout, LONG indentation=0) const;
+
 
     // - Member functions to add a Timing reference
     //Was setTiming_ref- remove '_ref' but still refer to enumtype TimingRef
