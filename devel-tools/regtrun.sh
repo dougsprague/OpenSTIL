@@ -72,8 +72,21 @@ sed "s/\/.*\//(dir)/g"  $REGROOT/output/eval.log >  $REGROOT/output/eval.log.mod
 \mv -f $REGROOT/output/eval.log.mod $REGROOT/output/eval.log
 
 \rm -f $REGROOT/diffs
-FILES_GOLD=$(ls -1 $REGROOT/gold)
 MAXRC=0
+
+if [[ ! -d $REGROOT/gold ]]; then
+  echo "WARNING: GOLD directory does not exist!! No files were be compared." >> $REGROOT/diffs
+  MAXRC=1
+fi
+
+FILES_GOLD=$(ls -1 $REGROOT/gold)
+let FILE_COUNT="$(ls -1 $REGROOT/gold | wc -l)"
+if [[ $FILE_COUNT -eq 0 ]]; then
+  echo "WARNING: GOLD directory is empty!! No files were be compared." >> $REGROOT/diffs
+  MAXRC=1
+fi
+
+
 for FILE in $FILES_GOLD; do
 
   echo "-----------------------------------------------------" >> $REGROOT/diffs

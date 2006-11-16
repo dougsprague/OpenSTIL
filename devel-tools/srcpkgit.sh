@@ -58,11 +58,12 @@ if [[ $? -gt 0 ]]; then
   exit 16
 fi
 
-############# STOP HERE- NEED TO UPDATE FOR SVN ###########
-echo "THIS SCRIPT NEEDS TO BE UPDATED TO WORK WITH SVN!!!"
-exit 16;
-###########################################################
 
+# This creates a new branch
+svn copy \
+  https://svn.sourceforge.net/svnroot/openstil/trunk \
+  https://svn.sourceforge.net/svnroot/openstil/branches/$TAG \
+  -m "Creating branch $TAG"
 
 
 PKG=$(date +%m%d%y)
@@ -70,7 +71,7 @@ mkdir -p $STILROOT/pkgs
 rm -rf $STILROOT/pkgs/srcpkg_${PKG}
 mkdir -p $STILROOT/pkgs/srcpkg_${PKG}
 cd $STILROOT/pkgs/srcpkg_${PKG}
-CVS_RSH=ssh cvs -d :ext:joel1234567@openstil.cvs.sourceforge.net:/cvsroot/openstil export -r ${TAG} openstil
+svn export -r HEAD https://svn.sourceforge.net/svnroot/openstil/trunk/openstil openstil
 if [[ $? -gt 0 ]]; then
   echo "Error getting files from CVS. Maybe you used the wrong tag? Aborting."
   exit 16
@@ -78,6 +79,9 @@ fi
 
 cd ..
 tar -hcvf- -C $STILROOT/pkgs/srcpkg_${PKG} openstil  | gzip > $STILROOT/pkgs/srcpkg_${PKG}/openstil-${RELEASE}.tar.gz
+
+# clean up the exported version now that its been tarred up
+rm -rf srcpkg_${PKG}/openstil
 
 echo "anonymous" > /tmp/ftp.cmds
 echo "" >> /tmp/ftp.cmds
