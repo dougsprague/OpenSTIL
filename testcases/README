@@ -1,5 +1,5 @@
 
- Every testcase should be setup in the following way:
+ Every regression testcase should be setup in the following way:
 
 
   $STILROOT/testcases/              - testcases module home (under STILROOT)
