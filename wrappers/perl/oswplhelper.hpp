@@ -75,6 +75,10 @@ sstring chars2STR(const char * s);
 
 
 // Maybe create a 'FILE*' creation routine (for STIL*::write(FILE*) calls) ??
+FILE* openFILE(const char * filename);
+FILE* appendFILE(const char * filename);
+void  closeFILE(FILE * fp);
+void write2FILE(FILE * fp, const char * txt);
 
 
 // Or, another way that I could do this would be to create derived classes from
@@ -90,9 +94,18 @@ sstring chars2STR(const char * s);
 //  processing to do type-safe casts (via dynamic_cast)
 // ex: STILSIGNAL(STILEntity* pobj) { return dynamic_cast<STILSignal>pobj; }
 STILSignal * STIL_SIGNAL(STILEntity * pEnt);
+STILSignalGroups * STIL_SIGNALGROUPS(STILEntity * pEnt);
+STILSignalGroup * STIL_SIGNALGROUP(STILEntity * pEnt);
 STILPattern * STIL_PATTERN(STILEntity * pEnt);
 STILVector * STIL_VECTOR(STILEntity * pEnt);
 STILVectorItem * STIL_VECTOR_ITEM(STILEntity * pEnt);
+
+STILSignals * STIL_SIGNALS(STILEntity * pEnt);
+STILTiming * STIL_TIMING(STILEntity * pEnt);
+STILPatternBurst * STIL_PATTERNBURST(STILEntity * pEnt);
+STILPatternExec * STIL_PATTERNEXEC(STILEntity * pEnt);
+STILProcedures * STIL_PROCEDURES(STILEntity * pEnt);
+STILMacroDefs * STIL_MACRODEFS(STILEntity * pEnt);
 
 void msgGeneric(const char *);
 void msgInfo(const char *);

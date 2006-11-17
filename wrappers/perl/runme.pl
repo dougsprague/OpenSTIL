@@ -12,7 +12,7 @@ stilExample();
 sub stilExample
 {
 
-  #my $file="/local/stil/svn/openstil/testSuite/simple.stil";
+  #my $file="/local/stil/svn.bak/openstil/testSuite/simple.stil";
   #my $pattName = "\"testpat1\"";
 
   #my $file="Z:/v1/stil/testcases/test24pr/input/test24pr.input.stil";

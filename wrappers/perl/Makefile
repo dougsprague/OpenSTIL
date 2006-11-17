@@ -1,3 +1,3 @@
 all::
-	swigit.sh
+	./swigit.sh
 

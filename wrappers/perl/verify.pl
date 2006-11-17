@@ -16,6 +16,7 @@ print "    Created STIL $c\n";
 
 # ----- Call some methods -----
 $file="test.stil";
+#$file="incfile";
 $s->open(OSWpl::chars2STR($file), $OSWpl::STIL::OPEN_READ);
 $s->verify();
 $s->close();

@@ -8,20 +8,21 @@ if [[ -z $STILROOT ]]; then
 fi
 
 DOX=$STILROOT/docs/gen/dox
-LOG=$DOX/stildox.log
+LOG=$STILROOT/logs/stildox.log
 CONFIG=$STILROOT/docs/Tools/stildox.config
 
 echo "Running doxygen..."
-cd $DOX
 doxygen $CONFIG > $LOG 2>&1
 echo "Doxygen complete. RC=$?. Log in $LOG"
 
-# Add links to the STILEval code example
-sed "s/<p>/<p>\n\n<b>Programming example:<\/b> <a href=stilevaldoc.html>STILEval<\/a>\n/g" gen/html/index.html > gen/html/index.html.new
-mv gen/html/index.html.new gen/html/index.html
 
-cp -p stilevaldoc/* gen/html
-echo "Output at $DOX/gen/html/index.html"
+# Add links to the STILEval code example
+sed "s/<p>/<p>\n\n<b>Programming example:<\/b> <a href=..\/..\/..\/stilevaldoc\/stilevaldoc.html>STILEval<\/a>\n/g" \
+  $DOX/html/index.html \
+   > $DOX/html/index.html.new
+mv $DOX/html/index.html.new $DOX/html/index.html
+
+echo "Output at $DOX/html/index.html"
 
 
 

@@ -34,6 +34,23 @@ sstring chars2STR(const char * s)
   return sstring(s);
 }
 
+FILE* openFILE(const char * filename)
+{
+  return (fopen(filename, "w"));
+}
+FILE* appendFILE(const char * filename)
+{
+  return (fopen(filename, "a"));
+}
+void  closeFILE(FILE * fp)
+{
+  fclose(fp);
+}
+void write2FILE(FILE * fp, const char * txt)
+{
+  fprintf(fp, txt);
+}
+
 
 
 // Comment out '#define STIL_DYNCAST' to disable dynamic casts,
@@ -52,10 +69,20 @@ sstring chars2STR(const char * s)
 #endif
 
 
+
 STILSignal * STIL_SIGNAL(STILEntity * pEnt)     { return STIL_CAST(STILSignal,pEnt);   }
+STILSignalGroups * STIL_SIGNALGROUPS(STILEntity * pEnt)     { return STIL_CAST(STILSignalGroups,pEnt);   }
+STILSignalGroup * STIL_SIGNALGROUP(STILEntity * pEnt)     { return STIL_CAST(STILSignalGroup,pEnt);   }
 STILPattern * STIL_PATTERN(STILEntity * pEnt)   { return STIL_CAST(STILPattern, pEnt); }
 STILVector * STIL_VECTOR(STILEntity * pEnt)     { return STIL_CAST(STILVector, pEnt); }
 STILVectorItem * STIL_VECTOR_ITEM(STILEntity * pEnt)     { return STIL_CAST(STILVectorItem, pEnt); }
+
+STILSignals * STIL_SIGNALS(STILEntity * pEnt)     { return STIL_CAST(STILSignals, pEnt); }
+STILTiming * STIL_TIMING(STILEntity * pEnt)     { return STIL_CAST(STILTiming, pEnt); }
+STILPatternBurst * STIL_PATTERNBURST(STILEntity * pEnt)     { return STIL_CAST(STILPatternBurst, pEnt); }
+STILPatternExec * STIL_PATTERNEXEC(STILEntity * pEnt)     { return STIL_CAST(STILPatternExec, pEnt); }
+STILProcedures * STIL_PROCEDURES(STILEntity * pEnt)     { return STIL_CAST(STILProcedures, pEnt); }
+STILMacroDefs * STIL_MACRODEFS(STILEntity * pEnt)     { return STIL_CAST(STILMacroDefs, pEnt); }
 
 
 // It is highly recommended to use these 'msg' functions for writing output via

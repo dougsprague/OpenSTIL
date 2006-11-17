@@ -2,6 +2,10 @@
 
 set -x
 
+# Check for the correct version of SWIG in here somewhere....
+# The user needs 1.3.29 (via swig -version)
+
+
 OSTYPE=`uname -s`
 if [[ $OSTYPE = "CYGWIN_NT-5.1" ]]; then
   make -f Makefile.cygwin
