@@ -47,5 +47,3 @@ if [[ -z $STILUSER ]]; then
   exit 16
 fi
 
-exit 0
-
