@@ -1,7 +1,3 @@
-# $Revision$
-
-# $Id$
-
 # *******************************************************************************
 #  Copyright (c) 2006 International Business Machines Corporation
 #  All rights reserved. This program and the accompanying materials
@@ -11,27 +7,6 @@
 #
 #  Contributors:
 #     Douglas Sprague, Joel Wheeler - initial API and implementation
-#
-#  Modification Log:
-#      $Log: Makefile,v $
-#      Revision 1.6  2006/04/10 13:08:13  joel1234567
-#      Added stil2wave
-#
-#      Revision 1.5  2006/01/25 06:25:35  dsprague
-#      Fix "make test" to run a new script, stiltest.sh
-#
-#      Revision 1.4  2006/01/25 01:09:49  joel1234567
-#      Minor updates- makefile, docs
-#
-#      Revision 1.3  2006/01/24 19:27:11  dsprague
-#      Updates for building on RHEL4 & Ubuntu
-#
-#      Revision 1.2  2006/01/12 20:51:15  dsprague
-#      Add test case and allow now for "make test"
-#
-#      Revision 1.1.1.1  2006/01/10 18:53:38  joel1234567
-#      Initial checkin
-#
 #
 # *****************************************************************************/
 
