@@ -140,20 +140,20 @@ void  STILPattern::init() {
 //!
 //!\brief   Write the STILPattern object to a FILE
 //!
-//!\param   p_fout       FILE * of output file
+//!\param   pOutFile       FILE * of output file
 //!\param   indentation  Current block indent in the output file
 //!
 //!\return  (void)
 //!
 //----------------------------------------------------------------------
-void  STILPattern::write(FILE * p_fout, LONG indentation) const {
+void  STILPattern::write(FILE * pOutFile, LONG indentation) const {
 
   TRACEID("STILPattern::write()",SEV_4);
 
   static char whitespace[] = "";
-  fprintf(p_fout, "%*sPattern  %s ", indentation, whitespace, m_name.c_str());
+  fprintf(pOutFile, "%*sPattern  %s ", indentation, whitespace, m_name.c_str());
 
-  STILBlock::write(p_fout,indentation);
+  STILBlock::write(pOutFile,indentation);
 
 } // end STILPattern::write
 

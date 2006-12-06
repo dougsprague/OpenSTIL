@@ -151,12 +151,12 @@ void STILSubWaveform::setDuration(const STILTimeExpr & te)
 //!
 //!\brief  Write out this file
 //!
-//!\param   p_fout       FILE * of output file
+//!\param   pOutFile       FILE * of output file
 //!
 //!\return  (void)
 //!
 //-----------------------------------------------------------------------------
-void STILSubWaveform::write(FILE *p_fout, LONG indentation) const
+void STILSubWaveform::write(FILE *pOutFile, LONG indentation) const
 {
   TRACEID("STILSubWaveform::write",SEV_4);
 
@@ -166,17 +166,17 @@ void STILSubWaveform::write(FILE *p_fout, LONG indentation) const
   //!  semicolon and it needs a { after it, so this case it taken care of
   //!  here.
   if (getLabel().size())
-    fprintf(p_fout,"%*s%s:Duration %s {\n" , indentation, whitespace, getLabel().c_str(), m_duration.getText().c_str() );
+    fprintf(pOutFile,"%*s%s:Duration %s {\n" , indentation, whitespace, getLabel().c_str(), m_duration.getText().c_str() );
   else
-    fprintf(p_fout,"%*sDuration %s {\n" , indentation, whitespace,m_duration.getText().c_str() );
+    fprintf(pOutFile,"%*sDuration %s {\n" , indentation, whitespace,m_duration.getText().c_str() );
 
   ConstIterator   entity_iter = constIterator();  // get an entity iterator for this block
   while (entity_iter.isValid()) {
-    (*entity_iter).write(p_fout, indentation+2);
+    (*entity_iter).write(pOutFile, indentation+2);
     entity_iter++;   // iterate to next entry
   } // end while loop over all entities
 
-  fprintf(p_fout,"%*s}\n", indentation, whitespace);
+  fprintf(pOutFile,"%*s}\n", indentation, whitespace);
 
 }
 

@@ -178,7 +178,7 @@ class STILEntity {
     void        init(Type t);
 
     // - Write out this object to a given FILE with the specified indentation
-    virtual void write(FILE * p_fout, LONG indentation=0) const;
+    virtual void write(FILE * pOutFile, LONG indentation=0) const;
 
     // - Get/Set the Name attribute
     const sstring & getName() const;

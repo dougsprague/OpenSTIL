@@ -148,12 +148,12 @@ void STILTerminations::init()  {
 //!
 //!\brief   Write the STILTerminations object to a FILE
 //!
-//!\param   p_fout       FILE * of output file
+//!\param   pOutFile       FILE * of output file
 //!
 //!\return  (void)
 //!
 //--------------------------------------------------------------------------
-void  STILTerminations::write(FILE * p_fout, LONG indentation) const {
+void  STILTerminations::write(FILE * pOutFile, LONG indentation) const {
 
   TRACEID("STILTerminations::write()",SEV_4);
 
@@ -161,14 +161,14 @@ void  STILTerminations::write(FILE * p_fout, LONG indentation) const {
   list<STILTerminationItem>::const_iterator  termination_iter(m_termItemList.begin());
 
   static char whitespace[] = "";
-  fprintf(p_fout, "%*sTermination { ", indentation, whitespace);
+  fprintf(pOutFile, "%*sTermination { ", indentation, whitespace);
 
   while (termination_iter != m_termItemList.end() )  {
-    (*termination_iter).write(p_fout);
+    (*termination_iter).write(pOutFile);
     termination_iter++;
   }
 
-  fprintf(p_fout," }\n");
+  fprintf(pOutFile," }\n");
 
 } // end STILTerminations::write
 

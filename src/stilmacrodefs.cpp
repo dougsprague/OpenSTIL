@@ -159,20 +159,20 @@ void  STILMacroDefs::init() {
 //!
 //!\brief   Write the STILMacroDefs object to a FILE
 //!
-//!\param   p_fout       FILE * of output file
+//!\param   pOutFile       FILE * of output file
 //!\param   indentation  Current block indent in the output file
 //!
 //!\return  (void)
 //!
 //--------------------------------------------------------------------------
-void  STILMacroDefs::write(FILE * p_fout, LONG indentation) const {
+void  STILMacroDefs::write(FILE * pOutFile, LONG indentation) const {
 
   TRACEID("STILMacroDefs::write()",SEV_4);
 
   static char whitespace[] = "";
-  fprintf(p_fout,"%*sMacroDefs %s ", indentation, whitespace, m_name.c_str());
+  fprintf(pOutFile,"%*sMacroDefs %s ", indentation, whitespace, m_name.c_str());
 
-  STILBlock::write(p_fout, indentation);
+  STILBlock::write(pOutFile, indentation);
 
 } // end STILMacroDefs::write
 

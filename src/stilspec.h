@@ -57,7 +57,7 @@ class STILSpec : public STILBlock {
     void        init();
 
     // - Write out Spec to a given FILE
-    virtual void write(FILE * p_fout, LONG indentation=0) const;
+    virtual void write(FILE * pOutFile, LONG indentation=0) const;
 
 
     //***This got the title from when it was 'Header' class-

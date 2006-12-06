@@ -117,19 +117,19 @@ void STILCategory::init()  {
 //!
 //!\brief  Write the STILCategory object to a FILE
 //!
-//!\param  p_fout FILE * of output file
+//!\param  pOutFile FILE * of output file
 //!
 //!\return  (void)
 //!
 //--------------------------------------------------------------------------
-void  STILCategory::write(FILE * p_fout, LONG indentation) const {
+void  STILCategory::write(FILE * pOutFile, LONG indentation) const {
 
   TRACEID("STILCategory::write()",SEV_4);
 
   static char whitespace[] = "";
-  fprintf(p_fout,"%*sCategory %s ",indentation, whitespace, m_name.c_str());
+  fprintf(pOutFile,"%*sCategory %s ",indentation, whitespace, m_name.c_str());
 
-  STILBlock::write(p_fout,indentation);
+  STILBlock::write(pOutFile,indentation);
 
 } // end STILCategory::write
 

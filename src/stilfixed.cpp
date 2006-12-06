@@ -123,31 +123,31 @@ void  STILFixed::init() {
 //!
 //!\brief   Write the STILFixed object to a FILE
 //!
-//!\param   p_fout       FILE * of output file
-//!\param   indentation  Current block indentation
+//!\param   pOutFile       FILE * of output file
+//!\param   indentation    Current block indentation
 //!
 //!\return
 //!
 //------------------------------------------------------------------------
-void  STILFixed::write(FILE * p_fout, LONG indentation) const {
+void  STILFixed::write(FILE * pOutFile, LONG indentation) const {
 
   TRACEID("STILFixed::write()",SEV_4);
 
   static char         whitespace[] = "";
 
   //! Write a label if it exists
-  fprintf(p_fout,"%*s%s",indentation,whitespace,getLabel().c_str());
+  fprintf(pOutFile,"%*s%s",indentation,whitespace,getLabel().c_str());
 
   //! If we wrote out a label then write out a colon
   if ( (getLabel().length()) > 0)  {
-    fprintf(p_fout,": ");
+    fprintf(pOutFile,": ");
   }
 
   //! Write out the "F" keyword
-  fprintf(p_fout,"F ");
+  fprintf(pOutFile,"F ");
 
   //! Fixed common code to write out block contents
-  STILVectorBlock::write(p_fout);
+  STILVectorBlock::write(pOutFile);
 
 
 } // end STILFixed::write

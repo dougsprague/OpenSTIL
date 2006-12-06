@@ -123,30 +123,30 @@ void  STILCondition::init() {
 //!
 //!\brief  Write the STILCondition object to a FILE
 //!
-//!\param  p_fout FILE * of output file
+//!\param  pOutFile FILE * of output file
 //!
 //!\return
 //!
 //----------------------------------------------------------------------
-void  STILCondition::write(FILE * p_fout, LONG indentation) const {
+void  STILCondition::write(FILE * pOutFile, LONG indentation) const {
 
   TRACEID("STILCondition::write()",SEV_4);
 
   static char         whitespace[] = "";
 
   //! Write a label if it exists
-  fprintf(p_fout,"%*s%s",indentation,whitespace,getLabel().c_str());
+  fprintf(pOutFile,"%*s%s",indentation,whitespace,getLabel().c_str());
 
   //! If we wrote out a label then write out a colon
   if ( (getLabel().length()) > 0)  {
-    fprintf(p_fout,": ");
+    fprintf(pOutFile,": ");
   }
 
   //! Write out the "C" keyword
-  fprintf(p_fout,"C ");
+  fprintf(pOutFile,"C ");
 
   //! Condition common code to write out block contents
-  STILVectorBlock::write(p_fout);
+  STILVectorBlock::write(pOutFile);
 
 
 } // end STILCondition::write

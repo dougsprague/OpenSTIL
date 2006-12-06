@@ -141,13 +141,13 @@ void  STILVectorItem::init() {
 //!
 //!\brief   Write the STILVectorItem object to a FILE
 //!
-//!\param   p_fout       FILE * of output file
+//!\param   pOutFile       FILE * of output file
 //!\param   indentation  Current block indent in the output file
 //!
 //!\return  (void)
 //!
 //----------------------------------------------------------------------
-void  STILVectorItem::write(FILE * p_fout, LONG indentation) const {
+void  STILVectorItem::write(FILE * pOutFile, LONG indentation) const {
 
   TRACEID("STILVectorItem::write()",SEV_4);
 
@@ -159,20 +159,20 @@ void  STILVectorItem::write(FILE * p_fout, LONG indentation) const {
 
   // Make sure we fit inside the token length (with room to spare)
   if (WFCSLen < MAX_VECTOR_WFCS_LEN) {
-    fprintf(p_fout,"%*s",indentation," ");
-    m_sigRefExpr.write(p_fout);
-    fprintf(p_fout,"=%s;",WFCStr.c_str());
+    fprintf(pOutFile,"%*s",indentation," ");
+    m_sigRefExpr.write(pOutFile);
+    fprintf(pOutFile,"=%s;",WFCStr.c_str());
   }
   else {
-    fprintf(p_fout, "\n");
-    fprintf(p_fout,"%*s",indentation," ");
-    m_sigRefExpr.write(p_fout);
-    fprintf(p_fout, "=");
+    fprintf(pOutFile, "\n");
+    fprintf(pOutFile,"%*s",indentation," ");
+    m_sigRefExpr.write(pOutFile);
+    fprintf(pOutFile, "=");
     for (LONG w = 0; w < WFCSLen; ++w) {
-      if ((w > 0) && ((w % MAX_VECTOR_WFCS_LEN) == 0)) { fprintf(p_fout,"\n%*s", sigrefText.size()+indentation+1, " "); }
-      fprintf(p_fout, "%c", WFCStr[w]);
+      if ((w > 0) && ((w % MAX_VECTOR_WFCS_LEN) == 0)) { fprintf(pOutFile,"\n%*s", sigrefText.size()+indentation+1, " "); }
+      fprintf(pOutFile, "%c", WFCStr[w]);
     }
-    fprintf(p_fout, ";\n");
+    fprintf(pOutFile, ";\n");
   }
 
 } // end STILVectorItem::write

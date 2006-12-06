@@ -148,7 +148,7 @@ void  STILSignal::init() {
 //!\return  (void)
 //!
 //--------------------------------------------------------------------------
-void  STILSignal::write(FILE * p_fout, LONG indentation) const {
+void  STILSignal::write(FILE * pOutFile, LONG indentation) const {
 
   TRACEID("STILSignal::write()",SEV_4);
 
@@ -166,9 +166,9 @@ void  STILSignal::write(FILE * p_fout, LONG indentation) const {
   }
 
   //! Write signal information
-  fprintf(p_fout,"%*s%s%s %s",indentation,whitespace,m_name.c_str(),tmp,convertUsage(m_usage).c_str());
+  fprintf(pOutFile,"%*s%s%s %s",indentation,whitespace,m_name.c_str(),tmp,convertUsage(m_usage).c_str());
 
-  STILBlock::write(p_fout, indentation);
+  STILBlock::write(pOutFile, indentation);
 
 } // end STILSignal::write
 

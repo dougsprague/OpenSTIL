@@ -106,31 +106,31 @@ STILTerminationItem &  STILTerminationItem::operator=(const STILTerminationItem 
 //!
 //!\brief   Write the STILTerminationItem object to a FILE
 //!
-//!\param   p_fout       FILE * of output file
+//!\param   pOutFile       FILE * of output file
 //!
 //!\return  (void)
 //!
 //--------------------------------------------------------------------------
-void  STILTerminationItem::write(FILE * p_fout, LONG indentation) const {
+void  STILTerminationItem::write(FILE * pOutFile, LONG indentation) const {
 
   TRACEID("STILTerminationItem::write()",SEV_4);
 
   //! Write the termination item
-  fprintf(p_fout,"%*s%s ",indentation," ",m_sigRef.getText().c_str() );
+  fprintf(pOutFile,"%*s%s ",indentation," ",m_sigRef.getText().c_str() );
 
   //! Write the termination item
   switch (m_termination)  {
     case TerminateHigh :
-                              fprintf(p_fout, "TerminateHigh;\n");
+                              fprintf(pOutFile, "TerminateHigh;\n");
                               break;
     case TerminateLow  :
-                              fprintf(p_fout, "TerminateLow;\n");
+                              fprintf(pOutFile, "TerminateLow;\n");
                               break;
     case TerminateOff  :
-                              fprintf(p_fout, "TerminateOff;\n");
+                              fprintf(pOutFile, "TerminateOff;\n");
                               break;
     case TerminateUnknown  :
-                              fprintf(p_fout, "TerminateUnknown;\n");
+                              fprintf(pOutFile, "TerminateUnknown;\n");
                               break;
     // This doesn't seem necessary: (keep just in case)
     //default : MSG(SEV_I,("Termination state is undefined"));

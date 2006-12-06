@@ -142,21 +142,21 @@ void  STILTiming::init(const sstring& name) {
 //!
 //!\brief  Write the STILTiming object to a FILE
 //!
-//!\param   p_fout       FILE * of output file
+//!\param   pOutFile       FILE * of output file
 //!
 //!\return  (void)
 //!
 //------------------------------------------------------------------------
-void  STILTiming::write(FILE * p_fout, LONG indentation) const {
+void  STILTiming::write(FILE * pOutFile, LONG indentation) const {
 
   TRACEID("STILTiming::write()",SEV_4);
 
   static char whitespace[] = "";
-  fprintf(p_fout, "%*sTiming %s ", indentation,
+  fprintf(pOutFile, "%*sTiming %s ", indentation,
                                    whitespace,
                                    getName().c_str());
 
-  STILBlock::write(p_fout, indentation);
+  STILBlock::write(pOutFile, indentation);
 
 } // end STILTiming::write
 

@@ -1,7 +1,3 @@
-/* $Revision$ */
-
-/* $Id$ */
-
 /*******************************************************************************
  * Copyright (c) 2006 International Business Machines Corporation
  * All rights reserved. This program and the accompanying materials
@@ -11,12 +7,6 @@
  *
  * Contributors:
  *    Douglas Sprague, Joel Wheeler - initial API and implementation
- *
- * Modification Log:
- *     $Log: stilblock.h,v $
- *     Revision 1.1.1.1  2006/01/10 18:53:39  joel1234567
- *     Initial checkin
- *
  *
  *****************************************************************************/
 
@@ -111,7 +101,7 @@ friend class STILBlockConstIterator;
     void        clear();
 
     // - Write out Header to a given FILE
-    virtual void write(FILE * p_fout, LONG indentation=0) const;
+    virtual void write(FILE * pOutFile, LONG indentation=0) const;
 
     // - Get an iterator to iterate over all entities in this block
     Iterator                iterator();

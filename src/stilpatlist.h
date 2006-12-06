@@ -64,7 +64,7 @@ class STILPatList : public STILBlock {
     void  init();
 
     // - Member function to write the PatList block
-    virtual void write(FILE * p_fout, LONG indentation=0) const;
+    virtual void write(FILE * pOutFile, LONG indentation=0) const;
 
 
     // - Member function to add a PatternBurstBlock

@@ -155,21 +155,21 @@ void  STILPatternBurstBlock::init() {
 //!
 //!\brief   Write the STILPatternBurstBlock object to a FILE
 //!
-//!\param   p_fout       FILE * of output file
+//!\param   pOutFile       FILE * of output file
 //!\param   indentation  Current block indent in the output file
 //!
 //!\return  (void)
 //!
 //--------------------------------------------------------------------------
-void  STILPatternBurstBlock::write(FILE * p_fout, LONG indentation) const {
+void  STILPatternBurstBlock::write(FILE * pOutFile, LONG indentation) const {
 
   TRACEID("STILPatternBurstBlock::write()",SEV_4);
 
   static char       whitespace[] = "";
   // A reference to a Pattern or PatternBurst block
-  fprintf(p_fout,"%*s%s",indentation, whitespace, m_name.c_str());
+  fprintf(pOutFile,"%*s%s",indentation, whitespace, m_name.c_str());
 
-  STILBlock::write(p_fout, indentation);
+  STILBlock::write(pOutFile, indentation);
 
 } // end STILPatternBurstBlock::write
 

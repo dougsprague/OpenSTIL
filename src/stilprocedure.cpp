@@ -124,20 +124,20 @@ void  STILProcedure::init() {
 //!
 //!\brief   Write the STILProcedure object to a FILE
 //!
-//!\param   p_fout       FILE * of output file
+//!\param   pOutFile       FILE * of output file
 //!
 //!\return  (void)
 //!
 //----------------------------------------------------------------------
-void  STILProcedure::write(FILE * p_fout, LONG indentation) const {
+void  STILProcedure::write(FILE * pOutFile, LONG indentation) const {
 
   TRACEID("STILProcedure::write()",SEV_4);
 
   //! Write top of Procedure block
-  fprintf(p_fout, "%*s%s ",indentation," ",m_name.c_str());
+  fprintf(pOutFile, "%*s%s ",indentation," ",m_name.c_str());
 
   //! Write out common pattern block contents
-  STILBlock::write(p_fout,indentation);
+  STILBlock::write(pOutFile,indentation);
 
 } // end STILProcedure::write
 

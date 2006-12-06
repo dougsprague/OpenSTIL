@@ -59,7 +59,7 @@ class STILWaveform : public STILBlock {
     void  init();
 
     // - Write this object out to a file
-    virtual void write(FILE * p_fout, LONG indentation=0) const;
+    virtual void write(FILE * pOutFile, LONG indentation=0) const;
 
 
     // - Get/Set this objects SigRefExpr

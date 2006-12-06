@@ -131,20 +131,20 @@ void  STILSignalGroup::init() {
 //!
 //!\brief   Write the STILSignalGroup object to a FILE
 //!
-//!\param   p_fout       FILE * of output file
+//!\param   pOutFile       FILE * of output file
 //!
 //!\return  (void)
 //!
 //--------------------------------------------------------------------
-void  STILSignalGroup::write(FILE * p_fout, LONG indentation) const {
+void  STILSignalGroup::write(FILE * pOutFile, LONG indentation) const {
 
   TRACEID("STILSignalGroup::write()",SEV_4);
 
   //! Write signalgroup information
-  fprintf(p_fout,"  %s = ",m_name.c_str());
-  m_sigRefExpr.write(p_fout);
+  fprintf(pOutFile,"  %s = ",m_name.c_str());
+  m_sigRefExpr.write(pOutFile);
 
-  STILBlock::write(p_fout, indentation);
+  STILBlock::write(pOutFile, indentation);
 
 } // end STILSignalGroup::write
 

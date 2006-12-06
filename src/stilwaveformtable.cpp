@@ -175,21 +175,21 @@ void  STILWaveformTable::updateEntityList(void)  {
 //!
 //!\brief   Write the STILWaveformTable object to a FILE
 //!
-//!\param   p_fout       FILE * of output file
+//!\param   pOutFile       FILE * of output file
 //!
 //!\return  (void)
 //!
 //--------------------------------------------------------------------------
-void  STILWaveformTable::write(FILE * p_fout, LONG indentation) const {
+void  STILWaveformTable::write(FILE * pOutFile, LONG indentation) const {
 
   TRACEID("STILWaveformTable::write()",SEV_4);
 
   static char whitespace[] = "";
-  fprintf(p_fout, "%*sWaveformTable %s ", indentation,
+  fprintf(pOutFile, "%*sWaveformTable %s ", indentation,
                                           whitespace,
                                           getName().c_str());
 
-  STILBlock::write(p_fout, indentation);
+  STILBlock::write(pOutFile, indentation);
 
 }
 

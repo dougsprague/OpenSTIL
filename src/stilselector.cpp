@@ -130,19 +130,19 @@ void  STILSelector::init(const sstring& name) {
 //!
 //!\brief   Write the STILSelector object to a FILE
 //!
-//!\param   p_fout       FILE * of output file
+//!\param   pOutFile       FILE * of output file
 //!
 //!\return  (void)
 //!
 //------------------------------------------------------------------------
-void  STILSelector::write(FILE * p_fout, LONG indentation) const {
+void  STILSelector::write(FILE * pOutFile, LONG indentation) const {
 
   TRACEID("STILSelector::write()",SEV_4);
 
   static char whitespace[] = "";
-  fprintf(p_fout, "%*sSelector %s ", indentation, whitespace, m_name.c_str());
+  fprintf(pOutFile, "%*sSelector %s ", indentation, whitespace, m_name.c_str());
 
-  STILBlock::write(p_fout,indentation);
+  STILBlock::write(pOutFile,indentation);
 
 
 } // end STILSelector::write

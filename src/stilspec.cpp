@@ -187,29 +187,29 @@ void  STILSpec::init() {
 //!
 //!\brief   Write the STILSpec object to a FILE
 //!
-//!\param   p_fout       FILE * of output file
+//!\param   pOutFile       FILE * of output file
 //!
 //!\return  (void)
 //!
 //--------------------------------------------------------------------------
-void  STILSpec::write(FILE * p_fout, LONG indentation) const {
+void  STILSpec::write(FILE * pOutFile, LONG indentation) const {
 
   TRACEID("STILSpec::write()",SEV_4);
 
   //! Write "Spec" keyword
   // ***just added the getName() to output name- should be ok
-  fprintf(p_fout,"Spec %s{\n",STILEntity::getName().c_str() );
+  fprintf(pOutFile,"Spec %s{\n",STILEntity::getName().c_str() );
 
   // ***need to print out variables, too, and time expressions, etc
   // ***not sure if these will be stored in Category correctly- need to
   // ***check on after compile.
 
   //! Write out the Category block
-  m_category.write(p_fout, indentation+2);
-  m_variable.write(p_fout, indentation+2);
+  m_category.write(pOutFile, indentation+2);
+  m_variable.write(pOutFile, indentation+2);
 
   //! Write closing brace for "Spec" block
-  fprintf(p_fout,"} // End Spec\n");
+  fprintf(pOutFile,"} // End Spec\n");
 
 } // end STILSpec::write
 

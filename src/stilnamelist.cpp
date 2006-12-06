@@ -114,15 +114,15 @@ sstring STILNameList::getText() const
 //!
 //!\brief   Write the STILNameList object to a FILE
 //!
-//!\param   p_fout       FILE * of output file
-//!\param   indentation  Current block indent in the output file
+//!\param   pOutFile       FILE * of output file
+//!\param   indentation    Current block indent in the output file
 //!
 //!\return  (void)
 //!
 //--------------------------------------------------------------------------
-void STILNameList::write(FILE* p_fout, LONG indentation) const
+void STILNameList::write(FILE* pOutFile, LONG indentation) const
 {
-  fprintf(p_fout,"%s", getText().c_str() );
+  fprintf(pOutFile,"%s", getText().c_str() );
 }
 
 //--------------------------------------------------------------------------

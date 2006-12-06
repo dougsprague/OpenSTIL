@@ -15,6 +15,11 @@ OSTYPE=$(shell uname -s)
 YACC=yacc
 LEX=lex
 
+OBJ=../obj
+TMP=../obj/tmp
+LIB=../lib
+BIN=../bin
+
 ifeq ($(YACC),bison)
   PP_SUFFIX=pp
 else
@@ -89,112 +94,135 @@ endif
 
 
 all:\
-	stilverify \
-	stileval \
-	stil2wave
+	$(OBJ) \
+	$(TMP) \
+	$(LIB) \
+	$(BIN) \
+	$(BIN)/stilverify \
+	$(BIN)/stileval \
+	$(BIN)/stil2wave
+
+# Default rule for generating .o files in the obj dir:
+$(OBJ)/%.o	: %.cpp
+	$(CXX) $(CXXFLAGS) -c $< -o $@
 
 OBJS=\
-	stilgmr.o \
-	stiltok.o \
-	stilblock.o \
-	stilblockiterator.o \
-	stilblockconstiterator.o \
-	stilcall.o \
-	stilcategory.o \
-	stilcondition.o	\
-	stil.o \
-	stilentity.o \
-	stilevalengine.o \
-	stilpatterneval.o \
-	stilevent.o \
-	stileventlist.o	\
-	stilfixed.o \
-	stilheader.o \
-	stilhistory.o \
-	stilincludefile.o \
-	stilloop.o \
-	stilmacro.o \
-	stilmacrodef.o \
-	stilmacrodefs.o	\
-	stilnamelist.o \
-	stilnumber.o \
-	stilpatlist.o \
-	stilpatternblock.o \
-	stilpatternburstblock.o	\
-	stilpatternburst.o \
-	stilpattern.o \
-	stilpatternexec.o \
-	stilprocedure.o	\
-	stilprocedures.o \
-	stilscanchain.o	\
-	stilscanmatrix.o \
-	stilscanstring.o \
-	stilscanstructures.o \
-	stilselector.o \
-	stilshift.o \
-	stilsignalblock.o \
-	stilsignal.o \
-	stilsignalgroup.o \
-	stilsignalgroups.o \
-	stilsignallist.o \
-	stilsignals.o \
-	stilsigrefexpr.o \
-	stilspec.o \
-	stilsubwaveform.o \
-	stilsubwaveforms.o \
-	stilfactory.o \
-	stilentitytable.o \
-	stiltokentable.o \
-	stilterminationitem.o \
-	stilterminations.o \
-	stiltimeexpr.o \
-	stiltimelist.o \
-	stiltiming.o \
-	stiltimingwaveformref.o	\
-	stilvariable.o \
-	stilvectorblock.o \
-	stilvector.o \
-	stilvectorevent.o \
-	stilvectoreventlist.o \
-	stilvectoritem.o \
-	stilwaveform.o \
-	stilwaveformeval.o \
-	stilwaveformevent.o \
-	stilwaveformitem.o \
-	stilwaveforms.o	\
-	stilwaveformtable.o \
-	stilwfcs.o \
-	stilwfcsitem.o	\
-	stilcom.o \
-	stilcomstr.o \
-	stilcomyacc.o
+	$(OBJ)/stilgmr.o \
+	$(OBJ)/stiltok.o \
+	$(OBJ)/stilblock.o \
+	$(OBJ)/stilblockiterator.o \
+	$(OBJ)/stilblockconstiterator.o \
+	$(OBJ)/stilcall.o \
+	$(OBJ)/stilcategory.o \
+	$(OBJ)/stilcondition.o	\
+	$(OBJ)/stil.o \
+	$(OBJ)/stilentity.o \
+	$(OBJ)/stilevalengine.o \
+	$(OBJ)/stilpatterneval.o \
+	$(OBJ)/stilevent.o \
+	$(OBJ)/stileventlist.o	\
+	$(OBJ)/stilfixed.o \
+	$(OBJ)/stilheader.o \
+	$(OBJ)/stilhistory.o \
+	$(OBJ)/stilincludefile.o \
+	$(OBJ)/stilloop.o \
+	$(OBJ)/stilmacro.o \
+	$(OBJ)/stilmacrodef.o \
+	$(OBJ)/stilmacrodefs.o	\
+	$(OBJ)/stilnamelist.o \
+	$(OBJ)/stilnumber.o \
+	$(OBJ)/stilpatlist.o \
+	$(OBJ)/stilpatternblock.o \
+	$(OBJ)/stilpatternburstblock.o	\
+	$(OBJ)/stilpatternburst.o \
+	$(OBJ)/stilpattern.o \
+	$(OBJ)/stilpatternexec.o \
+	$(OBJ)/stilprocedure.o	\
+	$(OBJ)/stilprocedures.o \
+	$(OBJ)/stilscanchain.o	\
+	$(OBJ)/stilscanmatrix.o \
+	$(OBJ)/stilscanstring.o \
+	$(OBJ)/stilscanstructures.o \
+	$(OBJ)/stilselector.o \
+	$(OBJ)/stilshift.o \
+	$(OBJ)/stilsignalblock.o \
+	$(OBJ)/stilsignal.o \
+	$(OBJ)/stilsignalgroup.o \
+	$(OBJ)/stilsignalgroups.o \
+	$(OBJ)/stilsignallist.o \
+	$(OBJ)/stilsignals.o \
+	$(OBJ)/stilsigrefexpr.o \
+	$(OBJ)/stilspec.o \
+	$(OBJ)/stilsubwaveform.o \
+	$(OBJ)/stilsubwaveforms.o \
+	$(OBJ)/stilfactory.o \
+	$(OBJ)/stilentitytable.o \
+	$(OBJ)/stiltokentable.o \
+	$(OBJ)/stilterminationitem.o \
+	$(OBJ)/stilterminations.o \
+	$(OBJ)/stiltimeexpr.o \
+	$(OBJ)/stiltimelist.o \
+	$(OBJ)/stiltiming.o \
+	$(OBJ)/stiltimingwaveformref.o	\
+	$(OBJ)/stilvariable.o \
+	$(OBJ)/stilvectorblock.o \
+	$(OBJ)/stilvector.o \
+	$(OBJ)/stilvectorevent.o \
+	$(OBJ)/stilvectoreventlist.o \
+	$(OBJ)/stilvectoritem.o \
+	$(OBJ)/stilwaveform.o \
+	$(OBJ)/stilwaveformeval.o \
+	$(OBJ)/stilwaveformevent.o \
+	$(OBJ)/stilwaveformitem.o \
+	$(OBJ)/stilwaveforms.o	\
+	$(OBJ)/stilwaveformtable.o \
+	$(OBJ)/stilwfcs.o \
+	$(OBJ)/stilwfcsitem.o	\
+	$(OBJ)/stilcom.o \
+	$(OBJ)/stilcomstr.o \
+	$(OBJ)/stilcomyacc.o
 
-libstil.a:  \
+$(OBJ):
+	mkdir -p $(OBJ)
+
+$(LIB):
+	mkdir -p $(LIB)
+
+$(BIN):
+	mkdir -p $(BIN)
+
+$(TMP):
+	mkdir -p $(TMP)
+
+$(LIB)/libstil.a:  \
 	  $(OBJS)
-	ar rs libstil.a $(OBJS)
+	ar rs $(LIB)/libstil.a $(OBJS)
 
-libstil.so:  \
+$(LIB)/libstil.so:  \
 	  $(OBJS)
-	${CXX} ${CXXFLAGS} -o libstil.$(LIBEXT) \
-	  $(OBJS)
-
-libstil.dll:  \
-	  $(OBJS)
-	${CXX} ${CXXFLAGS} -o libstil.$(LIBEXT) \
+	${CXX} ${CXXFLAGS} -o $(LIB)/libstil.$(LIBEXT) \
 	  $(OBJS)
 
-stilverify:	\
-	  stilverify.o \
-	  libstil.$(LIBEXT)
+$(LIB)/libstil.dll:  \
+	  $(OBJS)
+	${CXX} ${CXXFLAGS} -o $(LIB)/libstil.$(LIBEXT) \
+	  $(OBJS)
 
-stileval: \
-	  stileval.o \
-	  libstil.$(LIBEXT)
+$(BIN)/stilverify:	\
+	  $(OBJ)/stilverify.o \
+	  $(LIB)/libstil.$(LIBEXT)
+	$(CXX) $(LDFLAGS) $(OBJ)/stilverify.o -L$(LIB) -lstil -o $(BIN)/stilverify
 
-stil2wave: \
-	  stil2wave.o \
-	  stil2wavepatterneval.o \
-	  libstil.$(LIBEXT)
+$(BIN)/stileval: \
+	  $(OBJ)/stileval.o \
+	  $(LIB)/libstil.$(LIBEXT)
+	$(CXX) $(LDFLAGS) $(OBJ)/stileval.o -L$(LIB) -lstil -o $(BIN)/stileval
+
+$(BIN)/stil2wave: \
+	  $(OBJ)/stil2wave.o \
+	  $(OBJ)/stil2wavepatterneval.o \
+	  $(LIB)/libstil.$(LIBEXT)
+	$(CXX) $(LDFLAGS) $(OBJ)/stil2wave.o $(OBJ)/stil2wavepatterneval.o -L$(LIB) -lstil -o $(BIN)/stil2wave
 
 
 include stil.deps
@@ -204,39 +232,32 @@ stil.deps:
 	# Eventually, do a "gmake -f make.deps", when that is working (portably)
 	touch stil.deps
 
-stilgmr.o: \
+# To-Do: output the intermediate lex/yacc files to the $(TMP) dir ...
+$(OBJ)/stilgmr.o: \
 	stilgmr.ypp
-	$(YACC)  -d -b stilgmr -p stil_yy stilgmr.ypp
-	#sed "s/yy/stil_yy/g" stilgmr_yacc.tab.c	> stilgmr_yacc.cpp
-	#sed "s/yy/stil_yy/g" stilgmr_yacc.tab.h	> stilgmr.h
-	chmod +w stilgmr.tab.h$(PP_SUFFIX)    #	allow to overwrite
+	$(YACC) -d -b stilgmr -p stil_yy stilgmr.ypp
+	chmod +w stilgmr.tab.h$(PP_SUFFIX) # allow to overwrite
 	# if older yacc tool being used, build symbolic link to yacc tab.hpp file
 ifeq ($(PP_SUFFIX),)
 	ln -sf stilgmr.tab.h stilgmr.tab.hpp
 endif
-	${CXX} ${CXXFLAGS} -c stilgmr.tab.c$(PP_SUFFIX) -o stilgmr.o
+	${CXX} ${CXXFLAGS} -c stilgmr.tab.c$(PP_SUFFIX) -o $(OBJ)/stilgmr.o
 
 
-stiltok.o: \
+$(OBJ)/stiltok.o: \
 	stiltok.l
 	$(LEX) $(LEX_OPTS) stiltok.l > stiltok_lex.tmp
 	sed "s/yy/stil_yy/g" stiltok_lex.tmp > stiltok_lex.cpp
-	${CXX} ${CXXFLAGS} -c stiltok_lex.cpp -o stiltok.o
+	${CXX} ${CXXFLAGS} -c stiltok_lex.cpp -o $(OBJ)/stiltok.o
 
 clean:
-	rm -f *.o
+	rm -rf ../obj ../bin ../lib
 	rm -f *_yacc* *_lex* stilgmr.h
 	rm -f *gmr.tab.* stilgmr.tab.*
-	rm -f stilverify
-	rm -f stileval
-	rm -f stil2wave
 	rm -f stil.deps
-	rm -f libstil.$(LIBEXT)
+	# Files from before seperate lib/bin/obj dirs:
+	rm -f *.o libstil.$(LIBEXT) stileval stil2wave stilverify
 
 test:
 	./stiltest.sh
-
-docs:
-	STILROOT=../.. ../docs/dox/doxit.k
-
 

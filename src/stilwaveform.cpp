@@ -177,12 +177,12 @@ void STILWaveform::addWaveformItem(const STILWaveformItem & wi)
 //!
 //!\brief   To write this object out to a file
 //!
-//!\param   p_fout       FILE * of output file
+//!\param   pOutFile       FILE * of output file
 //!
 //!\return  (void)
 //!
 //--------------------------------------------------------------------------
-void STILWaveform::write(FILE * p_fout, LONG indentation) const {
+void STILWaveform::write(FILE * pOutFile, LONG indentation) const {
 
   TRACEID("STILWaveform::write",SEV_4);
 
@@ -191,12 +191,12 @@ void STILWaveform::write(FILE * p_fout, LONG indentation) const {
 
 
   static char whitespace[] = "";
-  fprintf(p_fout, "%*s%s %s ", indentation,
+  fprintf(pOutFile, "%*s%s %s ", indentation,
                                whitespace,
                                m_sigRefExpr.getText().c_str(),
                                getLabel().c_str());
 
-  STILBlock::write(p_fout, indentation);
+  STILBlock::write(pOutFile, indentation);
 
 }
 

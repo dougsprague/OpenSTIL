@@ -198,20 +198,20 @@ void  STILPatList::init() {
 //!
 //!\brief   Write the STILPatList object to a FILE
 //!
-//!\param   p_fout       FILE * of output file
+//!\param   pOutFile     FILE * of output file
 //!\param   indentation  Current block indent in the output file
 //!
 //!\return  (void)
 //!
 //--------------------------------------------------------------------------
-void  STILPatList::write(FILE * p_fout, LONG indentation) const {
+void  STILPatList::write(FILE * pOutFile, LONG indentation) const {
 
   TRACEID("STILPatList::write",SEV_4);
 
   static char        whitespace[] = "";
-  fprintf(p_fout,"%*sPatList ",indentation,whitespace);
+  fprintf(pOutFile,"%*sPatList ",indentation,whitespace);
 
-  STILBlock::write(p_fout, indentation);
+  STILBlock::write(pOutFile, indentation);
 
 } // end STILPatList::write
 

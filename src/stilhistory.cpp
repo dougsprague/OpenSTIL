@@ -122,19 +122,19 @@ void  STILHistory::init() {
 //!
 //!\brief   Write the STILHistory object to a FILE
 //!
-//!\param   p_fout FILE * of output file
+//!\param   pOutFile FILE * of output file
 //!
 //!\return  (void)
 //!
 //------------------------------------------------------------------------
-void  STILHistory::write(FILE * p_fout, LONG indentation) const {
+void  STILHistory::write(FILE * pOutFile, LONG indentation) const {
 
   TRACEID("STILHistory::write()",SEV_4);
 
   static char whitespace[] = "";
-  fprintf(p_fout, "%*sHistory ", indentation, whitespace, m_name.c_str());
+  fprintf(pOutFile, "%*sHistory ", indentation, whitespace, m_name.c_str());
 
-  STILBlock::write(p_fout,indentation);
+  STILBlock::write(pOutFile,indentation);
 
 } // end STILHistory::write
 

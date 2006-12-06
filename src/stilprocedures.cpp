@@ -160,21 +160,21 @@ void  STILProcedures::init() {
 //!
 //!\brief   Write the STILProcedures object to a FILE
 //!
-//!\param   p_fout       FILE * of output file
+//!\param   pOutFile       FILE * of output file
 //!
 //!\return  (void)
 //!
 //--------------------------------------------------------------------------
-void  STILProcedures::write(FILE * p_fout, LONG indentation) const {
+void  STILProcedures::write(FILE * pOutFile, LONG indentation) const {
 
   TRACEID("STILProcedures::write()",SEV_4);
 
   static char whitespace[] = "";
-  fprintf(p_fout, "%*sProcedures %s ", indentation,
+  fprintf(pOutFile, "%*sProcedures %s ", indentation,
                                        whitespace,
                                        m_name.c_str() );
 
-  STILBlock::write(p_fout, indentation);
+  STILBlock::write(pOutFile, indentation);
 
 
 } // end STILProcedures::write

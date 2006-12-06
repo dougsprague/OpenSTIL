@@ -448,12 +448,12 @@ void  STILSigRefExpr::copyTree(STILSigRefExpr_Node *& p_target,
 //!
 //!\brief   Write the STILSigRefExpr object to a FILE
 //!
-//!\param   p_fout       FILE * of output file
+//!\param   pOutFile       FILE * of output file
 //!
 //!\return  (void)
 //!
 //--------------------------------------------------------------------------
-void  STILSigRefExpr::write(FILE * p_fout, LONG indentation) const {
+void  STILSigRefExpr::write(FILE * pOutFile, LONG indentation) const {
 
   TRACEID("STILSigRefExpr::write()",SEV_4);
 
@@ -464,11 +464,11 @@ void  STILSigRefExpr::write(FILE * p_fout, LONG indentation) const {
         && m_exprTree->l_tree == NULL
         && m_exprTree->r_tree == NULL) {
 
-      fprintf(p_fout,"%s",m_exprText.c_str());
+      fprintf(pOutFile,"%s",m_exprText.c_str());
     }
     //! Else a real signal expression so add single quotes
     else {
-      fprintf(p_fout,"'%s'",m_exprText.c_str());
+      fprintf(pOutFile,"'%s'",m_exprText.c_str());
     }
   }
 

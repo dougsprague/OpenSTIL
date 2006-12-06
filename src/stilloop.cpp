@@ -147,31 +147,31 @@ void  STILLoop::init() {
 //!
 //!\brief   Write the STILLoop object to a FILE
 //!
-//!\param   p_fout      FILE * of output file
-//!\param   indentation Indent of current STIL block in output file
+//!\param   pOutFile      FILE * of output file
+//!\param   indentation   Indent of current STIL block in output file
 //!
 //!\return  (void)
 //!
 //------------------------------------------------------------------------
-void  STILLoop::write(FILE * p_fout, LONG indentation) const {
+void  STILLoop::write(FILE * pOutFile, LONG indentation) const {
 
   TRACEID("STILLoop::write()",SEV_4);
 
   static char         whitespace[] = "";
 
   //! Write a label if it exists
-  fprintf(p_fout,"%*s%s",indentation,whitespace,getLabel().c_str());
+  fprintf(pOutFile,"%*s%s",indentation,whitespace,getLabel().c_str());
 
   //! If label exists then output the colon
   if ( (getLabel().length()) > 0)  {
-    fprintf(p_fout, ": ");
+    fprintf(pOutFile, ": ");
   }
 
   //! Write top of Loop constuct
-  fprintf(p_fout, "Loop %d {\n",m_count);
+  fprintf(pOutFile, "Loop %d {\n",m_count);
 
   //! Write out common pattern block contents
-  STILBlock::write(p_fout,indentation);
+  STILBlock::write(pOutFile,indentation);
 
 } // end STILLoop::write
 

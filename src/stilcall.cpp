@@ -122,13 +122,13 @@ void  STILCall::init() {
 //!
 //!\brief  Write the STILCall object to a FILE
 //!
-//!\param  p_fout      FILE * to the output file
+//!\param  pOutFile    FILE * to the output file
 //!\param  indentation The indent for the block to write out
 //!
 //!\return  (void)
 //!
 //----------------------------------------------------------------------
-void  STILCall::write(FILE * p_fout, LONG indentation) const {
+void  STILCall::write(FILE * pOutFile, LONG indentation) const {
 
   TRACEID("STILCall::write()",SEV_4);
 
@@ -137,15 +137,15 @@ void  STILCall::write(FILE * p_fout, LONG indentation) const {
   //! If we wrote out a label then write out a colon
   if ( (getLabel().length()) > 0)  {
     //! Write a label if it exists
-    fprintf(p_fout,"%*s%s: Call %s",indentation,whitespace,getLabel().c_str(), getName().c_str() );
+    fprintf(pOutFile,"%*s%s: Call %s",indentation,whitespace,getLabel().c_str(), getName().c_str() );
   }
   else {
     //! Just write out the "Call" keyword
-    fprintf(p_fout,"%*sCall %s", indentation, " ", getName().c_str());
+    fprintf(pOutFile,"%*sCall %s", indentation, " ", getName().c_str());
   }
 
   //! Call common code to write out block contents
-  STILVectorBlock::write(p_fout, indentation);
+  STILVectorBlock::write(pOutFile, indentation);
 
 
 } // end STILCall::write

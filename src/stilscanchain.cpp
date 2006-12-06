@@ -153,12 +153,12 @@ void STILScanChain::init(const sstring& domain)
 //!
 //!\brief   Write the STILScanChain object to a FILE
 //!
-//!\param   p_fout       FILE * of output file
+//!\param   pOutFile       FILE * of output file
 //!
 //!\return  (void)
 //!
 //------------------------------------------------------------------------
-void STILScanChain::write(FILE * p_fout, LONG indentation) const
+void STILScanChain::write(FILE * pOutFile, LONG indentation) const
 {
   TRACEID("STILScanChain::write",SEV_4);
 
@@ -169,18 +169,18 @@ void STILScanChain::write(FILE * p_fout, LONG indentation) const
   //  (check the grammar- is the order fixed??)
   // For now, just keep it this way unless the change is needed.
 
-  fprintf(p_fout,"%*sScanChain %s {\n",indentation, " ", m_name.c_str());
+  fprintf(pOutFile,"%*sScanChain %s {\n",indentation, " ", m_name.c_str());
 
-  fprintf(p_fout,"%*sScanLength %d;\n",indentation+2," ",m_scanLen);
-  if (m_scanOutLen != -1)      fprintf(p_fout,"%*sScanOutLength %d;\n",indentation+2," ",m_scanOutLen);
-  if (m_scanCells.getText() != "")        fprintf(p_fout,"%*sScanCells %s;\n",indentation+2," ",m_scanCells.getText().c_str());
-  if (m_scanIn != "")           fprintf(p_fout,"%*sScanIn %s;\n",indentation+2," ",m_scanIn.c_str());
-  if (m_scanOut != "")          fprintf(p_fout,"%*sScanOut %s;\n",indentation+2," ",m_scanOut.c_str());
-  if (m_scanMasterClk.getText() != "")   fprintf(p_fout,"%*sScanMasterClock %s;\n",indentation+2," ",m_scanMasterClk.getText().c_str());
-  if (m_scanSlaveClk.getText() != "")    fprintf(p_fout,"%*sScanSlaveClock %s;\n",indentation+2," ",m_scanSlaveClk.getText().c_str());
-  if (m_scanInv != -1)           fprintf(p_fout,"%*sScanInversion %d;\n",indentation+2," ",m_scanInv);
+  fprintf(pOutFile,"%*sScanLength %d;\n",indentation+2," ",m_scanLen);
+  if (m_scanOutLen != -1)      fprintf(pOutFile,"%*sScanOutLength %d;\n",indentation+2," ",m_scanOutLen);
+  if (m_scanCells.getText() != "")        fprintf(pOutFile,"%*sScanCells %s;\n",indentation+2," ",m_scanCells.getText().c_str());
+  if (m_scanIn != "")           fprintf(pOutFile,"%*sScanIn %s;\n",indentation+2," ",m_scanIn.c_str());
+  if (m_scanOut != "")          fprintf(pOutFile,"%*sScanOut %s;\n",indentation+2," ",m_scanOut.c_str());
+  if (m_scanMasterClk.getText() != "")   fprintf(pOutFile,"%*sScanMasterClock %s;\n",indentation+2," ",m_scanMasterClk.getText().c_str());
+  if (m_scanSlaveClk.getText() != "")    fprintf(pOutFile,"%*sScanSlaveClock %s;\n",indentation+2," ",m_scanSlaveClk.getText().c_str());
+  if (m_scanInv != -1)           fprintf(pOutFile,"%*sScanInversion %d;\n",indentation+2," ",m_scanInv);
 
-  fprintf(p_fout,"%*s} // End ScanChain\n", indentation, " ");
+  fprintf(pOutFile,"%*s} // End ScanChain\n", indentation, " ");
 
 }
 

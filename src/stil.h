@@ -215,7 +215,7 @@ class STIL : public STILBlock {
     //    on the combinations of PatternExecs and PatternBursts. Be able to
     //    print all possible paths, and to setup for a specific path.
     void                buildPatternPaths(const sstring& patname);
-    void                printPatternPaths(FILE * p_fout);
+    void                printPatternPaths(FILE * pOutFile);
 
     // - Verify the references inside a PatternBurst block (for the block and
     //    its patlist_items)

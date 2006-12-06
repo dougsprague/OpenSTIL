@@ -213,52 +213,44 @@ void  STILEntity::init(Type t) {
 //!
 //!\brief   Write the STILEntity object to a FILE
 //!
-//!\param   p_fout File to write out to
+//!\param   pOutFile    File to write out to
 //!\param   indentation To use when writing the block
 //!
 //!\return  (void)
 //!
 //--------------------------------------------------------------------------
-void  STILEntity::write(FILE * p_fout, LONG indentation) const {
+void  STILEntity::write(FILE * pOutFile, LONG indentation) const {
 
   TRACEID("STILEntity::write()",SEV_4);
 
   static char whitespace[] = "";
-  fprintf(p_fout,"%*s",indentation,whitespace);
+  fprintf(pOutFile,"%*s",indentation,whitespace);
   if (getLabel().size())  {
-    fprintf(p_fout,"%s: ", m_label.c_str() );
+    fprintf(pOutFile,"%s: ", m_label.c_str() );
   }
 
   //! Determine the entity type and process accordingly
   switch (m_type) {
-    //case Ann:
-    //  fprintf(p_fout,"%*sAnn %s\n",indentation,whitespace,m_value.c_str());
-    //  break;
-    //case ResourceTag:
-    //  fprintf(p_fout,"%*s%s ",indentation,whitespace,m_value.c_str());
-    //  break;
-    //case UserStatement:
-    //  fprintf(p_fout,"%*s%s %s;",indentation,whitespace,m_name.c_str(),
-    //                               m_value.c_str());
-    //  break;
+
+    // special types:
     case ScanOut:
     case ScanIn:
       if (atoi(m_value.c_str()) > 0) {
-        fprintf(p_fout,"%s %s;\n",m_name.c_str(), m_value.c_str());
+        fprintf(pOutFile,"%s %s;\n",m_name.c_str(), m_value.c_str());
       }
       else {
-        fprintf(p_fout,"%s;\n",m_name.c_str());
+        fprintf(pOutFile,"%s;\n",m_name.c_str());
       }
       break;
 
     default:
-      fprintf(p_fout,"%s %s;\n", m_name.c_str(), m_value.c_str());
+      fprintf(pOutFile,"%s %s;\n", m_name.c_str(), m_value.c_str());
       break;
 
   } // end switch
 
   // uncomment following line when trying to debug output of STIL
-  //fflush(p_fout);
+  //fflush(pOutFile);
 
 } // end STILEntity::write
 

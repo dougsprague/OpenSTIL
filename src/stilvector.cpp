@@ -123,32 +123,32 @@ void  STILVector::init() {
 //!
 //!\brief   Write the STILVector object to a FILE
 //!
-//!\param   p_fout       FILE * of output file
+//!\param   pOutFile       FILE * of output file
 //!\param   indentation  Current block indent in the output file
 //!
 //!\return  (void)
 //!
 //----------------------------------------------------------------------
-void  STILVector::write(FILE * p_fout, LONG indentation) const {
+void  STILVector::write(FILE * pOutFile, LONG indentation) const {
 
   TRACEID("STILVector::write()",SEV_4);
 
   static char         whitespace[] = "";
 
   //! Write a label if it exists
-  fprintf(p_fout,"%*s%s",indentation,whitespace,getLabel().c_str());
+  fprintf(pOutFile,"%*s%s",indentation,whitespace,getLabel().c_str());
 
   //! If we wrote out a label then write out a colon
   if ( (getLabel().length()) > 0)  {
-    fprintf(p_fout,": ");
+    fprintf(pOutFile,": ");
   }
 
   //! Write out the "V" keyword
-  fprintf(p_fout,"V ");
+  fprintf(pOutFile,"V ");
 
   //! Call vectorblock code (rather than plain old stilblock code)
   //!  to write out block contents all on a single line.
-  STILVectorBlock::write(p_fout);
+  STILVectorBlock::write(pOutFile);
 
 
 } // end STILVector::write

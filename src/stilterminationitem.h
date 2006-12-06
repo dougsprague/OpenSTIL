@@ -60,7 +60,7 @@ class STILTerminationItem  {
     bool  operator<(const STILTerminationItem &) const;
 
     // - Write the STILTerminationItem object to a FILE
-    virtual void write(FILE * p_fout, LONG indentation=0) const;
+    virtual void write(FILE * pOutFile, LONG indentation=0) const;
 
 
     // - Set/Get the SigRefExpr for this STILTerminationItem

@@ -267,12 +267,12 @@ void STILWaveformEvent::setEventList(const STILEventList & el) {
 //!
 //!\brief  Write out the object to filestream
 //!
-//!\param   p_fout       FILE * of output file
+//!\param   pOutFile       FILE * of output file
 //!
 //!\return  (void)
 //!
 //-----------------------------------------------------------------------------
-void STILWaveformEvent::write(FILE* p_fout, LONG indentation) const
+void STILWaveformEvent::write(FILE* pOutFile, LONG indentation) const
 {
 
   TRACEID("STILWaveformEvent::write",SEV_4);
@@ -281,23 +281,23 @@ void STILWaveformEvent::write(FILE* p_fout, LONG indentation) const
   STILEvent event;
 
   //! Print the label
-  if (getLabel().size()) fprintf(p_fout,"%*s%s:",indentation," ",getLabel().c_str() );
-  else fprintf(p_fout,"%*s", indentation, " ");
+  if (getLabel().size()) fprintf(pOutFile,"%*s%s:",indentation," ",getLabel().c_str() );
+  else fprintf(pOutFile,"%*s", indentation, " ");
 
   //! Print the TimeExpr if one exists
   // If length of TimeExpr == 2 then it does not exist (getText() returns '')
   if (m_timeExpr.getText().size() > 2)  {
-    fprintf(p_fout,"%s ",m_timeExpr.getText().c_str() );
+    fprintf(pOutFile,"%s ",m_timeExpr.getText().c_str() );
   }
 
   //! Output the repeat count
-  if (m_repeat != UNDEFD_VAL) fprintf (p_fout," \\r%d ", m_repeat);
+  if (m_repeat != UNDEFD_VAL) fprintf (pOutFile," \\r%d ", m_repeat);
 
   //! If there is a sub waveform label, output the label and corresponding info
   if (m_SWFLabel.size() ) {
-    fprintf (p_fout, " %s", m_SWFLabel.c_str() );
-    if (m_SWFNum == POUND_SIGN) fprintf(p_fout,"[#]");
-    else if (m_SWFNum != UNDEFD_VAL) fprintf(p_fout,"[%d]",m_SWFNum);
+    fprintf (pOutFile, " %s", m_SWFLabel.c_str() );
+    if (m_SWFNum == POUND_SIGN) fprintf(pOutFile,"[#]");
+    else if (m_SWFNum != UNDEFD_VAL) fprintf(pOutFile,"[%d]",m_SWFNum);
   }
 
   //! If no sub waveform label, output the event list
@@ -305,72 +305,72 @@ void STILWaveformEvent::write(FILE* p_fout, LONG indentation) const
     //! For all events in the event list,
     for (i = 0; i < event_count; ++i)  {
       //! Print event seperator "/"
-      if (i > 0) fprintf(p_fout,"/");
+      if (i > 0) fprintf(pOutFile,"/");
       //! Print the event
       event = m_eventList[i];
       switch(event)  {
         case ForceDown               :        // Same as "D"
-          fprintf(p_fout,"D");
+          fprintf(pOutFile,"D");
           break;
         case ForceUp                 :        // Same as "U"
-          fprintf(p_fout,"U");
+          fprintf(pOutFile,"U");
           break;
         case ForceOff                :        // Same as "Z"
-          fprintf(p_fout,"Z");
+          fprintf(pOutFile,"Z");
           break;
         case ForcePrior              :        // Same as "P"
-          fprintf(p_fout,"P");
+          fprintf(pOutFile,"P");
           break;
         case CompareLow              :        // Same as "L"
-          fprintf(p_fout,"L");
+          fprintf(pOutFile,"L");
           break;
         case CompareHigh             :        // Same as "H"
-          fprintf(p_fout,"H");
+          fprintf(pOutFile,"H");
           break;
         case CompareUnknown          :        // Same as "X" or "x"
-          fprintf(p_fout,"X");
+          fprintf(pOutFile,"X");
           break;
         case CompareOff              :        // Same as "T"
-          fprintf(p_fout,"T");
+          fprintf(pOutFile,"T");
           break;
         case CompareValid            :        // Same as "V"
-          fprintf(p_fout,"V");
+          fprintf(pOutFile,"V");
           break;
         case CompareLowWindow        :        // Same as "l"
-          fprintf(p_fout,"l");
+          fprintf(pOutFile,"l");
           break;
         case CompareHighWindow       :        // Same as "h"
-          fprintf(p_fout,"h");
+          fprintf(pOutFile,"h");
           break;
         case CompareOffWindow        :        // Same as "t"
-          fprintf(p_fout,"t");
+          fprintf(pOutFile,"t");
           break;
         case CompareValidWindow      :        // Same as "v"
-          fprintf(p_fout,"v");
+          fprintf(pOutFile,"v");
           break;
         case ExpectLow               :        // Same as "R"
-          fprintf(p_fout,"R");
+          fprintf(pOutFile,"R");
           break;
         case ExpectHigh              :        // Same as "G"
-          fprintf(p_fout,"G");
+          fprintf(pOutFile,"G");
           break;
         case ExpectOff               :        // Same as "Q"
-          fprintf(p_fout,"Q");
+          fprintf(pOutFile,"Q");
           break;
         case Marker                  :        // Same as "M"
-          fprintf(p_fout,"M");
+          fprintf(pOutFile,"M");
           break;
         case ForceUnknown            :        // Same as "N"
-          fprintf(p_fout,"N");
+          fprintf(pOutFile,"N");
           break;
         case LogicLow                :        // Same as "A"
-          fprintf(p_fout,"A");
+          fprintf(pOutFile,"A");
           break;
         case LogicHigh               :        // Same as "B"
-          fprintf(p_fout,"B");
+          fprintf(pOutFile,"B");
           break;
         case LogicZ                  :        // Same as "F"
-          fprintf(p_fout,"F");
+          fprintf(pOutFile,"F");
           break;
 
         //! Undefined cases output error
@@ -383,9 +383,9 @@ void STILWaveformEvent::write(FILE* p_fout, LONG indentation) const
       } //end switch
     } //end for
     //! If there is an event number for the event list write it
-    if (m_eventNum != UNDEFD_VAL) fprintf(p_fout, "[%d]",m_eventNum);
+    if (m_eventNum != UNDEFD_VAL) fprintf(pOutFile, "[%d]",m_eventNum);
   } // end else
 
-  fprintf(p_fout,";");
+  fprintf(pOutFile,";");
 
 }

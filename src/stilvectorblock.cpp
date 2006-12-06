@@ -170,13 +170,13 @@ void  STILVectorBlock::init() {
 //!
 //!\brief   Write the STILVectorBlock object to a FILE
 //!
-//!\param   p_fout       FILE * of output file
+//!\param   pOutFile       FILE * of output file
 //!\param   indentation  Current block indent in the output file
 //!
 //!\return  (void)
 //!
 //--------------------------------------------------------------------------
-void  STILVectorBlock::write(FILE * p_fout, LONG indentation) const {
+void  STILVectorBlock::write(FILE * pOutFile, LONG indentation) const {
 
   TRACEID("STILVectorBlock::write()",SEV_4);
 
@@ -190,20 +190,20 @@ void  STILVectorBlock::write(FILE * p_fout, LONG indentation) const {
   if (entity_iter.isValid()) {
 
     //! Write common "VectorBlock" contents
-    fprintf(p_fout," { ");
+    fprintf(pOutFile," { ");
 
     //! While vector items exist
     while (entity_iter.isValid()) {
-      (*entity_iter).write(p_fout, 1); // set indent to 1
+      (*entity_iter).write(pOutFile, 1); // set indent to 1
       entity_iter++;   // iterate to next entry
     } // end while loop over all entities
 
-    fprintf(p_fout," }\n");
+    fprintf(pOutFile," }\n");
 
   }
   // Otherwise, this is not a block, so tack on a semicolon
   else {
-    fprintf(p_fout,";\n");
+    fprintf(pOutFile,";\n");
   }
 
 } // end STILVectorBlock::write

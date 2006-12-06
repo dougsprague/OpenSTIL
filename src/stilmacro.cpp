@@ -123,13 +123,13 @@ void  STILMacro::init() {
 //!
 //!\brief   Write the STILMacro object to a FILE
 //!
-//!\param   p_fout       FILE * of output file
-//!\param   indentation  Current block indent in the output file
+//!\param   pOutFile       FILE * of output file
+//!\param   indentation    Current block indent in the output file
 //!
 //!\return  (void)
 //!
 //----------------------------------------------------------------------
-void  STILMacro::write(FILE * p_fout, LONG indentation) const {
+void  STILMacro::write(FILE * pOutFile, LONG indentation) const {
 
   TRACEID("STILMacro::write()",SEV_4);
 
@@ -138,15 +138,15 @@ void  STILMacro::write(FILE * p_fout, LONG indentation) const {
   //! If we wrote out a label then write out a colon
   if ( (getLabel().length()) > 0)  {
     //! Write a label if it exists
-    fprintf(p_fout,"%*s%s: Macro %s",indentation,whitespace,getLabel().c_str(), getName().c_str() );
+    fprintf(pOutFile,"%*s%s: Macro %s",indentation,whitespace,getLabel().c_str(), getName().c_str() );
   }
   else {
     //! Just write out the "Call" keyword
-    fprintf(p_fout,"%*sMacro %s", indentation, " ", getName().c_str());
+    fprintf(pOutFile,"%*sMacro %s", indentation, " ", getName().c_str());
   }
 
   //! Macro common code to write out block contents
-  STILVectorBlock::write(p_fout, indentation);
+  STILVectorBlock::write(pOutFile, indentation);
 
 
 } // end STILMacro::write

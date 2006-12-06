@@ -147,31 +147,31 @@ void  STILShift::init() {
 //!
 //!\brief  Write the STILShift object to a FILE
 //!
-//!\param   p_fout       FILE * of output file
+//!\param   pOutFile       FILE * of output file
 //!\param   indentation  Current block indent in the output file
 //!
 //!\return  (void)
 //!
 //----------------------------------------------------------------------
-void  STILShift::write(FILE * p_fout, LONG indentation) const {
+void  STILShift::write(FILE * pOutFile, LONG indentation) const {
 
   TRACEID("STILShift::write()",SEV_4);
 
   static char         whitespace[] = "";
 
   //! Write a label if it exists
-  fprintf(p_fout,"%*s%s",indentation,whitespace,getLabel().c_str());
+  fprintf(pOutFile,"%*s%s",indentation,whitespace,getLabel().c_str());
 
   //! If label exists then output the colon
   if ( (getLabel().length()) > 0)  {
-    fprintf(p_fout, ": ");
+    fprintf(pOutFile, ": ");
   }
 
   //! Write top of Shift constuct
-  fprintf(p_fout, "Shift ");
+  fprintf(pOutFile, "Shift ");
 
   //! Write out common pattern block contents
-  STILBlock::write(p_fout,indentation);
+  STILBlock::write(pOutFile,indentation);
 
 } // end STILShift::write
 

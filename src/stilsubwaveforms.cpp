@@ -127,19 +127,19 @@ void STILSubWaveforms::init(void)
 //!
 //!\brief  Write this object to an output file
 //!
-//!\param   p_fout       FILE * of output file
+//!\param   pOutFile       FILE * of output file
 //!
 //!\return  (void)
 //!
 //-----------------------------------------------------------------------------
-void STILSubWaveforms::write(FILE *p_fout, LONG indentation) const
+void STILSubWaveforms::write(FILE *pOutFile, LONG indentation) const
 {
   TRACEID("STILSubWaveforms::write",SEV_4);
 
   static char whitespace[] = "";
-  fprintf(p_fout,"%*sSubWaveforms ", indentation, whitespace);
+  fprintf(pOutFile,"%*sSubWaveforms ", indentation, whitespace);
 
-  STILBlock::write(p_fout, indentation);
+  STILBlock::write(pOutFile, indentation);
 
 }
 

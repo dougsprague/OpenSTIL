@@ -285,22 +285,22 @@ void STILWaveformItem::addInheritWaveform(const STILTimingWaveformRef & twfr)
 //!
 //!\brief   Qrite out this object to output file
 //!
-//!\param   p_fout       FILE * of output file
+//!\param   pOutFile       FILE * of output file
 //!
 //!\return  (void)
 //!
 //--------------------------------------------------------------------------
-void STILWaveformItem::write(FILE* p_fout, LONG indentation) const
+void STILWaveformItem::write(FILE* pOutFile, LONG indentation) const
 {
   TRACEID("STILWaveformItem::write",SEV_4);
 
   static char whitespace[] = "";
 
   if (m_resourceTag != "") {
-    fprintf(p_fout,"%*s%s %s { " , indentation, " ", m_resourceTag.c_str(), m_WFCS.getValue().c_str() );    // <WFC | WFC_LIST>
+    fprintf(pOutFile,"%*s%s %s { " , indentation, " ", m_resourceTag.c_str(), m_WFCS.getValue().c_str() );    // <WFC | WFC_LIST>
   }
   else {
-    fprintf(p_fout,"%*s%s { " , indentation, " ", m_WFCS.getValue().c_str() );    // <WFC | WFC_LIST>
+    fprintf(pOutFile,"%*s%s { " , indentation, " ", m_WFCS.getValue().c_str() );    // <WFC | WFC_LIST>
   }
 
   // I could call STILBlock::write() here, but I prefer to override that
@@ -310,11 +310,11 @@ void STILWaveformItem::write(FILE* p_fout, LONG indentation) const
   while (entity_iter.isValid()) {
     // Set indentation to 0 here, because we'll keep all of the
     //  waveformevents on the same line
-    (*entity_iter).write(p_fout, 0);
+    (*entity_iter).write(pOutFile, 0);
     entity_iter++;   // iterate to next entry
   } // end while loop over all entities
 
-  fprintf(p_fout," }\n");
+  fprintf(pOutFile," }\n");
 
 }
 

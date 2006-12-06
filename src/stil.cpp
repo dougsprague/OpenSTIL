@@ -672,12 +672,12 @@ void STIL::verify() {
 //!
 //!\brief  Write out the object to a given file
 //!
-//!\param  p_fout FILE* to write to
+//!\param  pOutFile FILE* to write to
 //!
 //!\return  (void)
 //!
 //--------------------------------------------------------------------------
-void STIL::write(FILE * p_fout) const {
+void STIL::write(FILE * pOutFile) const {
 
   TRACEID("STIL::write",SEV_4);
 
@@ -691,17 +691,17 @@ void STIL::write(FILE * p_fout) const {
   }
 
   //! Write STIL <version> statement
-  fprintf(p_fout,"STIL %s\n",m_version.c_str());
+  fprintf(pOutFile,"STIL %s\n",m_version.c_str());
 
   if (m_stilExts.size() > 0) {
-    fprintf(p_fout, "{\n");
+    fprintf(pOutFile, "{\n");
     for (LONG extIdx = 0; extIdx < m_stilExts.size(); ++extIdx) {
-      fprintf(p_fout, "  %s %s;\n", m_stilExts[extIdx].extName.c_str(), m_stilExts[extIdx].extVersion.c_str() );
+      fprintf(pOutFile, "  %s %s;\n", m_stilExts[extIdx].extName.c_str(), m_stilExts[extIdx].extVersion.c_str() );
     }
-    fprintf(p_fout, "}\n");
+    fprintf(pOutFile, "}\n");
   }
   else {
-    fprintf(p_fout,";\n\n");
+    fprintf(pOutFile,";\n\n");
   }
 
 
@@ -727,67 +727,7 @@ void STIL::write(FILE * p_fout) const {
   //! While entities remain to be written
   while (entity_iter.isValid()) {
 
-    //if ((*entity_iter).isSimple()) { (*entity_iter).write(p_fout,0); }
-    //else {
-    //  //! Determine the entity type and process accordingly
-    //  switch ((*entity_iter).getType()) {
-    //    case Header        :
-    //      p_header = (STILHeader *)(&(*entity_iter));
-    //      p_header -> write(p_fout);
-    //      break;
-    //    case Signals       :
-    //      p_signals = (STILSignals *)(&(*entity_iter));
-    //      p_signals -> write(p_fout);
-    //      break;
-    //    case SignalGroups  :
-    //      p_signalgroups = (STILSignalGroups *)(&(*entity_iter));
-    //      p_signalgroups -> write(p_fout);
-    //      break;
-    //    case Pattern       :
-    //      p_pattern = (STILPattern *)(&(*entity_iter));
-    //      p_pattern -> write(p_fout);
-    //      break;
-    //    case PatternBurst  :
-    //      p_patternburst = (STILPatternBurst *)(&(*entity_iter));
-    //      p_patternburst -> write(p_fout);
-    //      break;
-    //    case PatternExec   :
-    //      p_patternexec = (STILPatternExec *)(&(*entity_iter));
-    //      p_patternexec -> write(p_fout);
-    //      break;
-    //    case Category      :
-    //      p_category = (STILCategory *)(&(*entity_iter));
-    //      p_category -> write(p_fout);
-    //      break;
-    //    case Selector      :
-    //      p_selector = (STILSelector *)(&(*entity_iter));
-    //      p_selector -> write(p_fout);
-    //      break;
-    //    case Timing        :
-    //      p_timing = (STILTiming *)(&(*entity_iter));
-    //      p_timing -> write(p_fout);
-    //      break;
-    //    case ScanStructures:
-    //      p_scanstructures = (STILScanStructures *)(&(*entity_iter));
-    //      p_scanstructures -> write(p_fout);
-    //      break;
-    //    case Procedures    :
-    //      p_procedures = (STILProcedures *)(&(*entity_iter));
-    //      p_procedures -> write(p_fout);
-    //      break;
-    //    case MacroDefs     :
-    //      p_macrodefs = (STILMacroDefs *)(&(*entity_iter));
-    //      p_macrodefs -> write(p_fout);
-    //      break;
-    //    default:
-    //      MSG(SEV_S,("Invalid entry (%d) for this block type",(*entity_iter).getType()));
-    //      break;
-    //
-    //  } // end switch
-    //
-    //} // end else
-
-    (*entity_iter).write(p_fout);
+    (*entity_iter).write(pOutFile);
 
     entity_iter++;   // iterate to next entry
 
@@ -1246,12 +1186,12 @@ void    STIL::buildPatternPaths(const sstring& patname) {
 //!\brief  Print all the PatternExec/PatternBurst paths which could be
 //!              setup to execute a Pattern
 //!
-//!\param  p_fout Output file to print to
+//!\param  pOutFile Output file to print to
 //!
 //!\return  (void)
 //!
 //--------------------------------------------------------------------------
-void    STIL::printPatternPaths(FILE * p_fout) {
+void    STIL::printPatternPaths(FILE * pOutFile) {
 
   TRACEID("STIL::printPatternPaths",SEV_4);
 
@@ -1266,23 +1206,23 @@ void    STIL::printPatternPaths(FILE * p_fout) {
         i<m_paths.size();
         i++, paths_iter++) {
 
-    fprintf(p_fout,"\n");
-    fprintf(p_fout,"Path %d :\n",i+1);
+    fprintf(pOutFile,"\n");
+    fprintf(pOutFile,"Path %d :\n",i+1);
     for ( j=0, path_iter=(*paths_iter).begin();
           j<(*paths_iter).size();
           j++, path_iter++) {
        indentation = (j+1)*3;
       switch ((*path_iter)->getType()) {
         case STILEntity::PatternExec :
-                ((STILPatternExec*)*path_iter)->write(p_fout);
+                ((STILPatternExec*)*path_iter)->write(pOutFile);
           break;
         case STILEntity::PatternBurst  :
-          fprintf(p_fout,"%*s--> PatternBurst:\n",indentation-3,whitespace);
-               ((STILPatternBurstBlock*)*path_iter)->write(p_fout, indentation);
+          fprintf(pOutFile,"%*s--> PatternBurst:\n",indentation-3,whitespace);
+               ((STILPatternBurstBlock*)*path_iter)->write(pOutFile, indentation);
           break;
         case STILEntity::Pattern_or_PatternBurst  :
-          fprintf(p_fout,"%*s--> Pattern_or_PatternBurst:\n",indentation-3,whitespace);
-               ((STILPatternBurstBlock*)*path_iter)->write(p_fout, indentation);
+          fprintf(pOutFile,"%*s--> Pattern_or_PatternBurst:\n",indentation-3,whitespace);
+               ((STILPatternBurstBlock*)*path_iter)->write(pOutFile, indentation);
           break;
         default:;
       } // switch

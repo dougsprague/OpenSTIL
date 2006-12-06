@@ -58,7 +58,7 @@ class STILSubWaveforms : public STILBlock  {
     void init();
 
     // - Write this object out to a file
-    virtual void write(FILE * p_fout, LONG indentation=0) const;
+    virtual void write(FILE * pOutFile, LONG indentation=0) const;
 
 
     // - Add a subwaveform to the list of subwaveforms

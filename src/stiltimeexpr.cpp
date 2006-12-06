@@ -175,15 +175,15 @@ void STILTimeExpr::addNumber(const STILNumber & num)
 //!
 //!\brief  Output this TimeExpr to a file
 //!
-//!\param   p_fout       FILE * of output file
+//!\param   pOutFile       FILE * of output file
 //!
 //!\return  (void)
 //!
 //-----------------------------------------------------------------------------
-void STILTimeExpr::write(FILE* p_fout, LONG indentation) const
+void STILTimeExpr::write(FILE* pOutFile, LONG indentation) const
 {
   TRACEID("STILTimeExpr::write",SEV_4);
 
-  fprintf(p_fout," %s ",m_text.c_str() );
+  fprintf(pOutFile," %s ",m_text.c_str() );
 
 }
