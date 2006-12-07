@@ -1,11 +1,6 @@
-#TOP        = ../
-#SWIG       = $(TOP)/tools/preinst-swig
-#CXXRCS     = piosint.cpp
-#TARGET     = pios
 INTERFACE  = OSWpl.i
-LIBS       = -lm -lstil -L
 INCLUDES   = -I../../src
-
+LIBS       = -L../../lib -lstil
 
 all::
 	cd ../../src && gmake -f Makefile
@@ -14,8 +9,6 @@ all::
 	swig -perl5 -c++ $(INCLUDES)  $(INTERFACE) > swig.log 2>&1
 	g++ -c -fpic    OSWpl_wrap.cxx -I../../src -D_REENTRANT -D_GNU_SOURCE -DTHREADS_HAVE_PIDS -DDEBUGGING -fno-strict-aliasing -isystem /usr/local/include -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -I/usr/include/gdbm -I/usr/lib/perl5/5.8.0/i386-linux-thread-multi/CORE
 	g++ -shared    OSWpl_wrap.o    -o OSWpl.so
-	cp ../../src/libstil.so .
-	#g++ -shared    oswplhelper.o OSWpl_wrap.o ../../src/libstil.so -L/usr/lib/perl5/5.8.0/i386-linux-thread-multi/CORE -lperl -o OSWpl.so
-	g++ -shared    oswplhelper.o OSWpl_wrap.o libstil.so -L/usr/lib/perl5/5.8.0/i386-linux-thread-multi/CORE -lperl -o OSWpl.so
+	g++ -shared    oswplhelper.o OSWpl_wrap.o $(LIBS) -L/usr/lib/perl5/5.8.0/i386-linux-thread-multi/CORE -lperl -o OSWpl.so
 
 
