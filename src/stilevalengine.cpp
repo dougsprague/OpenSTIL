@@ -1,7 +1,3 @@
-/* $Revision$ */
-
-/* $Id$ */
-
 /*******************************************************************************
  * Copyright (c) 2006 International Business Machines Corporation
  * All rights reserved. This program and the accompanying materials
@@ -11,25 +7,6 @@
  *
  * Contributors:
  *    Douglas Sprague, Joel Wheeler - initial API and implementation
- *
- * Modification Log:
- *     $Log: stilevalengine.cpp,v $
- *     Revision 1.5  2006/05/16 18:27:50  joel1234567
- *     Replaced terminal error with warning on \l length mismatch
- *
- *     Revision 1.4  2006/04/28 05:24:56  dsprague
- *
- *     * Finish off support for backslash L functionality
- *
- *     Revision 1.3  2006/02/28 21:05:00  joel1234567
- *     Fixed problem evaluating signals arrays arranged in decreasing order
- *
- *     Revision 1.2  2006/02/22 21:55:54  joel1234567
- *     Fixed vector processing error
- *
- *     Revision 1.1.1.1  2006/01/10 18:53:40  joel1234567
- *     Initial checkin
- *
  *
  *****************************************************************************/
 

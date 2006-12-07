@@ -1,7 +1,3 @@
-/* $Revision$ */
-
-/* $Id$ */
-
 /*******************************************************************************
  * Copyright (c) 2006 International Business Machines Corporation
  * All rights reserved. This program and the accompanying materials
@@ -11,18 +7,6 @@
  *
  * Contributors:
  *    Douglas Sprague, Joel Wheeler - initial API and implementation
- *
- * Modification Log:
- *     $Log$
- *     Revision 1.3  2006/03/01 16:09:10  joel1234567
- *     Small fix to doxygen generated output formatting
- *
- *     Revision 1.2  2006/02/28 21:05:00  joel1234567
- *     Fixed problem evaluating signals arrays arranged in decreasing order
- *
- *     Revision 1.1.1.1  2006/01/10 18:53:41  joel1234567
- *     Initial checkin
- *
  *
  *****************************************************************************/
 

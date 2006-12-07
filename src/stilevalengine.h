@@ -1,7 +1,3 @@
-/* $Revision$ */
-
-/* $Id$ */
-
 /*******************************************************************************
  * Copyright (c) 2006 International Business Machines Corporation
  * All rights reserved. This program and the accompanying materials
@@ -11,15 +7,6 @@
  *
  * Contributors:
  *    Douglas Sprague, Joel Wheeler - initial API and implementation
- *
- * Modification Log:
- *     $Log: stilevalengine.h,v $
- *     Revision 1.2  2006/04/10 13:10:55  joel1234567
- *     Get currently loaded timing entity instead of just timing name
- *
- *     Revision 1.1.1.1  2006/01/10 18:53:40  joel1234567
- *     Initial checkin
- *
  *
  *****************************************************************************/
 

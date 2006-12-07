@@ -1,7 +1,3 @@
-/* $Revision$ */
-
-/* $Id$ */
-
 /*******************************************************************************
  * Copyright (c) 2006 International Business Machines Corporation
  * All rights reserved. This program and the accompanying materials
@@ -11,12 +7,6 @@
  *
  * Contributors:
  *    Douglas Sprague, Joel Wheeler - initial API and implementation
- *
- * Modification Log:
- *     $Log$
- *     Revision 1.1  2006/01/12 14:24:16  joel1234567
- *     Initial checkin
- *
  *
  *****************************************************************************/
 

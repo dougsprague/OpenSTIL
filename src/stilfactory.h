@@ -1,7 +1,3 @@
-/* $Revision$ */
-
-/* $Id$ */
-
 /*******************************************************************************
  * Copyright (c) 2006 International Business Machines Corporation
  * All rights reserved. This program and the accompanying materials
@@ -11,12 +7,6 @@
  *
  * Contributors:
  *    Douglas Sprague, Joel Wheeler - initial API and implementation
- *
- * Modification Log:
- *     $Log$
- *     Revision 1.1  2006/01/10 18:53:40  joel1234567
- *     Initial revision
- *
  *
  *****************************************************************************/
 
@@ -31,7 +21,7 @@
 //!
 //! This class can be used to create new stilentities and clone existing
 //!  entities as pointers. This can help to remove 'switch' statements where
-//!  objects are allocated (via 'new', based on STIL::Type) and can also help
+//!  objects are allocated (via 'new', based on STIL::Type) and could also help
 //!  to potentially remove some file dependencies in other files by keeping
 //!  all of the different include'd files isolated here in the factory's file
 //!  dependencies.

@@ -1,7 +1,3 @@
-/* $Revision$ */
-
-/* $Id$ */
-
 /*******************************************************************************
  * Copyright (c) 2006 International Business Machines Corporation
  * All rights reserved. This program and the accompanying materials
@@ -11,18 +7,6 @@
  *
  * Contributors:
  *    Douglas Sprague, Joel Wheeler - initial API and implementation
- *
- * Modification Log:
- *     $Log: stilsignalblock.cpp,v $
- *     Revision 1.3  2006/01/31 04:27:04  dsprague
- *     Update support for Hex pattern data
- *
- *     Revision 1.2  2006/01/30 19:25:30  dsprague
- *     Partial fix for Hex pattern data support ... more coming
- *
- *     Revision 1.1.1.1  2006/01/10 18:53:40  joel1234567
- *     Initial checkin
- *
  *
  *****************************************************************************/
 

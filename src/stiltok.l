@@ -1,7 +1,3 @@
-/* $Revision$ */
-
-/* $Id$ */
-
 /*******************************************************************************
  * Copyright (c) 2006 International Business Machines Corporation
  * All rights reserved. This program and the accompanying materials
@@ -11,22 +7,6 @@
  *
  * Contributors:
  *    Douglas Sprague, Joel Wheeler - initial API and implementation
- *
- * Modification Log:
- *     $Log$
- *     Revision 1.4  2006/02/28 21:05:36  joel1234567
- *     Added stub for \j
- *
- *     Revision 1.3  2006/01/24 19:27:11  dsprague
- *
- *     * Updates for building on RHEL4 & Ubuntu
- *
- *     Revision 1.2  2006/01/18 19:58:12  joel1234567
- *     Fixed include file path & line comments issues
- *
- *     Revision 1.1.1.1  2006/01/10 18:53:41  joel1234567
- *     Initial checkin
- *
  *
  *****************************************************************************/
 

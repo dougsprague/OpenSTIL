@@ -1,7 +1,3 @@
-/* $Revision$ */
-
-/* $Id$ */
-
 /*******************************************************************************
  * Copyright (c) 2006 International Business Machines Corporation
  * All rights reserved. This program and the accompanying materials
@@ -11,18 +7,6 @@
  *
  * Contributors:
  *    Douglas Sprague, Joel Wheeler - initial API and implementation
- *
- * Modification Log:
- *     $Log$
- *     Revision 1.3  2006/04/10 13:09:14  joel1234567
- *     Removed duplicate m_filename variable
- *
- *     Revision 1.2  2006/02/02 01:45:58  dsprague
- *     Fix segmentation faults related to no PatternExec in the STIL stream
- *
- *     Revision 1.1.1.1  2006/01/10 18:53:39  joel1234567
- *     Initial checkin
- *
  *
  *****************************************************************************/
 
