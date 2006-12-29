@@ -3,7 +3,7 @@ INCLUDES   = -I../../src
 LIBS       = -L../../lib -lstil
 
 all::
-	cd ../../src && gmake -f Makefile
+	cd ../../src && make -f Makefile
 	rm -f oswplhelper.o; g++ -shared -fPIC -c oswplhelper.cpp -I../../src -o oswplhelper.o
 	# Results of swig are saved in swig.log
 	swig -perl5 -c++ $(INCLUDES)  $(INTERFACE) > swig.log 2>&1
