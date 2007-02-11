@@ -14,14 +14,14 @@
 # Test that the sample OpenSTIL apps were correctly built
 ############################################################################
 
-export LD_LIBRARY_PATH=./
+export LD_LIBRARY_PATH=../lib/
 
 echo "Running stilverify..."
-./stilverify -I../testcases/samples/simple.stil
+../bin/stilverify -I../testcases/samples/simple.stil
 
 echo ""
 echo "Running stileval"
-./stileval   -I../testcases/samples/simple.stil
+../bin/stileval   -I../testcases/samples/simple.stil
 
 exit
 
