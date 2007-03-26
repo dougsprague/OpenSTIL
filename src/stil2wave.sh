@@ -3,8 +3,12 @@
 # Syntax:
 #  stil2wave.sh <STIL Filename>
 
+# Use deafults for STILROOT, GTKWAVEROOT unless explicitly set in user's env.
+STILROOT=${STILROOT:-"/local/stil/trunk"}
+GTKWAVEROOT=${GTKWAVEROOT:-"/usr/local/bin"}
+
 # Temporarily hardcode path to stil2wave and gtkwave:
-export PATH=$PATH:/local/stil/openstil/src:/local/downloads/gtkwave-1.3.24/bin/
+export PATH=$PATH:$STILROOT/src:$STILROOT/bin:$GTKWAVEROOT
 
 STILFILE=$1
 if [[ -z $STILFILE ]]; then

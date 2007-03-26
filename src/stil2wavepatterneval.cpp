@@ -16,10 +16,10 @@ void STIL2WAVEPatternEval::init()
 {
   TRACEID(" STIL2WAVEPatternEval::init",SEV_2);
 
-  // only handle the 0th pattern environment- ignore the rest...
+  // Only handle the 0th pattern environment- ignore the rest...
   if (getEnvIdx() == 0) {
 
-    // doesnt handle .gz files currently (just need to check for .gz extension, then use:
+    // Doesnt handle .gz files currently (just need to check for .gz extension, then use:
     //cmd = "gunzip -c " + getSTIL()->getFileName() + " | wc -l";
     string cmd;
     cmd = "wc -l " + getSTIL()->getFileName();
@@ -30,9 +30,19 @@ void STIL2WAVEPatternEval::init()
     pclose(pipe);
 
 
-    // Save ptr to timing (for Period)
-    saveTiming();
-    m_currTime = 0;
+    // Save ptr to timing (to get the Period for each WFT)
+    m_pTiming = getCurrEvalEngine()->getLoadedTiming();
+    if (m_pTiming == NULL) {
+      MSG(SEV_T,("Error locating Timing block."));
+    }
+
+    m_numSigs = getSTIL()->getSignals()->getCount();
+    m_wfcBuff.resize(m_numSigs, '?');
+    m_wfcs = "";
+
+    m_firstVec = true;
+    m_validSignals.init();
+    m_cycT0 = 0;
     m_conditionVec = false;
     m_shiftVec = false;
     m_totalShiftCnt = 0;
@@ -40,12 +50,12 @@ void STIL2WAVEPatternEval::init()
     m_shiftBlockNum = 0;
     m_period = -1;
 
-    // Output all of the signals
+    // Output all of the signal mappings, and buffer them
     genSigs();
 
   }
   else {
-    MSG(SEV_I,("STIL2WAVE only handles one pattern environment. Multiple environments are found. Only the first will be used."));
+    MSG(SEV_W,("STIL2WAVE only handles one Pattern environment. Multiple environments are found. Only the first will be used."));
   }
 }
 
@@ -62,18 +72,9 @@ void STIL2WAVEPatternEval::genSigs()
 {
   TRACEID(" STIL2WAVEPatternEval::genSigs",SEV_2);
 
-  const STILSignals * pSig = getSTIL()->getSignals();
-  m_numSigs = pSig->getCount();
-  m_currPinEdge.resize(m_numSigs, 0);
-  m_pinEvents.resize(m_numSigs, NULL);
-  m_wfcs.resize(m_numSigs, '-');
-  m_buffwfcs.resize(m_numSigs, '-');
+  m_stilsig2vcdsig.resize(m_numSigs, "");
 
-  // Output all of the signals
-  //for (long p = 0; p < m_numSigs; ++p) {
-  //  m_currPinEdge[p] = 0; // 0 means no data (edges start @ 1)
-  //}
-
+  // Output VCD header information
   cerr << "$date" << endl;
   cerr << "  Jan 27, 2006 12:00:00" << endl;
   cerr << "$end" << endl << endl;
@@ -86,6 +87,7 @@ void STIL2WAVEPatternEval::genSigs()
   cerr << "$scope module signals $end" << endl;
 
 
+  const STILSignals * pSig = getSTIL()->getSignals();
   STILSignalBlock::ConstIterator sigsIter;
   sigsIter = pSig->constIterator();
 
@@ -93,13 +95,39 @@ void STIL2WAVEPatternEval::genSigs()
   while (sigsIter.isValid()) {
     if ((*sigsIter).getType() == STIL::Signal)
     {
-      // chars 33->126 are allowable (I think)
-      // for now, just allow 1 char for name. But if # sigs > (126-33), then
-      //  I can move to 2 chars or 3 chars, etc... For now, just use 1 char.
-      // *Need to handle arrays too...
-      cerr << "$var wire      1 " << (char)c << " "
-            << (*sigsIter).getName().c_str() << "  $end" << endl;
-      ++c;
+      // chars 33->126 are allowable VCD caharacters (I think)
+      // For now, just map the STIL signal to a VCD signal "name" which
+      //  contains only a single character.
+      // Multi-character VCD mapped signal names are allowable, but I will not
+      //  implement them here (yet), for the sake of simplicity getting started.
+      // But it wouldn't take much to add support for longer mapped signal names.
+      // So- if (#sigs > (126-33)), then someone needs to do a little implementin'...
+      const STILSignal & signal((const STILSignal&)(*sigsIter));
+      if (signal.getFirstIndex() == -1) { // this is not a signal array
+        cerr << "$var wire      1 " << (char)c << " ";
+        cerr << signal.getName().c_str() << "  $end" << endl;
+        m_stilsig2vcdsig[signal.getID()] = (char)c; // save the mapping
+        ++c;
+      }
+      else { // this is an indexed array of signals
+        for (LONG i = signal.getFirstIndex();
+             i <= signal.getLastIndex();
+             ++i) // assumes an incrementing array, like A[1..3]. Will not work for A[3..1]
+        {
+          cerr << "$var wire      1 " << (char)c << " ";
+          // GTKwave doesn't present let me view the signals if they are grouped
+          //  as an array. Maybe I am outputting some illegal VCD here, or
+          //  maybe there is a special tag needed for arrays? I'm not much
+          //  of a VCD guru...
+          //cerr << (*sigsIter).getName().c_str() << "[" << i << "]"
+          //     << "  $end" << endl;
+          // Instead of giving the name with brackets, put in a "__"
+          cerr << (*sigsIter).getName().c_str() << "__" << i
+               << "  $end" << endl;
+          m_stilsig2vcdsig[signal.getID() + (i-signal.getFirstIndex())] = (char)c; // save the mapping
+          ++c;
+        }
+      }
       if (c >= 127) { MSG(SEV_T,("out of characters for signals")); } //stubbed for now
     }
 
@@ -109,27 +137,6 @@ void STIL2WAVEPatternEval::genSigs()
 
   cerr << "$enddefinitions $end" << endl;
   cerr << "$dumpvars" << endl;
-
-}
-
-//--------------------------------------------------------------------------
-//!
-//!\brief
-//!
-//!\param
-//!
-//!\return
-//!
-//--------------------------------------------------------------------------
-void STIL2WAVEPatternEval::saveTiming()
-{
-  TRACEID(" STIL2WAVEPatternEval::saveTiming",SEV_2);
-
-  m_pTiming = getCurrEvalEngine()->getLoadedTiming();
-
-  if (m_pTiming == NULL) {
-    MSG(SEV_T,("Error locating Timing block."));
-  }
 
 }
 
@@ -234,10 +241,8 @@ void STIL2WAVEPatternEval::processVectorBlock(const STILVectorBlock* pVec)
   // only handle the 0th pattern environment- ignore the rest...
   if (getEnvIdx() > 0)  return;
 
-  m_explicit.clear();
-  m_explicit.resize(m_numSigs, false);
-
-
+  // If its a shift block, output someinfo so the user can see how the processing
+  // is goind. May be obnoxious for really large shift blocks...
   if (m_shiftVec) {
     MSG(NOID,("shift[%d]: %d/%d", m_shiftBlockNum, m_currShiftCnt, m_totalShiftCnt ));
     ++m_currShiftCnt;
@@ -247,9 +252,11 @@ void STIL2WAVEPatternEval::processVectorBlock(const STILVectorBlock* pVec)
 
 }
 
+
+
 //--------------------------------------------------------------------------
 //!
-//!\brief
+//!\brief   Convert all buffered WFC data into VCD data
 //!
 //!\param
 //!
@@ -261,157 +268,99 @@ void STIL2WAVEPatternEval::processVectorBlockEnd(const STILVectorBlock* pVec)
 
   TRACEID("STIL2WAVEPatternEval::processVectorBlockEnd",SEV_2);
 
-  //**There's still a lot of debug messages in here...
-
   // only handle the 0th pattern environment- ignore the rest...
   if (getEnvIdx() > 0)  return;
 
-  const STILSignals * pSig = getSTIL()->getSignals();
-  STILSignals::ConstIterator sigIter = pSig->constIterator();
-  // should only need to do this once and save it as private member.
-  // for now, I'm doing it every time...
-  STILSigRefExpr sigref;
-  sigref.addId((*sigIter).getName());
-  sigIter++;
-  while (sigIter.isValid()) {
-    sigref.addOp(STILSigRefExpr::Plus);
-    sigref.addId((*sigIter).getName());
-    sigIter++;
+  // If this is the first vector that is processed, generate the list of valid
+  //  signals for this pattern, and generate a sigref expr which corresponds to
+  //  those signals.
+  if (m_firstVec) {
+    genValidSignalSigRef();
+    m_firstVec = false;
   }
 
-  //MSG(SEV_I,("sigref=%s", sigref.getText().c_str() ));
-  const STILSignalList * sigList = getCurrEvalEngine()->evalSigRefExpr(sigref);
+  // convert buffered WFC's into complete WFC string
+  genWFCS();
 
+  // convert buffered data into complete list of sigs & events
+  const STILSignalList      * pSigList;   // ptr to the returned list of signals
+  LONG sigCnt;                            // # signals in the signal list
+  const STILVectorEventList * pVEL;       // ptr to list of vec events
+  STILEvent                   genEvent;   // vectoreventlist event (waveform edge @ time)
 
+  // maps each time in the current cycle to a VCD string of events for that time
+  std::map<LONG, sstring> m_wfevents;
+
+  // Get a pointer to the list of signals for the sigrefexpr in the loaded envaluator
+  pSigList = getCurrEvalEngine()->evalSigRefExpr(m_validSignals);
+
+  // Get a pointer to the list of vector events
+  STILWFCS wfcsObj;
   STILWFCSItem wfcsItem;
-  sstring wfcsStr("");
-  for (LONG pinid = 0; pinid < m_numSigs; ++pinid) {
-    // if explicitly assigned WFC in this vector, use the assigned value during
-    //  evaluation.
-    if (m_explicit[pinid]) { wfcsStr += m_wfcs[pinid]; }
-    // Otherwise use the buffered WFC
-    else { wfcsStr += m_buffwfcs[pinid]; }
-  }
-  wfcsItem.setValue(wfcsStr);
-  STILWFCS wfcsobj;
-  wfcsobj.addWFCSItem(wfcsItem);
-  const STILVectorEventList * eventlist =
-                          getCurrEvalEngine()->evalWFCS(wfcsobj,(*sigList));
+  wfcsItem.setValue(m_wfcs);
+  wfcsObj.addWFCSItem(wfcsItem);
+  pVEL = getCurrEvalEngine()->evalWFCS(wfcsObj, *pSigList);
 
-
-  for (LONG pinid = 0; pinid < m_wfcs.size(); ++pinid) {
-    m_currPinEdge[pinid] = 1; // first edge is 1
-    if (m_pinEvents[pinid] == NULL) {
-      m_pinEvents[pinid] = new STILVectorEvent((*eventlist)[pinid]);
-    } else {
-      m_pinEvents[pinid] = &((*eventlist)[pinid]);
-    }
-    // Need to buffer the evlauated result- otherwise we end up buffering '#' chars in m_wfcs
-    //MSG(SEV_I,("WFC=%c", ((*eventlist)[pinid]).getWFC() ));
-    // Here we save the WFC from the eventlist, not the assigned WFC. For example,
-    //  the last WFC for a signal might have been a '#', but in the eventlist
-    //  it will have been resolved to it's assigned parameter state.
-    m_buffwfcs[pinid] = ((*eventlist)[pinid]).getWFC();
+  // Verify the eval was successful
+  if (pVEL->getCount() != pSigList->getCount()) {
+    MSG(SEV_E,("Number of evaluated signals does not match the number of WFC's"));
+    return;
   }
 
-  bool done = false;
-  double minTime = 0.0;
-  while (!done) {
-    done = true;
 
-    bool firstIter = true;
-    // go thru pins, find lowest timing edge
-    for (long p = 0; p < m_currPinEdge.size(); ++p) {
-      if (m_currPinEdge[p] > (m_pinEvents[p])->getCount())
-      { /* ignore it's time */ }
-      else if (m_currPinEdge[p] == 0)
-      { /* ignore it's time */
-        cout << "No data for pin " << p << endl;
+  sstring vcdSigName;
+  sstring vcdEvent;
+  LONG    vcdTime;
+  // For the number of signals in the signalist
+  for (LONG i=0; i<pSigList->getCount(); i++) {
+
+    // Get the mapped VCD signal name
+    vcdSigName = m_stilsig2vcdsig[(*pSigList)[i].getID()];
+
+    // For each of the events defined for a WFC:
+    LONG numEvents = (*pVEL)[i].getCount();
+    const STILVectorEvent * pVecEvent = &((*pVEL)[i]);
+    LONG firstEvent = 1;
+    // If its a Condition block, just process the last event specified in the
+    // waveform, as a pre-conditioning of the next vector
+    if (m_conditionVec) { firstEvent = numEvents; }
+    for (LONG numEvent=firstEvent; numEvent <= numEvents; ++numEvent)  {
+
+      // Get the first waveform edge event
+      genEvent = pVecEvent->getEvent(numEvent);
+
+      vcdEvent = mapEvent2Char(genEvent);
+
+      // Get the time for the waveform edge event
+      if (!m_conditionVec) {
+        vcdTime = m_cycT0 +
+                  atoi(pVecEvent->getTime(numEvent).eval().getText().c_str());
+      } else {
+        // Dont offset the cycle time if we're just processing a Condition
+        vcdTime = m_cycT0;
       }
-      else {
-        //cout << "pin=" << p << ", edge=" << m_currPinEdge[p]
-        //     << ", time="
-        //     << (m_pinEvents[p])->getTime(m_currPinEdge[p]).eval().asDouble()
-        //     << endl;
 
-        // if the first iteration thru loop, seed minTime with next available timing edge
-        if (firstIter) {
-          minTime = (m_pinEvents[p])->getTime(m_currPinEdge[p]).eval().asDouble();
-          //cout << "  !new min time(a)=" << minTime << endl;
-          firstIter = false;
-        }
-        // if not first iteration thru, find min time of next available edges
-        else {
-          minTime = min(minTime, (m_pinEvents[p])->getTime(m_currPinEdge[p]).eval().asDouble());
-          //cout << "  !new min time(b)=" << minTime << endl;
-        }
-      }
-    }
+      m_wfevents[vcdTime] += (vcdEvent + vcdSigName + "\n");
 
-    // output all pins at that lowest edge:
-    //cout << "Time = " << minTime << endl;
-    //cout << "Time = " << currTime + (long)(minTime * 1000000000) << endl;
-    //if (currTime > 0) {
-    // hardcoding nano units here
-    if ((m_currTime + (long)(minTime * 1000000000)) > 0) {
-      if (!m_conditionVec) cerr << "#" << m_currTime + (long)(minTime * 1000000000) << endl;
-    }
-
-    for (long p = 0; p < m_currPinEdge.size(); ++p) {
-      if (m_currPinEdge[p] == 0) { /* no data- ignore this pin */ }
-      else if (m_currPinEdge[p] > (m_pinEvents[p])->getCount()) { // output the last time again
-        // Get the event for this signal
-        STILEvent genEvent = (m_pinEvents[p])->getEvent(m_currPinEdge[p]-1);
-        //cout << "(REP)pin=" << p << ","
-        //     << stilEventMapToChar(genEvent) << "@"
-        //     << (m_pinEvents[p])->getTime(m_currPinEdge[p]-1).eval().getText().c_str() << endl;
-
-        outputEvent(genEvent, p+33); //chars start at ASCII 33
-
-      }
-      else
-      {
-        // Get the event for this signal
-        STILEvent genEvent = (m_pinEvents[p])->getEvent(m_currPinEdge[p]);
-        //cout << "(NEW)pin=" << p << ","
-        //     << stilEventMapToChar(genEvent) << "@"
-        //     << (m_pinEvents[p])->getTime(m_currPinEdge[p]).eval().getText().c_str() << endl;
-
-        outputEvent(genEvent, p+33); //chars start at ASCII 33
-
-        // if time was the same, advance to the next edge. if it wasnt the same,
-        //  we can assume that the pins edge is in the future, so we dont advance
-        //  it yet.
-        // problematic to compare doubles here...
-        // for now i just multiply by a "nano" factor (yuck...)
-        // The best way to do this would be to save the STILNumber value instead
-        //  of the 'asDouble' value, and then use STILNumber::operator== instead.
-        //if ((m_pinEvents[p])->getTime(m_currPinEdge[p]).eval().asDouble() == minTime)
-        long v1 = (long)((m_pinEvents[p])->getTime(m_currPinEdge[p]).eval().asDouble() * 1000000000);
-        long v2 = (long)(minTime * 1000000000);
-        if (v1 == v2)
-        {
-          //cout << "match," << v1 << "==" << v2 << endl;
-          ++m_currPinEdge[p];
-          //done = false;
-        }
-        //else {
-        //  cout << "NO match," << v1 << "!=" << v2 << endl;
-        //}
-      }
-    }
-
-    // iterate thru all, see if there are any more edges to process
-    for (long p = 0; p < m_currPinEdge.size(); ++p) {
-      if (m_currPinEdge[p] <= (m_pinEvents[p])->getCount()) {
-        done = false;
-        break;
-      }
     }
 
   }
 
-  if (!m_conditionVec) m_currTime += m_period;
+
+  // Iterate through each of the times in the hash, and output the string
+  //  of events for that time
+  for (std::map<LONG, sstring>::const_iterator eventsIter = m_wfevents.begin();
+       eventsIter != m_wfevents.end();
+       ++eventsIter)
+  {
+    cerr << "#" << (*eventsIter).first << endl  // print the time
+         << (*eventsIter).second;                 // print the signals & events
+  }
+
+  m_wfevents.clear();
+
+  // Dont advance the cycle time if we're just processing a Condition
+  if (!m_conditionVec) m_cycT0 += m_period;
 
 }
 
@@ -432,7 +381,6 @@ void STIL2WAVEPatternEval::processCondition(const STILCondition* pCond)
   if (getEnvIdx() > 0)  return;
 
   m_conditionVec = true;
-  MSG(SEV_I,("Processing condition"));
 
   processVectorBlock((STILVectorBlock*)pCond);
 
@@ -456,12 +404,7 @@ void STIL2WAVEPatternEval::processConditionEnd(const STILCondition* pCond)
 
   processVectorBlockEnd((STILVectorBlock*)pCond);
   m_conditionVec = false;
-  MSG(SEV_I,("Processing condition end"));
 
-  //// copy all specified states into the buffer
-  //for (LONG pinid = 0; pinid < m_numSigs; ++pinid) {
-  //  if (m_explicit[pinid]) { m_buffwfcs[pinid] = m_wfcs[pinid]; }
-  //}
 }
 
 //--------------------------------------------------------------------------
@@ -475,31 +418,46 @@ void STIL2WAVEPatternEval::processConditionEnd(const STILCondition* pCond)
 //--------------------------------------------------------------------------
 void STIL2WAVEPatternEval::processVectorItem(const STILVectorItem* pVecItem)
 {
+
+  // this buffers the WFC data
+
   TRACEID("STIL2WAVEPatternEval::processVectorItem",SEV_2);
 
   // only handle the 0th pattern environment- ignore the rest...
   if (getEnvIdx() > 0)  return;
 
-  const STILSignalList      * sigList;   // ptr to the returned list of signals
-  sstring wfcs;
-  LONG sigCnt;                           // # signals in the signal list
+  const STILSignalList      * pSigList;   // ptr to the returned list of signals
+  LONG sigCnt;                            // # signals in the signal list
+  const STILVectorEventList * pVEL;       // ptr to list of vec events
+  STILEvent                   genEvent;   // vectoreventlist event (waveform edge @ time)
 
   // Get a pointer to the list of signals for the sigrefexpr in the loaded envaluator
-  sigList = getCurrEvalEngine()->evalSigRefExpr(*(pVecItem->getSigRefExpr()));
+  pSigList = getCurrEvalEngine()->evalSigRefExpr(*(pVecItem->getSigRefExpr()));
 
-  // Get this vector's WFCS data
-  wfcs = pVecItem->getWFCS()->expand();
+  // Get a pointer to the list of vector events
+  // This would be a perfect candidate for my new resolveWFCS function:
+  // I don't need a VectorEventList at this point- just a list of resolved WFC's.
+  // Currently, however, I can only get that with a call to evalWFCS, which
+  //  generates the full vectoreventlist along with corresponding WFC's.
+  pVEL = getCurrEvalEngine()->evalWFCS(*pVecItem->getWFCS(), *pSigList);
 
   // How many signals are there on the siglist
-  sigCnt = sigList->getCount();
+  sigCnt = pSigList->getCount();
 
-  // For all pins in the current vectoritem
+  // Verify the eval was successful
+  if (pVEL->getCount() != pSigList->getCount()) {
+    MSG(SEV_E,("Number of evaluated signals does not match the number of WFC's"));
+    return;
+  }
+
+
+  sstring vcdSigName;
+  sstring vcdEvent;
+  LONG    vcdTime;
+  // For the number of signals in the signalist
   for (LONG i=0; i<sigCnt; i++) {
-    long pinid = (*sigList)[i].getID();
-    // save the WFC in the array of per-pin WFC data
-    m_wfcs[pinid] = wfcs[i];
-    // set flag saying that WFC was specified for this pin during this cycle
-    m_explicit[pinid] = true;
+    // Buffer the resolved WFC
+    m_wfcBuff[(*pSigList)[i].getID()] = ((*pVEL)[i]).getWFC();
   }
 
 }
@@ -536,7 +494,7 @@ void STIL2WAVEPatternEval::processWaveformTableRef(const sstring & ref)
       // get the wft's period
       m_period = atoi(((const STILWaveformTable&)(*timIter)).getPeriod().eval().getText().c_str());
       if (lastPeriod != m_period) { // only output if period changes
-        MSG(SEV_I,("Period=%d ns, WaveformTable=%s", m_period, ref.c_str())); // always assume 'ns' units for now
+        MSG(SEV_I,("Period=%d, WaveformTable=%s", m_period, ref.c_str())); // always assume 'ns' units for now
       }
     }
 
@@ -559,34 +517,98 @@ void STIL2WAVEPatternEval::processWaveformTableRef(const sstring & ref)
 //!\return
 //!
 //--------------------------------------------------------------------------
-void  STIL2WAVEPatternEval::outputEvent(const STILEvent & genEvent, char vcdId)
+sstring  STIL2WAVEPatternEval::mapEvent2Char(const STILEvent & genEvent)
 {
   TRACEID(" STIL2WAVEPatternEval::outputEvent",SEV_2);
 
-  // only handle the 0th pattern environment- ignore the rest...
-  if (getEnvIdx() > 0)  return;
-
-   switch (genEvent) {
+  switch (genEvent) {
     case ForceDown:
     case CompareLow:
-      if (!m_conditionVec) cerr << "0" << vcdId << endl;
+    case CompareLowWindow:
+      //if (!m_conditionVec)
+        return "0";
       break;
 
     case ForceUp:
     case CompareHigh:
-      if (!m_conditionVec) cerr << "1" << vcdId << endl;
+    case CompareHighWindow:
+      //if (!m_conditionVec)
+        return "1";
       break;
 
     case ForceOff:
-      if (!m_conditionVec) cerr << "z" << vcdId << endl;
+      //if (!m_conditionVec)
+        return "z";
       break;
 
     case CompareUnknown:
-      if (!m_conditionVec) cerr << "x" << vcdId << endl;
+      //if (!m_conditionVec)
+        return "x";
       break;
 
-    default : cout << "unknown value" << endl;
-              break;
+    default :
+      MSG(SEV_E,("unknown value '%c'", stilEventMapToChar(genEvent) ));
+      break;
+  }
+
+}
+
+//--------------------------------------------------------------------------
+//!
+//!\brief
+//!
+//!\param
+//!
+//!\return
+//!
+//--------------------------------------------------------------------------
+void STIL2WAVEPatternEval::genValidSignalSigRef()
+{
+
+  TRACEID("STIL2WAVEPatternEval::genValidSignalSigRef",SEV_2);
+
+  // I could also use this function in place of genSigs. Currently, genSigs
+  // will create a Signal in the VCD for every signal, even if it is unused.
+  // Not sure which is better- only put used signals in VCD, or all signals?
+
+  const STILSignals * pSigs = getSTIL()->getSignals();
+  STILSignalBlock::ConstIterator sigsIter;
+  sigsIter = pSigs->constIterator();
+
+  int c = 33;
+  while (sigsIter.isValid()) {
+    const STILSignal & signal((const STILSignal&)(*sigsIter));
+    if ( (signal.getType() == STIL::Signal) && (m_wfcBuff[signal.getID()] != '?') )
+    {
+      const STILSignal & signal((const STILSignal&)(*sigsIter));
+      if (m_validSignals.getText().size()) { m_validSignals.addOp(STILSigRefExpr::Plus); }
+      // Verify that this is working with arrays of signals
+      m_validSignals.addId(signal.getName(), signal.getFirstIndex(), signal.getLastIndex());
+    }
+
+    sigsIter++;   // iterate to next STIL block entry
+  }
+
+}
+
+//--------------------------------------------------------------------------
+//!
+//!\brief
+//!
+//!\param
+//!
+//!\return
+//!
+//--------------------------------------------------------------------------
+void STIL2WAVEPatternEval::genWFCS()
+{
+
+  TRACEID("STIL2WAVEPatternEval::genWFCS",SEV_2);
+
+  m_wfcs = m_wfcBuff;
+  LONG i;
+  while ((i = m_wfcs.find('?')) > -1) {
+    m_wfcs.erase(i,1); // remove any unused signals (?'s)
   }
 
 }

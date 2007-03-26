@@ -130,6 +130,15 @@ class STILEvalEngine  {
                                        const STILSignalList &,
                                        bool no_audits = false);
 
+////////////// new:
+  //make const:
+  sstring & resolveWFCS(const STILWFCS &,
+                        const STILSignalList &);
+
+  const STILVectorEventList * evalResolvedWFCS(sstring &,
+                                          const STILSignalList &);
+/////////////// end new
+
   // - Locate a procedure being called & setup the EE for processing it
   const STILProcedure *       callProcedure(const STILCall &);
 
@@ -199,7 +208,7 @@ class STILEvalEngine  {
   // - Restore to the most recently saved Waveform table
   void restoreWaveformTable();
 
-  // - Return an index into the symbol table stack for a sstring symbol ref
+  // - Return an index into the symbol table stack for a string symbol ref
   LONG getSymtabStackIdx(const sstring &) const;
 
 

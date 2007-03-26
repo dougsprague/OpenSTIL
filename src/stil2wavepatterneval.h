@@ -2,8 +2,10 @@
 #define STIL2WAVEPATTERNEVAL_H
 
 #include <vector>
+#include <map>
 
 #include "stilpatterneval.h"
+#include "stilsigrefexpr.h"
 
 //---------------------------------------------------------------------------
 //!\brief Pattern processing implementation specific to the stil2wave application.
@@ -37,26 +39,56 @@ class STIL2WAVEPatternEval : public STILPatternEval
 
   private:
 
+    /////////////////////////////////////////////////////////////////
+    // private member funcs:
+
+    // Process "generic" vector block data (conditions, vectors, etc)
     void processVectorBlock(const STILVectorBlock*);
     void processVectorBlockEnd(const STILVectorBlock*);
 
-    void genSigs();     // generate VCD signal names/mappings
-    void saveTiming();  // save ptr to timing block so we can determine current waveformtable cycle time
-    void outputEvent(const STILEvent & genEvent, char vcdId); // output a vector event on a given pin
+    // generate VCD signal names/mappings
+    void genSigs();
 
-    LONG m_numSigs;     // total # signals
-    std::vector<long> m_currPinEdge;                 // current timing edge being processed into VCD
-    std::vector<const STILVectorEvent*> m_pinEvents; // array of pin vectorevents (all events at all times for a given pin during a single cycle)
-    sstring  m_wfcs;    // Latest WFCs (a string == #pins)
-    sstring  m_buffwfcs;// Last (buffered) WFC
-    std::vector<bool> m_explicit; // Boolean flags specifying whether or not a given pin was explicitly assigned a WFC in the current vector
+    // Map a STIL event to a VCD event
+    sstring  mapEvent2Char(const STILEvent & genEvent);
 
-    //long currTime = 0;
-    LONG m_currTime; // current time marker
-    LONG m_period; // = 100; // hardcode for now... period unit is hardcoded to ns (not ps)
-    const STILTiming * m_pTiming;
-    bool m_conditionVec; // = false;
-    bool m_shiftVec; // = false;
+    // A SigRefExpr representing the list of signals that may have WFC data
+    void genValidSignalSigRef();
+
+    // Convert the buffered WFC data into WFCS (excludes any Signals that may not
+    //  have Pattern data)
+    void genWFCS();
+
+    /////////////////////////////////////////////////////////////////
+    // private data:
+
+    // maps int STIL sig id to VCD character id
+    std::vector<sstring> m_stilsig2vcdsig;
+
+    // flag: is this the first vector we have processed?
+    // (for determing the list of signals that may be used in the Pattern block)
+    bool m_firstVec;
+
+    // Buffer of WFC's per pin
+    sstring m_wfcBuff;
+
+    // Similar to m_wfcBuff, but with unused signals removed
+    sstring m_wfcs;
+
+    // A SigRefExpr containing all signals that may be used in this Pattern
+    // (determined by the first vector block statement)
+    STILSigRefExpr m_validSignals;
+
+
+    LONG m_numSigs; // total # signals in Signals block
+
+    LONG m_cycT0;   // time at the beginning of the current cycle
+    LONG m_period;  // period of the cycle (specified in the waveformtable)
+    const STILTiming * m_pTiming; // Ptr to the timing block
+    bool m_conditionVec; // true if current vector block is a condition
+    bool m_shiftVec;     // true if in a shift block
+
+    // Some stat info for output
     LONG m_totalShiftCnt;
     LONG m_currShiftCnt;
     LONG m_shiftBlockNum;

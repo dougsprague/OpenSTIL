@@ -87,8 +87,13 @@ else
     CXXFLAGS:=$(CXXFLAGS) -pg
     LDFLAGS:=$(LDFLAGS) -pg
   else
-    CXXFLAGS:=$(CXXFLAGS) -g
-    LDFLAGS:=$(LDFLAGS) -g
+    # Turn on optimization and preserve debug info here. OK for Linux...
+    # Maybe need to remove -O2 for AIX.
+    # The default build mode SHOULD be -O, and not -g, making it easy for users
+    #  to build as optimized (without setting OPT=TRUE) and not as easy for
+    #  developers...
+    CXXFLAGS:=$(CXXFLAGS) -g -O2
+    LDFLAGS:=$(LDFLAGS) -g -O2
   endif
 endif
 
@@ -101,6 +106,8 @@ all:\
 	$(BIN)/stilverify \
 	$(BIN)/stileval \
 	$(BIN)/stil2wave
+
+#	$(BIN)/stilbench \
 
 # Default rule for generating .o files in the obj dir:
 $(OBJ)/%.o	: %.cpp
@@ -218,6 +225,11 @@ $(BIN)/stileval: \
 	  $(LIB)/libstil.$(LIBEXT)
 	$(CXX) $(LDFLAGS) $(OBJ)/stileval.o -L$(LIB) -lstil -o $(BIN)/stileval
 
+#$(BIN)/stilbench: \
+#	  $(OBJ)/stilbench.o \
+#	  $(LIB)/libstil.$(LIBEXT)
+#	$(CXX) $(LDFLAGS) $(OBJ)/stilbench.o -L$(LIB) -lstil -o $(BIN)/stilbench
+
 $(BIN)/stil2wave: \
 	  $(OBJ)/stil2wave.o \
 	  $(OBJ)/stil2wavepatterneval.o \
@@ -256,7 +268,7 @@ clean:
 	rm -f *gmr.tab.* stilgmr.tab.*
 	rm -f stil.deps
 	# Files from before seperate lib/bin/obj dirs:
-	rm -f *.o libstil.$(LIBEXT) stileval stil2wave stilverify
+	rm -f *.o libstil.$(LIBEXT) stileval stilbench stil2wave stilverify
 
 test:
 	./stiltest.sh

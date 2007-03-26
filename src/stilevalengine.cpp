@@ -2705,3 +2705,32 @@ LONG STILEvalEngine::clockType(LONG idx)  {
 
 }
 
+//------------------------------------------------------------------------
+sstring & STILEvalEngine::resolveWFCS(const STILWFCS & wfcsObj,
+                                      const STILSignalList & siglist)
+{
+  TRACEID("STILEvalEngine::resolveWFCS",SEV_4);
+
+ // presumably, this function would be able to operate independently of whether
+ // or not a waveformtable was ever loaded, since no WFC->waveform translation
+ // is ever performed.
+
+  static sstring resolvedStr = "";
+  resolvedStr.clear();
+
+
+  return resolvedStr;
+
+}
+
+//------------------------------------------------------------------------
+const STILVectorEventList * STILEvalEngine::evalResolvedWFCS(sstring & wfcstr,
+                                              const STILSignalList & siglist)
+{
+  TRACEID("STILEvalEngine::evalResolvedWFCS",SEV_4);
+
+  // stubbed
+
+}
+
+

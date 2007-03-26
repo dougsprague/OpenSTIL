@@ -2503,7 +2503,7 @@ pattern_stmt          : label
 
 pat_stmt              : waveform_table_kwd wft _STIL_SEMI
                         {
-                          p_patternblock->addWaveformTable($2, curr_label, stil_yylineno);
+                          p_patternblock->addWaveformTable($2, curr_label, stil_yylineno, stilgmr_curr_filename());
                         }
                       | _STIL_Loop integer
                         {

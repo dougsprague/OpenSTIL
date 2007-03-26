@@ -511,7 +511,8 @@ char STILSignalBlock::evalTrans(sstring& tstr, LONG linenum) const {
   if (m_base == UndefinedBase) {
     c = tstr[0];
     //! Remove the WFC
-    tstr = tstr.substr(1);
+    //tstr = tstr.substr(1);
+    tstr.erase(0,1);
     return c;
   }    // end base wfc
 

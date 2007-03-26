@@ -232,7 +232,6 @@ void  STILEntity::write(FILE * pOutFile, LONG indentation) const {
   //! Determine the entity type and process accordingly
   switch (m_type) {
 
-    // special types:
     case ScanOut:
     case ScanIn:
       if (atoi(m_value.c_str()) > 0) {
@@ -241,6 +240,12 @@ void  STILEntity::write(FILE * pOutFile, LONG indentation) const {
       else {
         fprintf(pOutFile,"%s;\n",m_name.c_str());
       }
+      break;
+
+    case Ann:
+      // The 'value' field already has the leading and trailing curly braces
+      //  in it, so they will be printed. Don't print trailing ";"
+      fprintf(pOutFile,"%s %s\n",m_name.c_str(), m_value.c_str());
       break;
 
     default:
