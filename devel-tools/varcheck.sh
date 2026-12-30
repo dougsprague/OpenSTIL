@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/bin/bash
 #
 # $Revision$
 #
@@ -39,11 +39,6 @@
 
 if [[ -z $STILROOT ]]; then
   echo "STILROOT is undefined. Aborting."
-  exit 16
-fi
-
-if [[ -z $STILUSER ]]; then
-  echo "STILUSER is undefined. Aborting."
   exit 16
 fi
 

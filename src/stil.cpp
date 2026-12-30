@@ -405,7 +405,7 @@ void  STIL::open(const sstring & fname, OPENMODE omode, ULONG pbsize) {
 
         //! If the file has been gzipped and this name is used, get ready to
         //!   open a compressed file
-        if (m_filename.find(".gz") == (m_filename.size()-3) ) {
+        if (m_filename.size() > 3 && m_filename.compare(m_filename.size()-3,3,".gz") == 0) {
           open_compressed = TRUE;
         }
         //! If the user specified the unzipped filename, try and open the file:

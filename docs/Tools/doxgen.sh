@@ -1,4 +1,4 @@
-
+#!/bin/bash
 if [[ -z $STILROOT ]]; then
   echo "Environment variable STILROOT must be set prior to execution."
   echo "It needs to be set to the directory in which the 'openstil' directory exists."

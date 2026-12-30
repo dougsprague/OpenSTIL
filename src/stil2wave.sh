@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/bin/bash
 
 # Syntax:
 #  stil2wave.sh <STIL Filename>
@@ -17,7 +17,7 @@ if [[ -z $STILFILE ]]; then
 fi
 
 
-echo "while [[ 1 ]]; do"         > /tmp/stil2wave.loop.sh
+echo "while true; do"         > /tmp/stil2wave.loop.sh
 echo "  sleep 5"                 >> /tmp/stil2wave.loop.sh
 echo "  tput clear"              >> /tmp/stil2wave.loop.sh
 echo "  tail /tmp/stil2wave.log" >> /tmp/stil2wave.loop.sh

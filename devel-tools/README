@@ -31,6 +31,7 @@ STILROOT=<full path to modules>
 (2) STILUSER
 STILUSER=<SourceForge userid>
   Where <SourceForge userid> is the ID you use to access SF
+  Only needed by the scripts that upload to SF (docsupdate.sh, regtupdate.sh)
 
 ------------------------------------------------------------------------------
 (3) PATH

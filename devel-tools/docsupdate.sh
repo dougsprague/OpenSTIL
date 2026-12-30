@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/bin/bash
 #
 ################################################################################# Copyright (c) 2006 International Business Machines Corporation
 #
@@ -25,6 +25,10 @@
 set -x
 
 . ./varcheck.sh
+if [ -z "$STILUSER" ]; then
+  echo "STILUSER is undefined. Aborting."
+  exit 16
+fi
 
 # Run the script to execute doxygen for OpenSTIL
 cd $STILROOT/docs/Tools

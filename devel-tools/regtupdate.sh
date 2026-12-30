@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/bin/bash
 #
 # $Revision$
 #
@@ -46,6 +46,11 @@
 # Reset STILROOT to some temp value here...
 export STILROOT=/tmp/stil/trunk
 mkdir -p $STILROOT
+
+if [ -z "$STILUSER" ]; then
+  echo "STILUSER is undefined. Aborting."
+  exit 16
+fi
 
 varcheck.sh
 if [[ $? -gt 0 ]]; then
