@@ -552,7 +552,7 @@ void  STIL::open(const sstring & fname, OPENMODE omode, ULONG pbsize) {
       stil_yyparse();
     }
 
-    delete pathname;
+    delete[] pathname;
   }
 
 } // end STIL::open

@@ -551,6 +551,8 @@ sstring  STIL2WAVEPatternEval::mapEvent2Char(const STILEvent & genEvent)
       break;
   }
 
+  return "x";  // unknown event
+
 }
 
 //--------------------------------------------------------------------------

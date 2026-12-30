@@ -378,7 +378,7 @@ void  STILSigRefExpr::clearTree(STILSigRefExpr_Node * p_tree) {
 
     //! clear the current node
     //if (p_tree->data.type == Id) {
-      delete p_tree->data.identifier;
+      free(p_tree->data.identifier);  // allocated by strdup
     //}
 
     //! print right subtree

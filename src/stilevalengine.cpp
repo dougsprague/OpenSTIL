@@ -2730,6 +2730,7 @@ const STILVectorEventList * STILEvalEngine::evalResolvedWFCS(sstring & wfcstr,
   TRACEID("STILEvalEngine::evalResolvedWFCS",SEV_4);
 
   // stubbed
+  return NULL;
 
 }
 

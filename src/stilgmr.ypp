@@ -1469,13 +1469,13 @@ waveforms_item        : sigref_expr wav _STIL_LCURLY
 
 wav                   : id
                         {
-                          strcpy($$,$1.name);
+                          $$ = $1.name;
                         }
                       ;
 
 wft                   : id
                         {
-                          strcpy($$ , $1.name);
+                          $$ = $1.name;
                         }
                       ;
 
@@ -2012,7 +2012,7 @@ opt_label             : label
 label                 : id _STIL_COLON
                         {
                           curr_label = $1.name;
-                          strcpy ($$, $1.name);
+                          $$ = $1.name;
                         }
                       ;
 
@@ -2609,13 +2609,13 @@ macro_name            : id
 
 pat_label             : id
                         {
-                          strcpy ($$, $1.name);
+                          $$ = $1.name;
                         }
                       ;
 
 chain_name            : id
                         {
-                          strcpy ($$, $1.name);
+                          $$ = $1.name;
                         }
                       ;
 
