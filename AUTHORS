@@ -1,1 +1,10 @@
-#Douglas Sprague, please add appropriate information here
+OpenSTIL began as a contribution by IBM in 2006.
+
+Original developers:
+  Douglas Sprague
+  Joel Wheeler
+
+Build system (configure/make):
+  Navneet Jain
+
+The full list of changes and who made them is in the Git history.

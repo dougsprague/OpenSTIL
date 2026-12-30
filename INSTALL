@@ -1,33 +1,9 @@
-How to build the OpenSTIL project:
+See README.md for how to build, test and run OpenSTIL.
 
-- download the source from www.sourceforge.net/projects/openstil
-- cd to the directory where the tar.gz file exists
-- unpack the tarball
-    tar zxvf openstil-VERSION.tar.gz
-- cd to the "src" directory
-- build the code with gmake (*)
-    gmake
-- now test the code by running the executable
-    gmake test
-- you now have all the executables as well as the .o files for the
-  API so you can write your own code against this API and link in the
-  .o files to run.
+Build options, given on the make command line in the src directory:
 
+  make OPT=TRUE       Build with -O3 and without debug information
+  make SHARED=FALSE   Build a static library instead of a shared one
+  make YACC=yacc      Generate the parser with yacc instead of bison
 
-- To generate the API documentation into your own sandbox, you can execute
-    gmake docs
-    (* This requires the 'doxygen' application)
-
-
-NOTE: This is a very simple build/install procedure and Makefile.
-      We plan to update this relatively soon to
-       clean up the build and not place the lib & .o's in the
-       src dir.  That will come in time.
-      Sooner if someone out there wants to do it :-)
-
-(*) By default, this will build everything in a debuggable mode (-g).
-    To build using optimization, execute "OPT=TRUE gmake".
-    We plan to set this up using autoconf/config in the future, so this
-    would be more straightforward (another item for the to-do list...)
-
-
+Run "make clean" before building with different options.

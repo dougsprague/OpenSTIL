@@ -1,0 +1,89 @@
+# OpenSTIL
+
+OpenSTIL is an open source C++ API for reading, evaluating and writing STIL
+(Standard Test Interface Language, IEEE 1450) files. It supports a common
+subset of the IEEE 1450 specification.
+
+This is the new home of the original OpenSTIL project, which was first released
+in 2006 through a contribution by IBM. It was previously hosted on
+[SourceForge](https://sourceforge.net/projects/openstil/), and the full history
+from there is included here.
+
+## Building
+
+You need `g++`, `make`, `flex`, `bison` and `gzip`. On Ubuntu:
+
+```bash
+sudo apt-get install build-essential flex bison
+```
+
+Then:
+
+```bash
+cd src
+make
+make test
+```
+
+This creates the library in `lib/` and the programs in `bin/`. It is currently
+tested on Ubuntu with g++ 15. The code also has support for AIX and Cygwin from
+the original project, which has not been tested recently.
+
+## Example programs
+
+The library is shared, so tell the system where to find it first. From the top
+directory:
+
+```bash
+export LD_LIBRARY_PATH=$PWD/lib
+```
+
+**stilverify** checks the syntax of a STIL file:
+
+```bash
+bin/stilverify -Itestcases/samples/simple.stil
+```
+
+**stileval** evaluates the patterns in a STIL file, and shows how to use the
+API's evaluation engine:
+
+```bash
+bin/stileval -Itestcases/samples/simple.stil -Oresult
+```
+
+| Option | Meaning |
+|---|---|
+| `-I<file>` | STIL file to process (`stilverify` reads standard input by default) |
+| `-O<file>` | Write the evaluated vector data to files starting with this name (`stileval` only) |
+| `-P<name>` | Pattern block to evaluate (`stileval` only; the default is the first PatternExec block) |
+| `-h` | Show the command syntax (`stileval` only) |
+
+**stil2wave** converts a STIL file to waveform data (VCD) for viewers such as
+GTKWave. It writes the waveform data to standard error and its log messages to
+standard output:
+
+```bash
+bin/stil2wave testcases/samples/simple.stil 2> simple.vcd
+```
+
+## Regression test
+
+```bash
+export STILROOT=$PWD LD_LIBRARY_PATH=$PWD/lib PATH=$PWD/bin:$PWD/devel-tools:$PATH
+regtrun.sh 1
+```
+
+See [testcases/README](testcases/README) for how to add a testcase.
+
+## Contributing
+
+Bug reports, STIL files that show a problem, and changes are welcome. Coding
+conventions are in [docs/Programmers.Guidelines](docs/Programmers.Guidelines).
+
+## License
+
+OpenSTIL is distributed under the Common Public License 1.0 (CPL-1.0). See
+[LICENSE](LICENSE). Contributions are made under the same license.
+
+Copyright (c) 2006 International Business Machines Corporation and others. See
+[AUTHORS](AUTHORS) for the people behind the project.
