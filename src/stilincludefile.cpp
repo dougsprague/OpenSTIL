@@ -157,7 +157,6 @@ void STILIncludeFile::setFile (const sstring &fn) {
 
   TRACEID("STILIncludeFile::setFile",SEV_4);
 
-  char buffer[256];
   sstring complete_fn;
 
   //! Check to see if the relative or absolute file path is used
@@ -177,12 +176,8 @@ void STILIncludeFile::setFile (const sstring &fn) {
       MSG(SEV_T,("Unable to open %s or %s",complete_fn.c_str(), fn.c_str()))
     }
     else {
-#ifdef __xlC__
-      sprintf(buffer,"/usr/prod/contrib/bin/gunzip -c %s",complete_fn.c_str());
-#else
-      sprintf(buffer,"/bin/gunzip -c %s",complete_fn.c_str());
-#endif
-      m_pFile = popen(buffer,"r");
+      fclose(m_pFile);
+      m_pFile = popen(gunzip_cmd(complete_fn).c_str(),"r");
       MSG(SEV_I,("Opened compressed file %s\n",complete_fn.c_str()));
     }
   }

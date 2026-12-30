@@ -28,5 +28,8 @@ typedef std::string sstring;
 
 sstring num_str(int l);
 
+// Shell command that writes the uncompressed contents of a .gz file to stdout
+sstring gunzip_cmd(const sstring & filename);
+
 #endif
 

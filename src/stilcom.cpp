@@ -300,14 +300,13 @@ const char*   com_msgstr( const STRING   format, ...) {
   //! Initialize the argument pointer to the first required argument
   va_start(ap,format);
 
-  //! Call "vsprintf" to format the sstring and save it to the common buffer area
-  vsprintf(COM_MSGBUF,format,ap);
+  //! Call "vsnprintf" to format the sstring and save it to the common buffer area
+  msglen = vsnprintf(COM_MSGBUF,COM_MSGBUF_LEN,format,ap);
 
   //! Cleanup argument processing
   va_end(ap);
 
   // If the length of the message is equal or greater than the message buffer size
-  msglen = strlen(COM_MSGBUF);
 
   if (msglen >= COM_MSGBUF_LEN) {
 
@@ -363,14 +362,13 @@ const char*   com_msgstr( const char*    format, ...) {
   //! Initialize the argument pointer to the first required argument
   va_start(ap,format);
 
-  //! Call "vsprintf" to format the sstring and save it to the common buffer area
-  vsprintf(COM_MSGBUF,format,ap);
+  //! Call "vsnprintf" to format the sstring and save it to the common buffer area
+  msglen = vsnprintf(COM_MSGBUF,COM_MSGBUF_LEN,format,ap);
 
   //! Cleanup argument processing
   va_end(ap);
 
   // If the length of the message is equal or greater than the message buffer size
-  msglen = strlen(COM_MSGBUF);
 
   if (msglen >= COM_MSGBUF_LEN) {
 

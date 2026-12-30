@@ -27,11 +27,15 @@
  #define open open
 #endif
 
+#include <errno.h>
+#include <unistd.h>        // getcwd
+
 #include "stilcom.h"           // Common macros, typedefs
 #include "stil.h"          // STIL interface
 
 #include "stilcomstr.h"
 #include <list>
+#include <vector>
 
 using std::list;
 
@@ -398,7 +402,6 @@ void  STIL::open(const sstring & fname, OPENMODE omode, ULONG pbsize) {
         MSG(SEV_I,("Opening (input)  STIL File: %s",m_filename.c_str()));
 
         BOOLEAN open_compressed = FALSE;
-        char buffer[256];
 
         //! If the file has been gzipped and this name is used, get ready to
         //!   open a compressed file
@@ -419,12 +422,7 @@ void  STIL::open(const sstring & fname, OPENMODE omode, ULONG pbsize) {
         }
 
         if (open_compressed)  {
-#ifdef __xlC__
-          sprintf(buffer,"/usr/prod/contrib/bin/gunzip -c %s",m_filename.c_str());
-#else
-          sprintf(buffer,"/bin/gunzip -c %s",m_filename.c_str());
-#endif
-          m_pFile = popen(buffer,"r");
+          m_pFile = popen(gunzip_cmd(m_filename).c_str(),"r");
         }
       }
       break;
@@ -451,36 +449,23 @@ void  STIL::open(const sstring & fname, OPENMODE omode, ULONG pbsize) {
 
   //! If this file was opened for read
   if (m_openmode == OPEN_READ) {
-    char *pathname = new char[255];
-    char *pathname_back;
-    // If filename does not start with a '/' it is a relative pathname
-    if ( strncmp (m_filename.c_str(),"/",1) != 0 )  {
-      FILE * fp;
-      //! Make system calls to get current pathname information
-      // (Not really sure how portable this may be)
-      system("pwd>DIRECTORYNAME");
-      if ( (fp = fopen("DIRECTORYNAME","r")) == NULL) MSG(SEV_T,("Can't open temp file DIRECTORYNAME where absolute path is stored.\n"));
-      if ( (fgets(pathname, 255, fp)) == NULL) MSG(SEV_T,("Can't get any info from temp file DIRECTORYNAME.\n"));
-      system("rm DIRECTORYNAME");
-
-      //Remove newline character from pathname
-      pathname_back = pathname + (strlen(pathname) - 1);
-      *pathname_back = '\0';
-      //! Combine name of file being parsed with the current directory to get base
-      //! directory (for use with relative Include file locations)
-      strcat(pathname,"/");
-      //If there is a '/' in the filename, then the pathname is not the base
-      if ( strchr((char *)m_filename.c_str(), '/') ) {
-        strcat(pathname,m_filename.c_str());
-        pathname_back = strrchr(pathname,'/');
-        *(pathname_back + 1) = '\0';
+    //! Get the base directory of the file being parsed, with a '/' on the end
+    //! (for use with relative Include file locations)
+    sstring pathname;
+    // If filename does not start with a '/' it is relative to the current directory
+    if (m_filename[0] != '/')  {
+      std::vector<char> cwd(256);
+      while (getcwd(&cwd[0], cwd.size()) == NULL) {
+        if (errno != ERANGE) {
+          MSG(SEV_T,("Can't get the current directory."));
+          break;
+        }
+        cwd.resize(cwd.size() * 2);   // Too small for the path, try a bigger one
       }
-    } // end if
-    else  { // Otherwise it is an absolute pathname
-      strcpy(pathname,m_filename.c_str());
-      pathname_back = strrchr(pathname,'/');
-      *(pathname_back + 1) = '\0';
+      pathname = sstring(&cwd[0]) + "/";
     }
+    pathname += m_filename;
+    pathname.erase(pathname.rfind('/') + 1);
 
     //! Tell LEX about the base path of the file being parsed
     stiltok_setbase_path(pathname);
@@ -551,8 +536,6 @@ void  STIL::open(const sstring & fname, OPENMODE omode, ULONG pbsize) {
     else {
       stil_yyparse();
     }
-
-    delete[] pathname;
   }
 
 } // end STIL::open

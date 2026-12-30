@@ -24,4 +24,23 @@ sstring num_str(int l)
   return temp;
 }
 
+sstring gunzip_cmd(const sstring & filename)
+{
+#ifdef __xlC__
+  sstring cmd = "/usr/prod/contrib/bin/gunzip -c -- '";
+#else
+  sstring cmd = "/bin/gunzip -c -- '";
+#endif
+
+  // The name is in single quotes so that the shell takes it literally. A single
+  // quote within the name has to be written as '\''
+  for (sstring::size_type i = 0; i < filename.size(); ++i) {
+    if (filename[i] == '\'') { cmd += "'\\''"; }
+    else                     { cmd += filename[i]; }
+  }
+  cmd += "'";
+
+  return cmd;
+}
+
 

@@ -413,12 +413,14 @@ inline bool             STILEntity::isSimple() const { return m_type < __COMPLEX
 //!
 //--------------------------------------------------------------------------
 inline sstring           STILEntity::getParseInfo() const {
-  char tmp[1024] = "";
+  sstring info;
   //! If this was parsed from an input file then format filename/linenumber
   if (m_filename != "" || m_linenumber != 0) {
-    sprintf(tmp,"[file=%s, line=%d]",m_filename.c_str(),m_linenumber);
+    char line[32];
+    sprintf(line,"%ld",(long)m_linenumber);
+    info = "[file=" + m_filename + ", line=" + line + "]";
   }
-  return tmp;
+  return info;
 }
 
 #endif
