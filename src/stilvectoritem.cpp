@@ -159,7 +159,7 @@ void  STILVectorItem::write(FILE * pOutFile, LONG indentation) const {
     m_sigRefExpr.write(pOutFile);
     fprintf(pOutFile, "=");
     for (LONG w = 0; w < WFCSLen; ++w) {
-      if ((w > 0) && ((w % MAX_VECTOR_WFCS_LEN) == 0)) { fprintf(pOutFile,"\n%*s", sigrefText.size()+indentation+1, " "); }
+      if ((w > 0) && ((w % MAX_VECTOR_WFCS_LEN) == 0)) { fprintf(pOutFile,"\n%*s", (int)(sigrefText.size()+indentation+1), " "); }
       fprintf(pOutFile, "%c", WFCStr[w]);
     }
     fprintf(pOutFile, ";\n");

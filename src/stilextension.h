@@ -16,7 +16,7 @@
 
 #include "stilcomstr.h"
 
-typedef struct STILExtension {
+struct STILExtension {
   sstring extName;
   sstring extVersion;
 };

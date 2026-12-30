@@ -122,7 +122,7 @@ void  STILHistory::write(FILE * pOutFile, LONG indentation) const {
   TRACEID("STILHistory::write()",SEV_4);
 
   static char whitespace[] = "";
-  fprintf(pOutFile, "%*sHistory ", indentation, whitespace, m_name.c_str());
+  fprintf(pOutFile, "%*sHistory ", indentation, whitespace);
 
   STILBlock::write(pOutFile,indentation);
 

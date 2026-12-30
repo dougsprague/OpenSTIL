@@ -11,8 +11,7 @@
 # *****************************************************************************/
 
 OSTYPE=$(shell uname -s)
-#YACC=bison
-YACC=yacc
+YACC=bison
 LEX=lex
 
 OBJ=../obj

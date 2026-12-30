@@ -189,15 +189,16 @@ LONG          tmp_linenumber;        // For storing temporary line numbers
 string        ids[4];                // for storing up tim.wft.wav.wfc info for
                                      // timingwaveformref's w/out making major
                                      // grammar modifications.
+char          empty_string[] = "";   // Value of optional items that are not there
 SHORT         id_cnt = 0;            // Current position in ids[]
 string        filename = "";         // The base filename
 
 // Declare global variables used by the MSG macro. This will allow the
 //  MSGs to be used within YACC actions C++ code
-char  *FUNCNAME = "stilgmr";
+const char *FUNCNAME = "stilgmr";
 LONG   SRC      = 0;
 
-void yyerror(char *errmsg) {
+void yyerror(const char *errmsg) {
 
   // call "comyacc_perror" to output a parser error using the MSG facility.
   stilcomyacc_perror(errmsg,stil_yylineno,stil_yytext,(STRING)(stilgmr_curr_filename().c_str()));
@@ -2005,7 +2006,7 @@ opt_label             : label
                         }
                       | /* NULL */
                         { curr_label = "";
-                          $$ = "";
+                          $$ = empty_string;
                         }
                       ;
 
@@ -3195,7 +3196,7 @@ twfr_id                 : identifier
 
 id_opt                : /* Optionally No ID */
                         {
-                          $$.name = "";
+                          $$.name = empty_string;
                           $$.idx1 = -1;
                           $$.idx2 = -1;
                         }

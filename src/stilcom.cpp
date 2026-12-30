@@ -162,9 +162,7 @@ void   com_msg(MSG_LEV_       msg_lev,
 
   LONG         buf_len      =  0;
 
-  //! This is required because using type STR on linux produces an
-  //! infinite recursion  from the TRACEIDS within the ComStr constructors
-  sstring cmd = "";
+  bool         disk_full_reported = false;
 
   // If the length of the message is equal or greater than the message buffer size
   if (buf_overflow == true) {
@@ -222,18 +220,11 @@ void   com_msg(MSG_LEV_       msg_lev,
      *p_SRC = MAX(*p_SRC,rc_codes[msg_lev]);
 
      //! Check to see if fail bit set. If "yes", then disk space is
-     //!  probably used up, popup message so user sees something since
+     //!  probably used up, write to stderr so user sees something since
      //!  log may be empty or missing last message.
-     if ((cout.fail()) && (cmd == "")) {
-       cmd  = "commsg ";
-       cmd += "\"T\"";
-       cmd += " \"Disk appears to be full, last message was:  ";
-       cmd += msgtext;
-       cmd += "\" &";
-
-       //! Don't worry about checking for error, if this doesn't work then
-       //! you won't be able to dump it to log either.
-       system(cmd.c_str());
+     if ((cout.fail()) && (!disk_full_reported)) {
+       std::cerr << "Disk appears to be full, last message was:  " << msgtext << endl;
+       disk_full_reported = true;
 
        //! Set COM_RC to ensure that we exit program since no disk space
        //! is a terminal error.
@@ -248,18 +239,11 @@ void   com_msg(MSG_LEV_       msg_lev,
         cout << "   *** Abort Level obtained -- Execution Terminated ***\n";
         cout << flush;            // Flush all terminal messages
         //! Check to see if fail bit set. If "yes", then disk space is
-        //!  probably used up, popup message so user sees something since
+        //!  probably used up, write to stderr so user sees something since
         //!  log may be empty or missing last message.
-        if ((cout.fail()) && (cmd == "")) {
-          cmd  = "commsg ";
-          cmd += "\"T\"";
-          cmd += " \"Flushing buffer failed due to full disk, last message was:  ";
-          cmd += msgtext;
-          cmd += "\" &"; //"
-
-          //! Don't worry about checking for error, if this doesn't work then
-          //! you won't be able to dump it to log either.
-          system(cmd.c_str());
+        if ((cout.fail()) && (!disk_full_reported)) {
+          std::cerr << "Flushing buffer failed due to full disk, last message was:  " << msgtext << endl;
+          disk_full_reported = true;
 
         } /* endif */
 

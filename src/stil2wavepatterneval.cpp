@@ -1,4 +1,7 @@
 #include "stil2wavepatterneval.h"
+#include <algorithm>
+#include <fstream>
+#include <iterator>
 
 using namespace std;
 
@@ -19,15 +22,11 @@ void STIL2WAVEPatternEval::init()
   // Only handle the 0th pattern environment- ignore the rest...
   if (getEnvIdx() == 0) {
 
-    // Doesnt handle .gz files currently (just need to check for .gz extension, then use:
-    //cmd = "gunzip -c " + getSTIL()->getFileName() + " | wc -l";
-    string cmd;
-    cmd = "wc -l " + getSTIL()->getFileName();
-    char buff[1024];
-    FILE * pipe = popen(cmd.c_str(), "r");
-    fgets(buff, 1023, pipe);
-    m_lineCnt = atoi(buff);
-    pclose(pipe);
+    // Count the lines in the file, to report progress
+    // Doesnt handle .gz files currently
+    std::ifstream file(getSTIL()->getFileName().c_str());
+    m_lineCnt = std::count(std::istreambuf_iterator<char>(file),
+                           std::istreambuf_iterator<char>(), '\n');
 
 
     // Save ptr to timing (to get the Period for each WFT)
