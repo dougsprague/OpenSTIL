@@ -59,8 +59,15 @@ cat $REGROOT/desc 2>/dev/null
 
 rm    -rf $REGROOT/output
 mkdir -p  $REGROOT/output
-$DEBUG stilverify -I$REGROOT/input/$TEST.input.stil > $REGROOT/output/verify.log 2>&1
-$DEBUG stileval   -I$REGROOT/input/$TEST.input.stil -O$REGROOT/output/evalout > $REGROOT/output/eval.log 2>&1
+
+# Work on a copy of the input, so that the absolute include path used by the
+# testcase can be pointed at wherever this source tree lives.
+WORK=$(mktemp -d)
+trap '\rm -rf "$WORK"' EXIT
+cp -r $REGROOT/input $WORK/input
+grep -rl '/local/stil/samples/' $WORK/input | xargs -r sed -i "s#/local/stil/samples/#$WORK/input/#g"
+$DEBUG stilverify -I$WORK/input/$TEST.input.stil > $REGROOT/output/verify.log 2>&1
+$DEBUG stileval   -I$WORK/input/$TEST.input.stil -O$REGROOT/output/evalout > $REGROOT/output/eval.log 2>&1
 
 # For the logs, replace any specific directory names with "(dir)"so that we
 #  can execute anywhere without differences.
