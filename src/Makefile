@@ -257,7 +257,7 @@ endif
 
 
 $(OBJ)/stiltok.o: \
-	stiltok.l
+	stiltok.l $(OBJ)/stilgmr.o
 	$(LEX) $(LEX_OPTS) stiltok.l > stiltok_lex.tmp
 	sed "s/yy/stil_yy/g" stiltok_lex.tmp > stiltok_lex.cpp
 	${CXX} ${CXXFLAGS} -c stiltok_lex.cpp -o $(OBJ)/stiltok.o

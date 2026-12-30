@@ -14,6 +14,8 @@
 #define COM_H
 
 /*=== C Libraries ===========================================================*/
+#include <string.h>
+#include <stdlib.h>
 #include <iostream>
 #include <fstream>
 #include <netinet/in.h>  // network byte order & host byte order routines

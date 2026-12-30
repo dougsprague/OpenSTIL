@@ -1,0 +1,10 @@
+# Build output
+/bin/
+/lib/
+/obj/
+/src/stil.deps
+/src/stilgmr.tab.*
+/src/stiltok_lex.*
+# Regression test output
+/testcases/*/output/
+/testcases/*/diffs
