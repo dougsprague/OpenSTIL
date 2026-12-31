@@ -17,7 +17,7 @@
 export LD_LIBRARY_PATH=../lib/
 
 echo "Running stilverify..."
-../bin/stilverify -I../testcases/samples/simple.stil
+../bin/stilverify -I../testcases/samples/simple.stil || exit
 
 echo ""
 echo "Running stileval"

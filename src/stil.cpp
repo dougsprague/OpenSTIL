@@ -129,6 +129,7 @@ STIL::STIL(const STIL & stil) :
                m_patternList(stil.m_patternList),
                m_patternBurstList(stil.m_patternBurstList),
                m_patternExecList(stil.m_patternExecList),
+               m_specList(stil.m_specList),
                m_categoryList(stil.m_categoryList),
                m_selectorList(stil.m_selectorList),
                m_timingList(stil.m_timingList),
@@ -238,6 +239,7 @@ STIL &  STIL::operator=(const STIL & stil) {
   m_patternList        = stil.m_patternList;
   m_patternBurstList   = stil.m_patternBurstList;
   m_patternExecList    = stil.m_patternExecList;
+  m_specList           = stil.m_specList;
   m_categoryList       = stil.m_categoryList;
   m_selectorList       = stil.m_selectorList;
   m_timingList         = stil.m_timingList;
@@ -283,6 +285,7 @@ void  STIL::init() {
   m_patternList.clear();
   m_patternBurstList.clear();
   m_patternExecList.clear();
+  m_specList.clear();
   m_categoryList.clear();
   m_selectorList.clear();
   m_timingList.clear();
@@ -731,6 +734,9 @@ void STIL::updateEntityList() {
   list<STILPatternExec>::iterator     pe_begin(m_patternExecList.begin());
   list<STILPatternExec>::iterator     pe_end(m_patternExecList.end());
 
+  list<STILSpec>::iterator            spec_begin(m_specList.begin());
+  list<STILSpec>::iterator            spec_end(m_specList.end());
+
   list<STILCategory>::iterator        cat_begin(m_categoryList.begin());
   list<STILCategory>::iterator        cat_end(m_categoryList.end());
 
@@ -797,6 +803,14 @@ void STIL::updateEntityList() {
           }
           *el_begin = &(*pe_begin);    // Point to copied patternexec block
           pe_begin++;                  // Move to next patternexec block
+          break;
+        case Spec      :
+          //! Ensure we still have a valid spec block left
+          if (spec_begin == spec_end) {
+            MSG(SEV_T,("Internal error...too few Spec blocks available."));
+          }
+          *el_begin = &(*spec_begin);   // Point to copied spec block
+          spec_begin++;                 // Move to next spec block
           break;
         case Category      :
           //! Ensure we still have a valid category block left
@@ -873,6 +887,11 @@ void STIL::updateEntityList() {
   //! Ensure there were not any extra patternexec blocks left over
   if (pe_begin != pe_end) {
     MSG(SEV_T,("Internal error...too many PatternExec blocks available."));
+  }
+
+  //! Ensure there were not any extra spec blocks left over
+  if (spec_begin != spec_end) {
+    MSG(SEV_T,("Internal error...too many Spec blocks available."));
   }
 
   //! Ensure there were not any extra category blocks left over

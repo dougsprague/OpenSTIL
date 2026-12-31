@@ -158,9 +158,9 @@ void  STILLoop::write(FILE * pOutFile, LONG indentation) const {
   }
 
   //! Write top of Loop constuct
-  fprintf(pOutFile, "Loop %d {\n",m_count);
+  fprintf(pOutFile, "Loop %d ",m_count);
 
-  //! Write out common pattern block contents
+  //! Write out common pattern block contents, including the curly braces
   STILBlock::write(pOutFile,indentation);
 
 } // end STILLoop::write

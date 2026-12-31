@@ -66,22 +66,25 @@ standard output:
 bin/stil2wave testcases/samples/simple.stil 2> simple.vcd
 ```
 
-## Regression test
+## Tests
+
+`make test` in `src` runs everything:
+
+- the sample programs
+- `devel-tools/featuretest.sh`: small files in `testcases/features` that cover
+  loops, scan procedures, macros, copying, writing, and rejecting bad input
+- `devel-tools/pathtest.sh`: long paths and unusual file names
+- `devel-tools/regtrun.sh`: the original regression testcase. See
+  [testcases/README](testcases/README) for how to add one.
+
+To also check for memory errors and leaks:
 
 ```bash
-export STILROOT=$PWD LD_LIBRARY_PATH=$PWD/lib PATH=$PWD/bin:$PWD/devel-tools:$PATH
-regtrun.sh 1
+make clean
+make -j test CXX="g++ -fsanitize=address,undefined -fno-sanitize-recover=all"
 ```
 
-See [testcases/README](testcases/README) for how to add a testcase.
-
-A second script checks long paths and unusual file names, and needs no setup:
-
-```bash
-devel-tools/pathtest.sh
-```
-
-GitHub runs all of these on every change.
+GitHub runs the tests both ways on every change.
 
 ## Contributing
 
