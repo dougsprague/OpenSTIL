@@ -19,11 +19,9 @@
 
 extern void stiltok_set_file(FILE *);
 
-#ifdef __GNUC__
 // For linux FLEX file buffering:
 extern struct stil_yy_buffer_state* stiltok_get_current_file_buffer();
 extern void stiltok_parse_new_file ();
-#endif
 
 // STILIncludeFile Class
 //---------------------------------------------------------------------------
@@ -63,9 +61,7 @@ class STILIncludeFile {
     // - Get the current pointer to FILE
     FILE *         getFilePtr();
 
-#ifdef __GNUC__
     struct stil_yy_buffer_state * getFileBuffPtr() { return m_pPrevFileBuff; }
-#endif
 
     // - Get the current file name
     const sstring & getFileName();
@@ -85,9 +81,7 @@ class STILIncludeFile {
     sstring                 m_basepath;       // basepath of filename
     sstring                 m_filename;       // name of file
     FILE *                  m_pFile;          // ptr to file
-#ifdef __GNUC__
     struct stil_yy_buffer_state*  m_pPrevFileBuff; // Buffer ptr for Linux FLEX file buffering, pt's to prev file buffer
-#endif
 
 }; // end STILIncludeFile class
 

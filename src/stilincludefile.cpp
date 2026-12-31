@@ -37,9 +37,7 @@ STILIncludeFile::STILIncludeFile() :
              {
 
   TRACEID("STILIncludeFile::STILIncludeFile",SEV_4);
-#ifdef __GNUC__
   m_pPrevFileBuff = NULL;
-#endif
 
 }
 
@@ -60,9 +58,7 @@ STILIncludeFile::STILIncludeFile(const STILIncludeFile & incf) :
                                {
 
   TRACEID("STILIncludeFile::STILIncludeFile",SEV_4);
-#ifdef __GNUC__
   m_pPrevFileBuff = incf.m_pPrevFileBuff;
-#endif
 
 }
 
@@ -99,9 +95,7 @@ STILIncludeFile &  STILIncludeFile::operator=(const STILIncludeFile & incf) {
   m_filename           = incf.m_filename;
   m_pFile                 = incf.m_pFile;
   m_basepath           = incf.m_basepath;
-#ifdef __GNUC__
   m_pPrevFileBuff     = incf.m_pPrevFileBuff;
-#endif
 
   return *this;
 
@@ -184,15 +178,11 @@ void STILIncludeFile::setFile (const sstring &fn) {
 
   m_filename = complete_fn;
 
-#ifdef __GNUC__
   m_pPrevFileBuff = stiltok_get_current_file_buffer();
-#endif
 
   stiltok_set_file(m_pFile);
 
-#ifdef __GNUC__
   stiltok_parse_new_file(); // switch to the new buffer for the new yyin
-#endif
 
 }
 

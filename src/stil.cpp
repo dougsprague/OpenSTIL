@@ -11,10 +11,6 @@
  *****************************************************************************/
 
 
-// On AIX, one of the system header files #defines open to open64
-#undef open
-#define open open
-
 #include <errno.h>
 #include <unistd.h>        // getcwd
 
@@ -29,11 +25,7 @@
 using std::list;
 
 
-#ifdef __xlC__
-extern "C" int stil_yyparse();          // yyparse function built by YACC
-#else
 extern     int stil_yyparse();          // yyparse function built by YACC
-#endif
 extern void stiltok_parse_new_file();
 extern void stiltok_reset();                 // forget about any earlier file
 
@@ -290,9 +282,6 @@ void  STIL::init() {
 //--------------------------------------------------------------------------
 void  STIL::open(const sstring & fname, OPENMODE omode, ULONG pbsize) {
 
-  // Need to rename as "sopen" because one of the included files #defines open()
-  //  to open64 on AIX (yeah, thats smart...). Get link errors unless renamed.
-
   TRACEID("STIL::open",SEV_4);
 
   //! Ensure this object does not have a file open already
@@ -439,10 +428,8 @@ void  STIL::openFile() {
     //! Tell LEX about the file to use for input
     stiltok_set_file(m_pFile);
 
-#ifdef __GNUC__
     // This is necessary if serially opening multiple STIL files
     stiltok_parse_new_file();
-#endif
 
     //! Tell YACC to use "this" stil object for parsing
     stilgmr_set_stil(this, m_filename);

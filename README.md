@@ -26,8 +26,8 @@ make test
 ```
 
 This creates the library in `lib/` and the programs in `bin/`. It is currently
-tested on Ubuntu with g++ 15. The code also has support for AIX and Cygwin from
-the original project, which has not been tested recently.
+tested on Ubuntu with g++ 15. AIX and Cygwin, which the original project
+supported, are no longer supported.
 
 ## Example programs
 

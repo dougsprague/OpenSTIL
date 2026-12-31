@@ -66,9 +66,7 @@ char *    stiltok_getfilename(char *);
 void      stiltok_set_file(FILE *);
 void      stiltok_setbase_path(sstring bp);
 
-#ifdef __GNUC__
 void      stiltok_parse_prev_file (YY_BUFFER_STATE);
-#endif
 
 STILTokenTable stiltoktbl;
 LONG           tokVal;
@@ -86,28 +84,17 @@ STILIncludeFile inc_file;
 // uncomment the following line to get tokenizer trace messages
 //#define TRACE_ON    1
 
-#ifdef __xlC__
-  #ifdef TRACE_ON
-  #  define TRACE(PRINTFARG) \
-            if (stiltok_trace) cout << "Line:[" << yylineno << "] " << MSGSTR##PRINTFARG;
-  #else
-  #  define TRACE(PRINTFARG)
-  #endif
+#ifdef TRACE_ON
+#  define TRACE(PRINTFARG) \
+          std::cout << std::flush;                                     \
+          fflush(stdout);                                      \
+          fflush(stderr);                                      \
+          fflush(NULL);                                        \
+          printf ("Line:[%d]", yylineno); printf(PRINTFARG); printf("\n");
+
 #else
-  #ifdef TRACE_ON
-  #  define TRACE(PRINTFARG) \
-            std::cout << std::flush;                                     \
-            fflush(stdout);                                      \
-            fflush(stderr);                                      \
-            fflush(NULL);                                        \
-            printf ("Line:[%d]", yylineno); printf(PRINTFARG); printf("\n");
-
-  #else
-  #  define TRACE(PRINTFARG)
-  #endif
+#  define TRACE(PRINTFARG)
 #endif
-
-//            cout << "Line:[" << yylineno << "] " << (PRINTFARG) << "\n"; \
 
 
 %}
@@ -535,11 +522,9 @@ int yywrap() {
     // Get the line number where processing left off in previous file
     yylineno = inc_file_stack.top().getLastLineNumber();
 
-#ifdef __GNUC__
     // Restore pointer to previous location in the file buffer
     YY_BUFFER_STATE last_buffer =  inc_file_stack.top().getFileBuffPtr();
     stiltok_parse_prev_file(last_buffer);
-#endif
 
     fclose(inc_file_stack.top().getFilePtr());
     inc_file_stack.pop();
@@ -577,15 +562,11 @@ void stiltok_reset() {
 
   while (!inc_file_stack.empty()) {
     fclose(inc_file_stack.top().getFilePtr());
-#ifdef __GNUC__
     yy_delete_buffer(inc_file_stack.top().getFileBuffPtr());
-#endif
     inc_file_stack.pop();
   }
 
-#ifdef __GNUC__
   yylex_destroy();       // free the current buffer and reset the start condition
-#endif
 
   p_orig_file = NULL;
   basepath    = "";
@@ -617,7 +598,6 @@ const char* stiltok_curr_filename() {
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-#ifdef __GNUC__
 // These functions are necessary for FLEX because FLEX uses buffers to buffer
 //  up yyin. In order to switch parsing to a different file, yyin must be
 //  reassigned and the buffer pointed to.
@@ -643,6 +623,3 @@ void stiltok_parse_prev_file (YY_BUFFER_STATE prev_buff)  {
   yy_delete_buffer (YY_CURRENT_BUFFER);
   yy_switch_to_buffer (prev_buff);
 }
-
-#endif
-//////////////////// End of GNUC-FLEX section //////////////////////////////

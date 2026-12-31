@@ -41,10 +41,9 @@ For example, PATH=$PATH:$STILROOT/devel-tools:$STILROOT/src
 
 
 ------------------------------------------------------------------------------
-(4) "dll" path (LD_LIBRARY_PATH, LIBPATH...)
+(4) "dll" path (LD_LIBRARY_PATH)
 Also, the path to dynamically loaded libs must be set to the location that
   the libs are built.
-For Linux, this is your LD_LIBRARY_PATH variable.
-On AIX, this is your LIBPATH variable.
+This is your LD_LIBRARY_PATH variable.
 
 For example, LD_LIBRARY_PATH=$LD_LIBRARY_PATH:$STILROOT/src

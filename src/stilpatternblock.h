@@ -182,9 +182,7 @@ inline bool STILPatternBlock::getHasShiftBlock() { return m_hasShiftBlock; }
 // (so says the STILBlock class, anyhow...)
 inline void destroy(STILPatternBlock**) { }
 
-// Following two include placed here such that AIX compiler won't complain
-// about these classes (STILShift,STILLoop) not being defined in any
-// includes files
+// These are at the end because they need the STILPatternBlock class above
 #include "stilshift.h"      // STILShift Class interface
 #include "stilloop.h"       // STILLoop Class interface
 

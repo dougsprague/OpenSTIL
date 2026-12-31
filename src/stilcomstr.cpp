@@ -26,11 +26,7 @@ sstring num_str(int l)
 
 sstring gunzip_cmd(const sstring & filename)
 {
-#ifdef __xlC__
-  sstring cmd = "/usr/prod/contrib/bin/gunzip -c -- '";
-#else
   sstring cmd = "/bin/gunzip -c -- '";
-#endif
 
   // The name is in single quotes so that the shell takes it literally. A single
   // quote within the name has to be written as '\''

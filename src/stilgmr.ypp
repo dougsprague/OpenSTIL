@@ -70,9 +70,7 @@ extern  char stil_yytext[];             /* current token from lex */
 extern  int  stil_yylineno;             /* current input line number */
 
 
-#ifdef __GNUC__
   extern  int yylex();                  /* required for Linux flex */
-#endif
 
 extern  STILTokenTable        stiltoktbl;
 extern  const char*           stiltok_curr_filename();

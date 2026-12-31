@@ -68,9 +68,7 @@ void write2FILE(FILE * fp, const char * txt)
 // Comment out '#define STIL_DYNCAST' to disable dynamic casts,
 //  which will do some type checking of an object's type at runtime.
 // The type checking is a safer approach (for someone that might incorrectly
-//  cast something), but it will make things a little slower, and are not always
-//  easily portable (for example, AIX needs to have special flags set during
-//  compile & link to enable dynamic casts).
+//  cast something), but it will make things a little slower.
 // With dynamic casting, if an cast is attempted on an object of the wrong type,
 //  a NULL ptr will be returned.
 #define STIL_DYNCAST
