@@ -116,6 +116,9 @@ class STILSigRefExpr : public STILEntity {
   // Private members
   private:
 
+    // - Free the outer parts of an expression with unclosed parentheses
+    void           clearParenStack();
+
     //----------------------- private members --------------------------------
 
     STILSigRefExpr_Node *       m_exprTree;   // Pointer to top of expression tree

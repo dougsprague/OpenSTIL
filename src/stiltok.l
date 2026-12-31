@@ -541,6 +541,7 @@ int yywrap() {
     stiltok_parse_prev_file(last_buffer);
 #endif
 
+    fclose(inc_file_stack.top().getFilePtr());
     inc_file_stack.pop();
     if (inc_file_stack.empty())  {  // if last file left on stack
       // Set to original file
@@ -568,6 +569,28 @@ void stiltok_setbase_path(string bp) {
     MSG(SEV_I,("Base STIL directory: %s", origpath.c_str()));
   }
   basepath = bp;
+}
+
+// Function to prepare for a new file. If an error ended the previous one, there
+// may be include files that are still open.
+void stiltok_reset() {
+
+  while (!inc_file_stack.empty()) {
+    fclose(inc_file_stack.top().getFilePtr());
+#ifdef __GNUC__
+    yy_delete_buffer(inc_file_stack.top().getFileBuffPtr());
+#endif
+    inc_file_stack.pop();
+  }
+
+#ifdef __GNUC__
+  yylex_destroy();       // free the current buffer and reset the start condition
+#endif
+
+  p_orig_file = NULL;
+  basepath    = "";
+  origpath    = "";
+
 }
 
 // Function to set the file to use for parsing

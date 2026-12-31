@@ -17,27 +17,7 @@
 #include "stilblock.h"
 #include "stilpattern.h"
 
-// This block allows the implementation of semaphores
-//#ifdef __xxx__
-#ifdef __xlC__
- #define _MULTI_THREADED
- #include <sys/ipc.h>
- #include <sys/sem.h>
- #include <sys/stat.h>
- extern int               semaphoreId;   // See stil.cpp
- extern struct    sembuf  lockProducer;  // See stil.cpp
- extern struct    sembuf  unlockProducer;// See stil.cpp
- extern struct    sembuf  lockConsumer;  // See stil.cpp
- extern struct    sembuf  unlockConsumer;// See stil.cpp
-#else
- #include <semaphore.h>   // Semaphore library interface
- #undef open
- #define open open
-
- // Global Semaphores for implementing multi-threaded API's
- extern  sem_t                 stil_producer_semaphore; // See stil.cpp
- extern  sem_t                 stil_consumer_semaphore; // See stil.cpp
-#endif
+#include "stilparserthread.h"
 
 
 
@@ -203,30 +183,12 @@ void  STILBlockIterator::operator++(int) {
 
         //! If this pattern block still has unparsed patterns
         if (p_pattern->getParserBlocked()) {
-//#ifdef __xxx__
-#ifdef __xlC__
-          //! Enable producer semaphore
-          MSG(SEV_1,("XXX-Semaphore: enabling producer..."));
-          semop(semaphoreId,&unlockProducer,1);
+          //! Let the parser fill the buffer again. If that fails, there is
+          //! nothing more to iterate over.
+          m_isValid = false;
+          stil_parser_resume();
+          m_isValid = true;
 
-          //! Block on the consumer semaphore until producer has filled buffer
-          //! and enabled consumer.
-          MSG(SEV_1,("XXX-Semaphore: block on consumer..."));
-          semop(semaphoreId,&lockConsumer,1);
-
-          MSG(SEV_1,("XXX-Semaphore: consumer free..."));
-#else
-          //! Enable producer semaphore
-          MSG(SEV_1,("XXX-Semaphore: enabling producer..."));
-          sem_post(&stil_producer_semaphore);
-
-          //! Block on the consumer semaphore until producer has filled buffer
-          //! and enabled consumer.
-          MSG(SEV_1,("XXX-Semaphore: block on consumer..."));
-          sem_wait(&stil_consumer_semaphore);
-
-          MSG(SEV_1,("XXX-Semaphore: consumer free..."));
-#endif
 
 
 
@@ -271,30 +233,14 @@ void  STILBlockIterator::operator++(int) {
 
           //! Save the # of entries in the underlying list
           prev_list_count = m_pList->size();
-//#ifdef __xxx__
-#ifdef __xlC__
-          //! Enable producer semaphore
-          MSG(SEV_1,("YYY-Semaphore: enabling producer..."));
-          semop(semaphoreId, &unlockProducer,1);
 
-          //! Block on the consumer semaphore until producer flushed through
-          //! this pattern block and fills the buffer of the next pattern
-          //! block.
-          MSG(SEV_1,("YYY-Semaphore: block on consumer..."));
-          semop(semaphoreId, &lockConsumer,1);
-          MSG(SEV_1,("YYY-Semaphore: consumer free..."));
-#else
-          //! Enable producer semaphore
-          MSG(SEV_1,("YYY-Semaphore: enabling producer..."));
-          sem_post(&stil_producer_semaphore);
+          //! Let the parser skip the rest of this pattern block and fill the
+          //! buffer of the next one. If that fails, there is nothing more to
+          //! iterate over.
+          m_isValid = false;
+          stil_parser_resume();
+          m_isValid = true;
 
-          //! Block on the consumer semaphore until producer flushed through
-          //! this pattern block and fills the buffer of the next pattern
-          //! block.
-          MSG(SEV_1,("YYY-Semaphore: block on consumer..."));
-          sem_wait(&stil_consumer_semaphore);
-          MSG(SEV_1,("YYY-Semaphore: consumer free..."));
-#endif
           //! If we now have more entries in the underlying list than we
           //! had before then we must have parsed additional entries
           //! that we must now deal with

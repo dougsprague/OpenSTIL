@@ -137,6 +137,7 @@ OBJS=\
 	$(OBJ)/stilmacrodefs.o	\
 	$(OBJ)/stilnamelist.o \
 	$(OBJ)/stilnumber.o \
+	$(OBJ)/stilparserthread.o \
 	$(OBJ)/stilpatlist.o \
 	$(OBJ)/stilpatternblock.o \
 	$(OBJ)/stilpatternburstblock.o	\

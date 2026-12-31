@@ -20,7 +20,7 @@
 #include "stilcomstr.h"
 
 
-int   main(LONG  argc, char *argv[]) {
+static void run(LONG argc, char *argv[]) {
 
   TRACEID("stilverify",SEV_2);
 
@@ -66,5 +66,9 @@ int   main(LONG  argc, char *argv[]) {
   stil_in.verify();
 
 
+} // end run
+
+int main(int argc, char *argv[]) {
+  return com_run_program(run,argc,argv);
 } // end main
 

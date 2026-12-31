@@ -29,10 +29,13 @@
 //    stil2wave simple.stil 2>&1 >/tmp/log | /local/downloads/gtkwave-1.3.24/bin/gtkwave -vcd
 // *****************************************************************************
 
-int
-main(LONG argc, char *argv[])
+static void run(LONG argc, char *argv[])
 {
   TRACEID("STIL2WAVE",SEV_2);
+
+  if (argc != 2) {
+    MSG(SEV_T,("Syntax: stil2wave <STIL filename>"));
+  }
 
   STIL2WAVEPatternEval pattEval; // uses new patterneval routines
   pattEval.open(argv[1]);
@@ -41,4 +44,9 @@ main(LONG argc, char *argv[])
   }
   pattEval.evaluate();
   pattEval.close();
+}
+
+int main(int argc, char *argv[])
+{
+  return com_run_program(run,argc,argv);
 }

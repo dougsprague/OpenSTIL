@@ -56,7 +56,7 @@ STILSigRefExpr::STILSigRefExpr(const STILSigRefExpr & s) :
                                    STILEntity(s),
                                    m_exprTree(NULL),
                                    m_exprText(s.m_exprText),
-                                   m_parenStack(s.m_parenStack),
+                                   m_parenStack(),
                                    m_errInEval(s.m_errInEval)
                                {
 
@@ -81,6 +81,7 @@ STILSigRefExpr::~STILSigRefExpr() {
 
   TRACEID("STILSigRefExpr::~STILSigRefExpr",SEV_4);
 
+  clearParenStack();
   clearTree();  // deallocate all storage for the expression tree
 
 } // end STILSigRefExpr::~STILSigRefExpr
@@ -106,10 +107,10 @@ STILSigRefExpr &  STILSigRefExpr::operator=(const STILSigRefExpr & s) {
   STILEntity::operator=(s);
 
   //! Free the old expression tree, then copy the class members
+  clearParenStack();
   clearTree();
   m_exprText   = s.m_exprText;
   //expr_eval   = s.expr_eval;
-  m_parenStack = s.m_parenStack;
   m_errInEval = s.m_errInEval;
 
   //! Copy the expression tree
@@ -133,16 +134,10 @@ void  STILSigRefExpr::init() {
 
   TRACEID("STILSigRefExpr::init()",SEV_4);
 
+  clearParenStack();
   clearTree();       // deallocate all storage for the expression tree
   m_exprText = "";
   //expr_eval.clear();
-  // should be a clear() member function that is not available in our
-  // current STL implementation so use while loop on pop().  This should
-  // be changed when we get a newer implemetation of STL...
-
-  // m_parenStack.clear();
-  while (m_parenStack.size()) { m_parenStack.pop(); }
-
 } // end STILSigRefExpr::init
 
 
@@ -394,6 +389,31 @@ void  STILSigRefExpr::clearTree(STILSigRefExpr_Node * p_tree) {
   }
 
 } // end STILSigRefExpr::clearTree
+
+
+//--------------------------------------------------------------------------
+//!
+//!\brief   Free the outer parts of an expression whose parentheses were never
+//!         closed. Only needed after an error.
+//!
+//!\param
+//!
+//!\return  (void)
+//!
+//--------------------------------------------------------------------------
+void  STILSigRefExpr::clearParenStack() {
+
+  TRACEID("STILSigRefExpr::clearParenStack()",SEV_4);
+
+  while (!m_parenStack.empty()) {
+    STILSigRefExpr_Node * p_tree = (STILSigRefExpr_Node *) m_parenStack.top();
+    m_parenStack.pop();
+    if (p_tree != NULL) {
+      if (p_tree != m_exprTree) { clearTree(p_tree); delete p_tree; }
+    }
+  }
+
+} // end STILSigRefExpr::clearParenStack
 
 
 //--------------------------------------------------------------------------

@@ -11,21 +11,9 @@
  *****************************************************************************/
 
 
-#include <pthread.h>       // POSIX thread lib, run parser in separate thread
-
-
-//This block is to enable the use of semaphores
-//#ifdef __xxx__
-#ifdef __xlC__
- #define _MULTI_THREADED
- #include <sys/ipc.h>
- #include <sys/sem.h>
- #include <sys/stat.h>
-#else
- #include <semaphore.h>     // Semaphore library
- #undef open
- #define open open
-#endif
+// On AIX, one of the system header files #defines open to open64
+#undef open
+#define open open
 
 #include <errno.h>
 #include <unistd.h>        // getcwd
@@ -34,6 +22,7 @@
 #include "stil.h"          // STIL interface
 
 #include "stilcomstr.h"
+#include "stilparserthread.h"
 #include <list>
 #include <vector>
 
@@ -46,32 +35,13 @@ extern "C" int stil_yyparse();          // yyparse function built by YACC
 extern     int stil_yyparse();          // yyparse function built by YACC
 #endif
 extern void stiltok_parse_new_file();
+extern void stiltok_reset();                 // forget about any earlier file
 
 extern void stilgmr_set_stil(STIL *, const sstring); // function to pass "STIL *" & base filename to YACC
 extern void stiltok_set_file(FILE *); // function to pass STIL "FILE *" to LEX
 extern void stiltok_setbase_path(sstring); // function to pass STIL base path to LEX
 
-bool STIL::m_openedThreaded = FALSE;   // Init to no threaded STIL's open yet
-
-extern FILE *    p_orig_file;
-
-//! For now make these semaphores global since we cannot have more than on
-//! parser going at a time AFAIK. Eventually these semaphores should become
-//! part of the class as we extend the STIL API's to support multiple parsers
-//! going in multiple threads all at once.  Maybe this can be done with
-//! Flex/Bison or ANTLR??
-//#ifdef __xxx__
-#ifdef __xlC__
- int       semaphoreId  = -1;
- struct    sembuf  lockProducer = { 0,-1,0};
- struct    sembuf  unlockProducer = {0,1,0};
- struct    sembuf  lockConsumer  = {1,-1,0};
- struct    sembuf  unlockConsumer = {1,1,0};
-#else
- sem_t  stil_producer_semaphore; // Semaphore to enable producer (parser)
- sem_t  stil_consumer_semaphore; // Semaphore to enable consumer (API client)
- //Define functions used to enable and disable the two semaphores
-#endif
+STIL * STIL::m_pThreaded = NULL;       // Init to no threaded STIL's open yet
 
 //--------------------------------------------------------------------------
 //!
@@ -148,7 +118,7 @@ STIL::STIL(const STIL & stil) :
   updateEntityList();
 
   //! Call the "open" member function to open the STIL file
-  open(m_filename,m_openmode,m_patternBufferSize);
+  open(m_filename,m_openmode,0);
 
 } // end STIL::STIL(const STIL &)
 
@@ -208,6 +178,8 @@ STIL::~STIL() {
 
   TRACEID("STIL::~STIL",SEV_4);
 
+  closeFile();
+
 } // end STIL::~STIL
 
 
@@ -223,6 +195,12 @@ STIL::~STIL() {
 STIL &  STIL::operator=(const STIL & stil) {
 
   TRACEID("STIL::operator=",SEV_4);
+
+  //! Nothing to do when assigning an object to itself
+  if (this == &stil) { return *this; }
+
+  //! Let go of any file that is still open
+  closeFile();
 
   //! Copy the base class
   STILBlock::operator=(stil);
@@ -252,7 +230,7 @@ STIL &  STIL::operator=(const STIL & stil) {
   updateEntityList();
 
   //! Call the "open" member function to open the STIL file
-  open(m_filename,m_openmode);
+  open(m_filename,m_openmode,0);
 
   return *this;
 
@@ -271,6 +249,9 @@ STIL &  STIL::operator=(const STIL & stil) {
 void  STIL::init() {
 
   TRACEID("STIL::init()",SEV_4);
+
+  // Let go of any file that is still open
+  closeFile();
 
   // Initialize the base class
   STILBlock::init(Main);
@@ -314,79 +295,58 @@ void  STIL::open(const sstring & fname, OPENMODE omode, ULONG pbsize) {
 
   TRACEID("STIL::open",SEV_4);
 
-  bool threaded = false;      // Is threads required for this open
+  //! Ensure this object does not have a file open already
+  if (m_pFile) {
+    MSG(SEV_T,("File already in use. Open of STIL file failed."));
+  }
 
-  pthread_t parser_thread;    // run yyparse in separate thread
-  p_orig_file = NULL;
-
+  // NOTE: If we really want to support this then we will need to have a fully
+  //       object-oriented parser such that the parser and it's state is all
+  //       contained as an object with each STIL file.  May be do-able with new
+  //       versions of Bison or with newer technology parsers like ANTLR
+  if (omode == OPEN_READ) {
+    //! Ensure no other STIL object has been opened as threaded
+    if (pbsize && m_pThreaded) {
+      MSG(SEV_T,("Attempted to open multiple STIL files as threaded."));
+    }
+    //! Ensure the parser is not halfway through another file
+    if (stil_parser_paused()) {
+      MSG(SEV_T,("Attempted to open a STIL file while another is being read."));
+    }
+  }
 
   //! Save in the filename and open mode parameters
   m_filename            = fname;
   m_openmode            = omode;
   m_patternBufferSize = pbsize;
 
-  //! If this STIL object is opened as READ and has a buffer size then
-  //! threads and controlling semaphores are required
-  if (   (m_openmode == OPEN_READ)
-      && m_patternBufferSize) {
-
-    //! Ensure no other STIL object has been opened as threaded
-    if (m_openedThreaded) {
-      // NOTE: If we really want to support this then we will need to
-      //       have a fully object-oriented parser such that the parser
-      //       and it's state is all contained as an object with each
-      //       STIL file.  May be do-able with new versions of Bison or
-      //       with newer technology parsers like ANTLR
-      MSG(SEV_T,("Attempted to open multiple STIL files as threaded."));
-
-    }
-
-
-//#ifdef __xxx__
-#ifdef __xlC__
-
-    //! Create the two semaphores
-    semaphoreId = semget(IPC_PRIVATE, 2, S_IRUSR | S_IWUSR);
-    if(semaphoreId <= 0){
-      MSG(SEV_T,("SemaphoreId could not be initialized"));
-    }
-    //! Initialization of producer semaphore to 1
-    if(semctl(semaphoreId, 0, SETVAL, (int)1) != 0){
-      MSG(SEV_T,("The producer semaphore could not be initialized"));
-    }
-    //! Initialization of consumer semaphore to 1
-    if(semctl(semaphoreId, 1, SETVAL, (int)1) != 0){
-      MSG(SEV_T,("The consumer semaphore could not be initialized"));
-    }
-    //! Disable consumer semaphore
-    semop(semaphoreId, &lockConsumer,1);
-
-#else
-
-    //! Initialize the producer/consumer semaphores
-    sem_init(&stil_producer_semaphore,0,1);
-    sem_init(&stil_consumer_semaphore,0,1);
-
-    //! Disable consumer semaphore
-    sem_wait(&stil_consumer_semaphore);
-
-#endif
-
-
-    //! Indicate that we've opened a threaded STIL object
-    m_openedThreaded = true;
-    threaded        = true;
+  //! Open the file. After an error, release the file and forget what was read,
+  //! so that this object and the parser can be used again.
+  try {
+    openFile();
+  }
+  catch (...) {
+    closeFile();
+    init();
+    throw;
   }
 
-  //! Ensure the FILE is not already open
-  if (m_pFile) {
-    MSG(SEV_T,("File already in use. Open of STIL file failed."));
-  }
+} // end STIL::open
 
-  //! Ensure the FILE is not already open
-  if (m_pFile) {
-    MSG(SEV_T,("File already in use. Open of STIL file failed."));
-  }
+
+//--------------------------------------------------------------------------
+//!
+//!\brief  Open the file with the name and mode in this object. If it is opened
+//!        for READ, parse it, at least up to the first part that is buffered.
+//!
+//!\param
+//!
+//!\return  (void)
+//!
+//--------------------------------------------------------------------------
+void  STIL::openFile() {
+
+  TRACEID("STIL::open",SEV_4);
 
   //! Don't allow bufered option for files opened as OPEN_WRITE yet!!
   if ( (m_openmode == OPEN_WRITE) && m_patternBufferSize) {
@@ -470,6 +430,9 @@ void  STIL::open(const sstring & fname, OPENMODE omode, ULONG pbsize) {
     pathname += m_filename;
     pathname.erase(pathname.rfind('/') + 1);
 
+    //! Tell LEX to forget about any earlier file
+    stiltok_reset();
+
     //! Tell LEX about the base path of the file being parsed
     stiltok_setbase_path(pathname);
 
@@ -485,63 +448,18 @@ void  STIL::open(const sstring & fname, OPENMODE omode, ULONG pbsize) {
     stilgmr_set_stil(this, m_filename);
 
     //! Kick off the parser
-    //! NOTE: For theaded STIL files the parser runs it it's own thread
-    if (threaded) {
-
-
-//#ifdef __xxx__
-#ifdef __xlC__
-    //! Initialize the producer/consumer semaphores to both be inactive
-    if(semctl(semaphoreId, 0, SETVAL, (int)0) != 0){
-      MSG(SEV_T,("The producer semaphore could not be initialized"));
-    }
-    if(semctl(semaphoreId, 1, SETVAL, (int)0) != 0){
-      MSG(SEV_T,("The consumer semaphore could not be initialized"));
-    }
-
-      pthread_create(&parser_thread,
-                     NULL,
-                     (void*(*)(void*)) &stil_yyparse,
-                     NULL);
-
-      //! Block waiting for producer to enable consumer
-      //! NOTE: This blocks here before returning from the "open()"
-      //!       to prevent the client of the API's from trying to
-      //!       consume before the producer (parser) has produced
-      //!       up to the first pattern block's buffer size
-      MSG(SEV_1,("ZZZ-Semaphore: block on consumer..."));
-      semop(semaphoreId, &lockConsumer, 1);
-      MSG(SEV_1,("ZZZ-Semaphore: consumer free..."));
-
-
-#else
-      //! Initialize the producer/consumer semaphores to both be inactive
-      sem_init(&stil_producer_semaphore,0,0);
-      sem_init(&stil_consumer_semaphore,0,0);
-
-      pthread_create(&parser_thread,
-                     NULL,
-                     (void*(*)(void*)) &stil_yyparse,
-                     NULL);
-
-      //! Block waiting for producer to enable consumer
-      //! NOTE: This blocks here before returning from the "open()"
-      //!       to prevent the client of the API's from trying to
-      //!       consume before the producer (parser) has produced
-      //!       up to the first pattern block's buffer size
-      MSG(SEV_1,("ZZZ-Semaphore: block on consumer..."));
-      sem_wait(&stil_consumer_semaphore);
-      MSG(SEV_1,("ZZZ-Semaphore: consumer free..."));
-
-#endif
-
+    //! NOTE: If the patterns are buffered then the parser runs in its own thread,
+    //!       and this returns as soon as the buffer is full
+    if (m_patternBufferSize) {
+      m_pThreaded = this;
+      stil_parser_start();
     }
     else {
       stil_yyparse();
     }
   }
 
-} // end STIL::open
+} // end STIL::openFile
 
 //--------------------------------------------------------------------------
 //!
@@ -564,34 +482,45 @@ void STIL::close() {
 
   }
 
+  if (   (m_pFile != NULL)
+      && (m_pFile != stdin)
+      && (m_pFile != stdout)
+     ) {
+    MSG(SEV_I,("Closing STIL file: %s",m_filename.c_str()));
+  }
+
+  closeFile();
+
+} // end STIL::close
+
+
+//--------------------------------------------------------------------------
+//!
+//!\brief  Stop reading and close the file, without writing anything
+//!
+//!\param
+//!
+//!\return  (void)
+//!
+//--------------------------------------------------------------------------
+void STIL::closeFile() {
+
+  //! If this object is using the parser thread then end it
+  if (m_pThreaded == this) {
+    stil_parser_stop();
+    m_pThreaded = NULL;
+  }
+
   //! Close the associated FILE
   if (   (m_pFile != NULL)
       && (m_pFile != stdin)       // Let OS close stdin
       && (m_pFile != stdout)      // Let OS close stdout
      ) {
-    MSG(SEV_I,("Closing STIL file: %s",m_filename.c_str()));
     fclose(m_pFile);
-    m_pFile = NULL;
-
-    // We can open one threaded file at a time, but not more than one at a
-    //  time. If we just had one threaded file open, then right now we're
-    //  closing it- so set the "opened & threaded" file back to false.
-    // That way, we are able to "serially" open one threaded file after
-    //  another.
-    if (m_openedThreaded) {
-//#ifdef __xxx__
-#ifdef __xlC__
-     // nada
-#else
-      sem_destroy(&stil_producer_semaphore);
-      sem_destroy(&stil_consumer_semaphore);
-#endif
-      m_openedThreaded = false;
-    }
   }
+  m_pFile = NULL;
 
-
-} // end STIL::close
+} // end STIL::closeFile
 
 
 //--------------------------------------------------------------------------

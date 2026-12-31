@@ -76,6 +76,15 @@
 /* Let's just grab the original header files here, plus any new ones */
 
 
+/* Turn errors from the library into Perl errors, to be caught with eval */
+%include "exception.i"
+%exception {
+  try { $action }
+  catch (const std::exception & error) {
+    SWIG_exception(SWIG_RuntimeError, error.what());
+  }
+}
+
 %include "stilentity.h"
 %include "stilblock.h"
 %include "stil.h"
