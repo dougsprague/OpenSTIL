@@ -96,12 +96,15 @@ STILPatternBlock::STILPatternBlock(const STILPatternBlock & s) :
                                    m_fixedList(s.m_fixedList),
                                    m_callList(s.m_callList),
                                    m_macroList(s.m_macroList),
-                                   m_loopList(s.m_loopList),
-                                   m_shiftList(s.m_shiftList),
+                                   m_loopList(),
+                                   m_shiftList(),
                                    m_hasShiftBlock(s.m_hasShiftBlock)
                                   {
 
   TRACEID("STILPatternBlock::STILPatternBlock",SEV_4);
+
+  //! Make our own copies of the loop and shift blocks
+  copyLoopsAndShifts(s);
 
   //! Update all complex entries in the entity list
   updateEntityList();
@@ -122,6 +125,8 @@ STILPatternBlock::~STILPatternBlock() {
 
   TRACEID("STILPatternBlock::~STILPatternBlock",SEV_4);
 
+  freeLoopsAndShifts();
+
 } // end STILPatternBlock::~STILPatternBlock
 
 
@@ -138,6 +143,9 @@ STILPatternBlock &  STILPatternBlock::operator=(const STILPatternBlock & s) {
 
   TRACEID("STILPatternBlock::operator=",SEV_4);
 
+  //! Nothing to do when assigning an object to itself
+  if (this == &s) { return *this; }
+
   //! Copy the base class
   STILBlock::operator=(s);
 
@@ -147,8 +155,7 @@ STILPatternBlock &  STILPatternBlock::operator=(const STILPatternBlock & s) {
   m_fixedList          = s.m_fixedList;
   m_callList           = s.m_callList;
   m_macroList          = s.m_macroList;
-  m_loopList           = s.m_loopList;
-  m_shiftList          = s.m_shiftList;
+  copyLoopsAndShifts(s);
   m_hasShiftBlock     = s.m_hasShiftBlock;
 
   //! Update all complex entries in the entity list
@@ -181,8 +188,7 @@ void  STILPatternBlock::init() {
   m_fixedList.clear();
   m_callList.clear();
   m_macroList.clear();
-  m_loopList.clear();
-  m_shiftList.clear();
+  freeLoopsAndShifts();
   m_hasShiftBlock = false;
 
 } // end STILPatternBlock::init
@@ -209,8 +215,7 @@ void  STILPatternBlock::clear() {
   m_fixedList.clear();
   m_callList.clear();
   m_macroList.clear();
-  m_loopList.clear();
-  m_shiftList.clear();
+  freeLoopsAndShifts();
   m_hasShiftBlock = false;
 
 } // end STILPatternBlock::clear
@@ -361,6 +366,63 @@ void STILPatternBlock::updateEntityList() {
   }
 
 } // end STILPatternBlock::updateEntityList
+
+
+//--------------------------------------------------------------------------
+//!
+//!\brief   Replace the loop and shift blocks with copies of those in another
+//!         block. The caller must then call updateEntityList().
+//!
+//!\param   s  Block to copy from (must not be this block)
+//!
+//!\return  (void)
+//!
+//--------------------------------------------------------------------------
+void STILPatternBlock::copyLoopsAndShifts(const STILPatternBlock & s) {
+
+  TRACEID("STILPatternBlock::copyLoopsAndShifts",SEV_4);
+
+  freeLoopsAndShifts();
+
+  list<STILLoop*>::const_iterator   l_iter;
+  for (l_iter = s.m_loopList.begin(); l_iter != s.m_loopList.end(); ++l_iter) {
+    m_loopList.push_back(new STILLoop(**l_iter));
+  }
+
+  list<STILShift*>::const_iterator  s_iter;
+  for (s_iter = s.m_shiftList.begin(); s_iter != s.m_shiftList.end(); ++s_iter) {
+    m_shiftList.push_back(new STILShift(**s_iter));
+  }
+
+} // end STILPatternBlock::copyLoopsAndShifts
+
+
+//--------------------------------------------------------------------------
+//!
+//!\brief   Free the loop and shift blocks, which this block owns
+//!
+//!\param
+//!
+//!\return  (void)
+//!
+//--------------------------------------------------------------------------
+void STILPatternBlock::freeLoopsAndShifts() {
+
+  TRACEID("STILPatternBlock::freeLoopsAndShifts",SEV_4);
+
+  list<STILLoop*>::iterator         l_iter;
+  for (l_iter = m_loopList.begin(); l_iter != m_loopList.end(); ++l_iter) {
+    delete *l_iter;
+  }
+  m_loopList.clear();
+
+  list<STILShift*>::iterator        s_iter;
+  for (s_iter = m_shiftList.begin(); s_iter != m_shiftList.end(); ++s_iter) {
+    delete *s_iter;
+  }
+  m_shiftList.clear();
+
+} // end STILPatternBlock::freeLoopsAndShifts
 
 //--------------------------------------------------------------------------
 //!

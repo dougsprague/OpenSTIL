@@ -99,11 +99,14 @@ STILSigRefExpr &  STILSigRefExpr::operator=(const STILSigRefExpr & s) {
 
   TRACEID("STILSigRefExpr::operator=",SEV_4);
 
+  //! Nothing to do when assigning an object to itself
+  if (this == &s) { return *this; }
+
   //! Copy the base class
   STILEntity::operator=(s);
 
-  //! Copy the class members
-  m_exprTree   = NULL;
+  //! Free the old expression tree, then copy the class members
+  clearTree();
   m_exprText   = s.m_exprText;
   //expr_eval   = s.expr_eval;
   m_parenStack = s.m_parenStack;

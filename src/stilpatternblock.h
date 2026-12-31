@@ -155,6 +155,12 @@ class STILPatternBlock : public STILBlock {
     // - Update the pointers to complex entities in the entity list
     void updateEntityList();
 
+    // - Replace the loop and shift blocks with copies of those in another block
+    void copyLoopsAndShifts(const STILPatternBlock & s);
+
+    // - Free the loop and shift blocks, which this block owns
+    void freeLoopsAndShifts();
+
 }; // end STILPatternBlock class
 
 // Inline functions:

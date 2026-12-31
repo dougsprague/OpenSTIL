@@ -2543,7 +2543,9 @@ pat_stmt              : waveform_table_kwd wft _STIL_SEMI
                           loops.pop_back();
 
                           // Add the loop to its parent pattern block
+                          // (the parent makes its own copy)
                           p_patternblock->addLoop(*p_loop);
+                          delete p_loop;
 
                           // If no more loops
                           if (loops.size() == 0) {

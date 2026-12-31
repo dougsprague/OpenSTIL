@@ -293,6 +293,9 @@ void STILPatternEval::iterPatternBlockStatements(const STILEntity & stmt)
             pCall = (const STILCall*)&stmt;
             // Setup for the procedure call in the evaluator
             pProc = m_pCurrEvalEng->callProcedure(*pCall);
+            if (pProc == NULL) {
+              MSG(SEV_T,("Unable to continue without the called Procedure. %s",stmt.getParseInfo().c_str()));
+            }
             iterSubPatternBlock(pProc);
 
             // Setup for procedure return in the evaluator-
@@ -314,6 +317,9 @@ void STILPatternEval::iterPatternBlockStatements(const STILEntity & stmt)
             pMacro    = (const STILMacro*)&stmt;
             // Setup for the Macro call in the evaluator
             pMacroDef = m_pCurrEvalEng->callMacroDef(*pMacro);
+            if (pMacroDef == NULL) {
+              MSG(SEV_T,("Unable to continue without the called MacroDef. %s",stmt.getParseInfo().c_str()));
+            }
             iterSubPatternBlock(pMacroDef);
 
             // Setup for Macro return in the evaluator-

@@ -246,6 +246,9 @@ void stilevalProcessPatternBlockStatement(const STILEntity & stmt)
             pCall = (const STILCall*)&stmt;
             // Setup for the procedure call in the evaluator
             pProc = globals.pCurrEE->callProcedure(*pCall);
+            if (pProc == NULL) {
+              MSG(SEV_T,("Unable to continue without the called Procedure. %s",stmt.getParseInfo().c_str()));
+            }
             stilevalProcessSubPatternBlock(pProc);
 
             if (globals.options.createTTFile) {
@@ -285,6 +288,9 @@ void stilevalProcessPatternBlockStatement(const STILEntity & stmt)
             pMacro    = (const STILMacro*)&stmt;
             // Setup for the Macro call in the evaluator
             pMacroDef = globals.pCurrEE->callMacroDef(*pMacro);
+            if (pMacroDef == NULL) {
+              MSG(SEV_T,("Unable to continue without the called MacroDef. %s",stmt.getParseInfo().c_str()));
+            }
             stilevalProcessSubPatternBlock(pMacroDef);
 
             if (globals.options.createTTFile) {
