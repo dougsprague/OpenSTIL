@@ -1,1 +1,15 @@
-#Douglas Sprague,  please add appropriate news here
+2026-12-30  OpenSTIL moves to GitHub
+
+  The project now lives on GitHub, with its full history from SourceForge. The
+  last version from there is tagged "sourceforge-final".
+
+  * Builds without warnings with current versions of g++, flex and bison
+  * File paths can be any length. Paths over 255 characters used to crash.
+  * File names with spaces and other special characters work with compressed
+    files and with stil2wave
+  * Input files with two-character names are no longer taken for compressed files
+  * Programs can be run from a directory that is not writable
+  * Several memory errors fixed
+  * The regression test runs from any directory
+
+For earlier changes, see ChangeLog.
