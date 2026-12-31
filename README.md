@@ -75,6 +75,14 @@ regtrun.sh 1
 
 See [testcases/README](testcases/README) for how to add a testcase.
 
+A second script checks long paths and unusual file names, and needs no setup:
+
+```bash
+devel-tools/pathtest.sh
+```
+
+GitHub runs all of these on every change.
+
 ## Contributing
 
 Bug reports, STIL files that show a problem, and changes are welcome. Coding

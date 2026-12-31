@@ -1,0 +1,50 @@
+# Build and test OpenSTIL on every change
+name: Build and test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:      # allows starting it by hand from the Actions page
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Normal build
+            cxx: g++
+          - name: Memory checks
+            # Stops with an error on invalid memory use or undefined behavior
+            cxx: g++ -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer
+    env:
+      ASAN_OPTIONS: detect_leaks=0      # there are known leaks, not fixed yet
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y g++ make flex bison
+
+      - name: Build
+        run: make -C src -j4 CXX="${{ matrix.cxx }}"
+
+      - name: Sample programs
+        run: make -C src test
+
+      - name: Regression test
+        run: |
+          export STILROOT=$PWD LD_LIBRARY_PATH=$PWD/lib PATH=$PWD/bin:$PWD/devel-tools:$PATH
+          regtrun.sh 1 || { cat testcases/test1/diffs; exit 1; }
+
+      - name: Path tests
+        run: devel-tools/pathtest.sh
