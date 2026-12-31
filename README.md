@@ -11,7 +11,7 @@ from there is included here.
 
 ## Building
 
-You need `g++`, `make`, `flex`, `bison` and `gzip`. On Ubuntu:
+You need `g++` (with C++11 or newer), `make`, `flex`, `bison` and `gzip`. On Ubuntu:
 
 ```bash
 sudo apt-get install build-essential flex bison
@@ -66,13 +66,47 @@ standard output:
 bin/stil2wave testcases/samples/simple.stil 2> simple.vcd
 ```
 
+The programs return 0 if there were no errors. Otherwise they return 8 (error),
+12 (severe error) or 16 (terminal error, the program had to stop).
+
+## Handling errors in your own program
+
+The library prints a message for every problem. If it can't continue, it also
+throws a `STILError`:
+
+```cpp
+#include "stilcom.h"
+#include "stil.h"
+
+int main(int argc, char *argv[]) {
+  for (int i = 1; i < argc; i++) {
+    try {
+      STIL stil;
+      stil.open(argv[i]);
+      stil.verify();
+      stil.close();
+    }
+    catch (const STILError & error) {
+      std::cerr << argv[i] << ": " << error.what() << std::endl;
+    }
+  }
+}
+```
+
+Long patterns are read a piece at a time, so an error can also be thrown while
+you go through a pattern, not only by `open`. Only one file can be read at a time.
+
+Problems that don't stop the library are only printed. The global variable
+`COM_RC` holds the return code of the worst one so far, and you can set it back
+to 0.
+
 ## Tests
 
 `make test` in `src` runs everything:
 
 - the sample programs
 - `devel-tools/featuretest.sh`: small files in `testcases/features` that cover
-  loops, scan procedures, macros, copying, writing, and rejecting bad input
+  loops, scan procedures, macros, copying, writing, and errors in STIL files
 - `devel-tools/pathtest.sh`: long paths and unusual file names
 - `devel-tools/regtrun.sh`: the original regression testcase. See
   [testcases/README](testcases/README) for how to add one.
@@ -84,7 +118,8 @@ make clean
 make -j test CXX="g++ -fsanitize=address,undefined -fno-sanitize-recover=all"
 ```
 
-GitHub runs the tests both ways on every change.
+GitHub runs the tests both ways on every change, and also with a check for
+conflicts between threads (`-fsanitize=thread`).
 
 ## Contributing
 

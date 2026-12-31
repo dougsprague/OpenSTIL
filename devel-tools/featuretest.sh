@@ -89,8 +89,22 @@ bad bad_no_padding        16 'No pad WFC specified'
 bad bad_syntax_in_loop    16 'Syntax Error [Line: 30]'
 bad bad_unfinished        16 'Syntax Error'
 bad bad_signal            16 'The symbol [NOSUCH] cannot be evaluated'
-# Reported, but the exit code is still 0. It should not be.
-bad bad_waveform           0 'WFC "Q" is not defined'
+bad bad_waveform          12 'WFC "Q" is not defined'
+
+# --- One program that reads bad files, recovers, and goes on with good ones
+{ sed '/^  Stop;/,$d' long.stil; echo "  V { AIN=1; ;; } Stop; }"; } > bad_near_end.stil
+sed "s/^Timing tim/SignalGroups { G = '(CLK + (SEN + AIN'; }\n&/" loops.stil > bad_parentheses.stil
+sed '/^Signals/,$d' loops.stil > bad_missing_include.stil
+echo 'Include "nowhere/missing.stil";' >> bad_missing_include.stil
+mkdir -p one/sub two/sub
+printf 'STIL 1.0;\nInclude "sub/inner.stil";\n' | tee one/bad_inside_include.stil > two/includes.stil
+echo 'STIL 1.0; Ann {* first *} ;;' > one/sub/inner.stil
+echo 'STIL 1.0; Ann {* second *}'  > two/sub/inner.stil
+sed '/^STIL/d' loops.stil | tee -a one/bad_inside_include.stil >> two/includes.stil
+if run 0 "$BIN/stilerrortest" good long.stil loops.stil two/includes.stil simple.stil \
+     bad bad_syntax_in_loop.stil bad_unfinished.stil bad_near_end.stil bad_parentheses.stil \
+         bad_missing_include.stil one/bad_inside_include.stil no_such_file.stil
+then grep '^ok' log; else grep -E '^(ok|FAILED)' log; fail "recovering from errors"; fi
 
 if [[ $FAILED -eq 0 ]]; then echo "All feature checks passed."; fi
 exit $FAILED

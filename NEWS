@@ -1,3 +1,15 @@
+2026-12-30  Errors no longer end the program
+
+  * When the library can't continue, it throws a STILError instead of calling
+    exit(). A program can catch it and go on with other files. See README.md.
+    Programs that don't catch it still end, but without a normal exit code.
+  * stilverify, stileval and stil2wave return a nonzero exit code if any error
+    was reported. Some errors used to end with exit code 0, and so did running
+    out of disk space with little output.
+  * The parser thread ends properly when a file is closed, also when it has only
+    been read in part
+  * The global semaphores are gone. The code now needs C++11 or newer.
+
 2026-12-30  OpenSTIL moves to GitHub
 
   The project now lives on GitHub, with its full history from SourceForge. The
@@ -15,6 +27,7 @@
     instead of crashing
   * STIL objects with a Spec block can be copied, and loops are written correctly
   * "make test" runs all tests, including new ones for loops, scan and bad input
+  * One program can read several files without leaking memory
   * The regression test runs from any directory
 
 For earlier changes, see ChangeLog.
