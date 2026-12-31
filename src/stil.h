@@ -13,19 +13,6 @@
 #ifndef STIL_H
 #define STIL_H
 
-#include <pthread.h>       // POSIX thread lib, run parser in separate thread
-
-//#ifdef __xxx__
-#ifdef __xlC__
-  // nothing
-#else
-  #include <semaphore.h>     // Semaphore library
-  #undef open
-  #define open open
-#endif
-
-
-
 #include "stilcom.h"               // Common library
 
 #include "stilblock.h"         // STIL Block class interface

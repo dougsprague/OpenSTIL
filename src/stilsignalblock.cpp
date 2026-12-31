@@ -577,7 +577,7 @@ char STILSignalBlock::evalTrans(sstring& tstr, LONG linenum) const {
     }
   }    // end base dec/hex
 
-  //! To make AIX happy: (check to make sure that a character has been returned)
+  //! Nothing matched
   MSG(SEV_W,("No WFC translation was possible. Returning '?'"));
   return ('?');
 

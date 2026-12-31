@@ -33,8 +33,7 @@ typedef char                    *STRING;
 typedef unsigned char            UCHAR;
 typedef signed char              SCHAR;
 
-// if linux/gcc 64bit or AIX/xlC 64bit
-#if defined(__LP64__) || defined(__64BIT__)
+#if defined(__LP64__)
 typedef unsigned int             ULONG;            // 64 bits
 typedef signed int               LONG;
 #else

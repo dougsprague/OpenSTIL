@@ -35,8 +35,6 @@ REGRESSDIR=$STILROOT/regress/$DATE
 SYS=$(uname -s)
 if [[ $SYS = Linux ]]; then
   SYS=${SYS}$(uname -r)
-elif [[ $SYS = AIX ]]; then
-  SYS=${SYS}$(uname -v)$(uname -r)
 else
   SYS=${SYS}unknown
 fi

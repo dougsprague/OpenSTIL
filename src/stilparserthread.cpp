@@ -16,11 +16,7 @@
 #include <mutex>
 #include <thread>
 
-#ifdef __xlC__
-extern "C" int stil_yyparse();          // yyparse function built by YACC
-#else
 extern     int stil_yyparse();          // yyparse function built by YACC
-#endif
 
 namespace {
 

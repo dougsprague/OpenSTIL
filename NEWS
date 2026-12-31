@@ -9,6 +9,7 @@
   * The parser thread ends properly when a file is closed, also when it has only
     been read in part
   * The global semaphores are gone. The code now needs C++11 or newer.
+  * AIX and Cygwin are no longer supported. On Windows, use WSL.
 
 2026-12-30  OpenSTIL moves to GitHub
 

@@ -10,7 +10,6 @@
 #
 # *****************************************************************************/
 
-OSTYPE=$(shell uname -s)
 YACC=bison
 LEX=lex
 
@@ -25,10 +24,6 @@ else
   PP_SUFFIX=
 endif
 
-ifeq ($(OSTYPE),AIX)
-  CPUTYPE=$(shell uname -m)
-endif
-
 # Sometimes we want to disable building shared libs to enable easier debugging;
 # If so, set SHARED=FALSE before calling make.
 ifeq ($(SHARED),FALSE)
@@ -40,42 +35,16 @@ else
   LIBEXT=so
 endif
 
-ifeq ($(OSTYPE),AIX)
-  CXX=xlC
-  CC=xlC
-  CXXFLAGS=-q64	-qnolm
-  LDFLAGS=-lpthread -q64
-  LEX_OPTS=-t
-  SHARED_FLAGS=
-endif
-ifeq ($(OSTYPE),Linux)
-  CXX=g++
-  CC=g++
-  LEX_OPTS=-t -l
-  CPUTYPE=$(shell uname -m)
-  ifeq ($(CPUTYPE),x86_64)
-    CXXFLAGS=-m64 $(SHARED_FLAGS)
-    LDFLAGS=-lpthread -m64
-  else
-    CXXFLAGS=$(SHARED_FLAGS)
-    LDFLAGS=-lpthread
-  endif
-endif
-ifeq ($(OSTYPE),CYGWIN_NT-5.1)
-  CXX=g++
-  CC=g++
-  LEX=flex
-  LEX_OPTS=-t -l
-  LIBEXT=dll
-  CPUTYPE=$(shell uname -m)
-  ifeq ($(CPUTYPE),x86_64)
-    CXXFLAGS=-Wno-deprecated -m64 -shared
-    LDFLAGS=-lpthread -m64
-  else
-    #CXXFLAGS=-Wno-deprecated
-    CXXFLAGS=-shared
-    LDFLAGS=-lpthread
-  endif
+CXX=g++
+CC=g++
+LEX_OPTS=-t -l
+CPUTYPE=$(shell uname -m)
+ifeq ($(CPUTYPE),x86_64)
+  CXXFLAGS=-m64 $(SHARED_FLAGS)
+  LDFLAGS=-lpthread -m64
+else
+  CXXFLAGS=$(SHARED_FLAGS)
+  LDFLAGS=-lpthread
 endif
 
 ifeq ($(OPT),TRUE)
@@ -86,8 +55,7 @@ else
     CXXFLAGS:=$(CXXFLAGS) -pg
     LDFLAGS:=$(LDFLAGS) -pg
   else
-    # Turn on optimization and preserve debug info here. OK for Linux...
-    # Maybe need to remove -O2 for AIX.
+    # Turn on optimization and preserve debug info here.
     # The default build mode SHOULD be -O, and not -g, making it easy for users
     #  to build as optimized (without setting OPT=TRUE) and not as easy for
     #  developers...
@@ -206,11 +174,6 @@ $(LIB)/libstil.a:  \
 	ar rs $(LIB)/libstil.a $(OBJS)
 
 $(LIB)/libstil.so:  \
-	  $(OBJS)
-	${CXX} ${CXXFLAGS} -o $(LIB)/libstil.$(LIBEXT) \
-	  $(OBJS)
-
-$(LIB)/libstil.dll:  \
 	  $(OBJS)
 	${CXX} ${CXXFLAGS} -o $(LIB)/libstil.$(LIBEXT) \
 	  $(OBJS)
