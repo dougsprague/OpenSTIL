@@ -107,6 +107,9 @@ class STIL : public STILBlock {
     void                init();
 
     // - Open a STIL file for either READ or WRITE
+    //   Throws STILError if it fails. This object is then empty, and can be
+    //   used again. If the patterns are buffered, an error in a part that is
+    //   read later is thrown by the iterator that gets there.
     void                open(const sstring &,
                              OPENMODE openmode = OPEN_READ,
                              ULONG pat_buf_size = STIL_DEFAULT_PAT_BUF_SIZE);
@@ -209,6 +212,12 @@ class STIL : public STILBlock {
     // Was validatePatternBurst_ref, still refers to PatternBurstRef
     bool                validatePatternBurst(const STILEntity &) const;
 
+    // - The work of open(), without cleaning up after errors
+    void                openFile();
+
+    // - Stop reading and close the file, without writing anything
+    void                closeFile();
+
     // - Write out the STIL object to the specified file
     void                write(FILE *) const;
 
@@ -221,7 +230,7 @@ class STIL : public STILBlock {
     //sstring                 m_filename;          // Name of STIL file
     OPENMODE               m_openmode;          // Open mode for the fstream
     FILE                  *m_pFile;            // File stream ptr for STIL file.
-    static bool            m_openedThreaded;   // Have we already opened as threaded
+    static STIL           *m_pThreaded;        // The object using the parser thread, if any
     ULONG                  m_patternBufferSize;  // Pattern block buffer size
 
     sstring            m_version;           // STIL Version (from STIL <version>)

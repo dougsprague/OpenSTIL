@@ -42,7 +42,7 @@ void showSyntax()
 ///////////////////////////////////////////////////////////////////////////////
 // Process the flags, call the evaluator
 ///////////////////////////////////////////////////////////////////////////////
-int main(LONG argc, char *argv[])
+static void run(LONG argc, char *argv[])
 {
 
   TRACEID("main",SEV_2);
@@ -79,6 +79,11 @@ int main(LONG argc, char *argv[])
 
   stilevalMain();
 
+}
+
+int main(int argc, char *argv[])
+{
+  return com_run_program(run,argc,argv);
 }
 
 ///////////////////////////////////////////////////////////////////////////////

@@ -19,23 +19,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-//This block allows the implementation of semaphores
-//#ifdef __xxx__
-#ifdef __xlC__
- #include <pthread.h>
- #define _MULTI_THREADED
- #include <sys/ipc.h>
- #include <sys/sem.h>
- #include <sys/stat.h>
- extern struct    sembuf  lockProducer;
- extern struct    sembuf  unlockProducer;
- extern struct    sembuf  lockConsumer;
- extern struct    sembuf  unlockConsumer;
-#else
- #include <semaphore.h>              // Semaphore library interface
- #undef open
- #define open open
-#endif
 
 #include "stilcom.h"
 #include "stilcomstr.h"
@@ -77,6 +60,7 @@
 #include "stilextension.h"
 #include "stilcall.h"
 #include "stilmacro.h"
+#include "stilparserthread.h"
 
 
 using std::string;
@@ -100,16 +84,8 @@ void stilgmr_done_pattern_block();
 void stilgmr_done_parsing();
 string stilgmr_curr_filename();
 
-// Variable for implementing the parser running a separate thread with
-// to allow buffering of pattern data inside "Pattern" blocks.
-//#ifdef __xxx__
-#ifdef __xlC__
- extern int                    semaphoreId;// See stil.cpp
-#else
- extern  sem_t                 stil_producer_semaphore; // See stil.cpp
- extern  sem_t                 stil_consumer_semaphore; // See stil.cpp
-#endif
-
+// For running the parser in a separate thread, to allow buffering of pattern
+// data inside "Pattern" blocks.
 static  LONG                  threaded_pattern_bufcount=  0; // # entries buffered
 
 STIL             *p_stil   (NULL);      // Ptr to STIL object to store parsed info
@@ -146,7 +122,7 @@ STILSelector      selector;             // Local Selector object
 STILTerminationItem ti;                 // Local TerminationItem object
 STILTerminations    termination;        // Local Terminations object
 STILTermination   term_type;            // Local Termination Type
-STILLoop         *p_loop;               // Local Loop object ptr
+STILLoop         *p_loop   (NULL);               // Local Loop object ptr
 STILShift         shift;                // Local Shift object
 STILWaveformTable waveformtable;        // Local WaveformTable object
 STILSubWaveform   swf;                  // Local SubWaveform object
@@ -3328,31 +3304,8 @@ void stilgmr_new_pattern_stmt() {
         //! Indicate that this pattern block is blocked in the parser thread
         p_pattern->setParserBlocked(true);
 
-//#ifdef __xxx__
-#ifdef __xlC__
-       //! Enable consumer semaphore
-       MSG(SEV_1,("AAA-Semaphore: enabling consumer..."));
-       semop(semaphoreId,&unlockConsumer,1);
-
-        //! Block on the producer semaphore until consumer has consumed buffer
-        //! and enabled producer.
-        MSG(SEV_1,("AAA-Semaphore: block on producer..."));
-        semop(semaphoreId,&lockProducer,1);
-        MSG(SEV_1,("AAA-Semaphore: producer free..."));
-#else
-        //! Enable consumer semaphore
-        MSG(SEV_1,("AAA-Semaphore: enabling consumer..."));
-        sem_post(&stil_consumer_semaphore);
-
-        //! Block on the producer semaphore until consumer has consumed buffer
-        //! and enabled producer.
-        MSG(SEV_1,("AAA-Semaphore: block on producer..."));
-        sem_wait(&stil_producer_semaphore);
-        MSG(SEV_1,("AAA-Semaphore: producer free..."));
-#endif
-
-
-
+        //! Let the reader use the buffered statements, then continue
+        stil_parser_pause();
 
         threaded_pattern_bufcount = 0;   // zero buffer count
     }
@@ -3363,41 +3316,6 @@ void stilgmr_new_pattern_stmt() {
 // function to manage end of "Pattern" block for threaded STIL processing
 void stilgmr_done_pattern_block() {
 
-
-/**************************************************************************
- * Commented the following block of code because this was causing
- * the parser thread to segfault because it was blocked waiting for
- * the API thread to ask for more patterns but when we reached the
- * end of the patterns, the main executable exited and all the destructors
- * were called and then this code ended up being executed (only when
- * running in the debugger).  When this code executed it segfaulted
- * because shared data that it was accessing had already been distructed.
- * Now with this change, we will keep trying to fill the buffer area
- * with pattern statements from the next pattern block.  If there are no
- * more pattern blocks then the following function in this file
- * "stilgmr_done_parsing()" will cause this thread to exit using the
- * pthread_exit() system call to close things down properly.
- **************************************************************************
- * //! If we are not flushing through this entire pattern block
- * //!  & this stil file was opened with a buffer area (it's threaded)
- * if (   !p_pattern->getFlush()
- *     && (p_stil->getPatternBufferSize() > 0) ) {
- * #ifdef __GNUC__
- *   //! Enable consumer semaphore
- *   MSG(SEV_I,("End of Pattern Block: %s",C_STR(p_patternblock->getName())));
- *   MSG(SEV_1,("BBB-Semaphore: enabling consumer..."));
- *   sem_post(&stil_consumer_semaphore);
- *
- *   //! Block on the producer semaphore until consumer has remaining pattern data
- *   //! and enabled producer.
- *   MSG(SEV_1,("BBB-Semaphore: block on producer..."));
- *   sem_wait(&stil_producer_semaphore);
- *   MSG(SEV_1,("BBB-Semaphore: producer free..."));
- * #endif
- * }
- * //! Zero the buffer count
- * //threaded_pattern_bufcount = 0;
- *******************************************************************/
   //! Indicate the the parser is no longer blocked on this pattern block
   p_pattern->setParserBlocked(false);
 
@@ -3406,38 +3324,36 @@ void stilgmr_done_pattern_block() {
 // function to manage end of STIL parsing for threaded STIL processing
 void stilgmr_done_parsing() {
 
-//#ifdef __xxx__
-#ifdef __xlC__
   //! if we opened this stil object as threaded (non-zero buffer size)
   if (p_stil->getPatternBufferSize() > 0) {
-
-    //! Enable consumer semaphore
     MSG(SEV_I,("End of STIL File."));
-    MSG(SEV_1,("CCC-Semaphore: enabling consumer..."));
-    semop(semaphoreId,&unlockConsumer,1);
-
-    MSG(SEV_1,("Exiting parser thread."));
-    //! Exit this thread
-    pthread_exit(0);
   }
-#else
-  //! if we opened this stil object as threaded (non-zero buffer size)
-  if (p_stil->getPatternBufferSize() > 0) {
-
-    //! Enable consumer semaphore
-    MSG(SEV_I,("End of STIL File."));
-    MSG(SEV_1,("CCC-Semaphore: enabling consumer..."));
-    sem_post(&stil_consumer_semaphore);
-
-    MSG(SEV_1,("Exiting parser thread."));
-    //! Exit this thread
-    pthread_exit(0);
-  }
-#endif
 
 }
 
+// Prepare for parsing a new file. If an error ended the previous one, parts of
+// it may be left over.
 void stilgmr_set_stil(STIL * p_stilobj, const string fn) {
+
+  // free any unfinished loops. The first block on the stack is the one that
+  // contains the outermost loop, so it is not a loop itself.
+  delete p_loop;
+  p_loop = NULL;
+  while (loops.size() > 1) {
+    delete loops.back();
+    loops.pop_back();
+  }
+  loops.clear();
+
+  // reset everything that the grammar does not reset at the start of a block
+  threaded_pattern_bufcount = 0;
+  p_patternblock            = NULL;
+  p_pattern                 = NULL;
+  curr_label                = "";
+  curr_timeunit             = "";
+  curr_resource_tag         = "";
+  parsing_vectoritems       = false;
+  id_cnt                    = 0;
 
   // set the stil object to be used for storing all parsed information
   p_stil = p_stilobj;

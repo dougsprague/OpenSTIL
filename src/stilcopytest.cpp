@@ -18,7 +18,7 @@
 
 #include <list>
 
-int main(int argc, char *argv[]) {
+static void run(LONG argc, char *argv[]) {
 
   TRACEID("main",SEV_2);
 
@@ -59,6 +59,8 @@ int main(int argc, char *argv[]) {
   delete p_in;
   out.close();
 
-  return COM_RC;
+} // end run
 
+int main(int argc, char *argv[]) {
+  return com_run_program(run,argc,argv);
 } // end main

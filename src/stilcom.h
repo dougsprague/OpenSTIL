@@ -18,6 +18,7 @@
 #include <stdlib.h>
 #include <iostream>
 #include <fstream>
+#include <stdexcept>
 #include <netinet/in.h>  // network byte order & host byte order routines
 
 
@@ -75,8 +76,24 @@ typedef LONG_LONG                TIME_T;
 /* the types of messages                                                     */
 enum   MSG_LEV_ {SEV_T,SEV_S,SEV_E,SEV_W,SEV_I,NOID,FLUSH,STATS,SEV_1,SEV_2,SEV_3,SEV_4,SEV_5};
 
+/*=== Errors ================================================================*/
+
+// Thrown by MSG for a terminal error (SEV_T, or lower if set by com_abortrc).
+// The message has already been printed. what() returns its text.
+class STILError : public std::runtime_error {
+  public:
+    STILError(const std::string & text, LONG code) :
+      std::runtime_error(text), m_code(code) {}
+
+    // - Get the return code: 16 for SEV_T, 12 for SEV_S, 8 for SEV_E, 4 for SEV_W
+    LONG getCode() const { return m_code; }
+
+  private:
+    LONG m_code;
+};
+
 /*=== Global Variables=======================================================*/
-extern LONG      COM_RC;
+extern LONG      COM_RC;      // Return code of the worst message so far
 extern LONG      COM_SRC;
 extern LONG      COM_ABORT_RC;
 extern LONG      COM_DBGLEV;
@@ -101,5 +118,9 @@ LONG    com_abortrc(STRING);
 LONG    com_debuglevel(STRING);
 void    com_msg(MSG_LEV_, const char*, LONG *, const char*);
 const char*  com_msgstr(const char*,...);
+
+// Run a program's main function, handle any errors it throws, and return the
+// exit code for the program: 0, or the return code of the worst error reported
+int     com_run_program(void (*program)(LONG, char **), int argc, char *argv[]);
 
 #endif /* COM_H */

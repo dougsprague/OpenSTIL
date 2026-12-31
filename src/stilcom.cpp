@@ -179,16 +179,11 @@ void   com_msg(MSG_LEV_       msg_lev,
      //! Maximize the global SRC with the RC which corresponds to the message level.
      *p_SRC = MAX(*p_SRC,16);
 
-     cout << "   ****************************************************************\n";
-     cout << "   *** The current MSG is too large for the message buffer.     ***\n";
-     cout << "   *** A Segmentation fault is about to occur.                  ***\n";
-     cout << "   *** Please notify developers about this problem.             ***\n";
-     cout << "   *** Abort Level obtained -- Execution Terminated             ***\n";
-     cout << "   ****************************************************************\n";
-     cout << flush;            // Flush all terminal messages
+     cout << "   *** The message above was too long and has been cut off.     ***\n";
 
-     // Exit the routine
-     exit(COM_RC);
+     // This is always a terminal error
+     buf_overflow = false;
+     throw STILError(msgtext,16);
   }
 
   //! If the messages is "STATS" then echo it to the stats stream
@@ -234,9 +229,9 @@ void   com_msg(MSG_LEV_       msg_lev,
 
      } /* endif */
 
-     //! Test the global RC against the abort RC and terminate accordingly
-     if (COM_RC >= COM_ABORT_RC) {
-        cout << "   *** Abort Level obtained -- Execution Terminated ***\n";
+     //! Test this message's RC against the abort RC and give up accordingly.
+     //! Not the global RC: the caller may have handled an earlier error.
+     if ( (rc_codes[msg_lev] >= COM_ABORT_RC) || disk_full_reported ) {
         cout << flush;            // Flush all terminal messages
         //! Check to see if fail bit set. If "yes", then disk space is
         //!  probably used up, write to stderr so user sees something since
@@ -247,7 +242,7 @@ void   com_msg(MSG_LEV_       msg_lev,
 
         } /* endif */
 
-        exit(COM_RC);
+        throw STILError(msgtext, disk_full_reported ? COM_RC : rc_codes[msg_lev]);
      }
 
      //! Flush the buffer after the message if globally desired
@@ -380,5 +375,39 @@ msglen = strlen(COM_MSGBUF);
   return COM_MSGBUF;
 }
 
+//--------------------------------------------------------------------------
+//!
+//!\brief   Run a program's main function and handle any errors it throws
+//!
+//!\param   program  The function to run
+//!\param   argc     Number of arguments for it
+//!\param   argv     Arguments for it
+//!
+//!\return  (int) Exit code for the program: 0, or the return code of the worst
+//!               error reported. Warnings do not count.
+//!
+//--------------------------------------------------------------------------
+int com_run_program(void (*program)(LONG, char **), int argc, char *argv[]) {
 
+  try {
+    program(argc,argv);
+  }
+  catch (const STILError & error) {
+    // The message has already been printed
+    cout << "   *** Abort Level obtained -- Execution Terminated ***\n";
+    COM_RC = MAX(COM_RC,error.getCode());
+  }
+  catch (const std::exception & error) {
+    cout << "T- Unexpected error: " << error.what() << "\n";
+    COM_RC = 16;
+  }
 
+  cout << flush;
+  if (cout.fail() && COM_RC < 16) {
+    std::cerr << "Unable to write all of the output. The disk may be full." << endl;
+    COM_RC = 16;
+  }
+
+  return (COM_RC >= 8) ? COM_RC : 0;
+
+} // com_run_program

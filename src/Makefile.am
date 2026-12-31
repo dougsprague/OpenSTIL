@@ -135,6 +135,7 @@ SRCS=\
 	stilmacrodefs.cpp	\
 	stilnamelist.cpp \
 	stilnumber.cpp \
+	stilparserthread.cpp \
 	stilpatlist.cpp \
 	stilpatternblock.cpp \
 	stilpatternburstblock.cpp	\

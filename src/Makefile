@@ -137,6 +137,7 @@ OBJS=\
 	$(OBJ)/stilmacrodefs.o	\
 	$(OBJ)/stilnamelist.o \
 	$(OBJ)/stilnumber.o \
+	$(OBJ)/stilparserthread.o \
 	$(OBJ)/stilpatlist.o \
 	$(OBJ)/stilpatternblock.o \
 	$(OBJ)/stilpatternburstblock.o	\
@@ -236,11 +237,16 @@ $(BIN)/stil2wave: \
 	$(CXX) $(LDFLAGS) $(OBJ)/stil2wave.o $(OBJ)/stil2wavepatterneval.o -L$(LIB) -lstil -o $(BIN)/stil2wave
 
 
-# Test program, only built by "make test"
+# Test programs, only built by "make test"
 $(BIN)/stilcopytest: \
 	  $(OBJ)/stilcopytest.o \
 	  $(LIB)/libstil.$(LIBEXT)
 	$(CXX) $(LDFLAGS) $(OBJ)/stilcopytest.o -L$(LIB) -lstil -o $(BIN)/stilcopytest
+
+$(BIN)/stilerrortest: \
+	  $(OBJ)/stilerrortest.o \
+	  $(LIB)/libstil.$(LIBEXT)
+	$(CXX) $(LDFLAGS) $(OBJ)/stilerrortest.o -L$(LIB) -lstil -o $(BIN)/stilerrortest
 
 include stil.deps
 
@@ -276,7 +282,7 @@ clean:
 	rm -f *.o libstil.$(LIBEXT) stileval stilbench stil2wave stilverify
 
 # Run all tests
-test: all $(BIN)/stilcopytest
+test: all $(BIN)/stilcopytest $(BIN)/stilerrortest
 	./stiltest.sh
 	../devel-tools/featuretest.sh
 	../devel-tools/pathtest.sh

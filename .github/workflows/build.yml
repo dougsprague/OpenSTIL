@@ -24,6 +24,9 @@ jobs:
           - name: Memory checks
             # Fails on invalid memory use, memory leaks or undefined behavior
             cxx: g++ -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer
+          - name: Thread checks
+            # Fails if the parser thread and the rest of the program can conflict
+            cxx: g++ -fsanitize=thread
     steps:
       - uses: actions/checkout@v6
 
