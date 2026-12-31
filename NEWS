@@ -10,6 +10,11 @@
   * Input files with two-character names are no longer taken for compressed files
   * Programs can be run from a directory that is not writable
   * Several memory errors fixed
+  * All known memory leaks fixed. Files with many loops leaked the most.
+  * Calling a procedure or macro that is not defined gives an error message
+    instead of crashing
+  * STIL objects with a Spec block can be copied, and loops are written correctly
+  * "make test" runs all tests, including new ones for loops, scan and bad input
   * The regression test runs from any directory
 
 For earlier changes, see ChangeLog.

@@ -22,11 +22,8 @@ jobs:
           - name: Normal build
             cxx: g++
           - name: Memory checks
-            # Stops with an error on invalid memory use or undefined behavior
+            # Fails on invalid memory use, memory leaks or undefined behavior
             cxx: g++ -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer
-    env:
-      ASAN_OPTIONS: detect_leaks=0      # there are known leaks, not fixed yet
-
     steps:
       - uses: actions/checkout@v6
 
@@ -38,13 +35,5 @@ jobs:
       - name: Build
         run: make -C src -j4 CXX="${{ matrix.cxx }}"
 
-      - name: Sample programs
-        run: make -C src test
-
-      - name: Regression test
-        run: |
-          export STILROOT=$PWD LD_LIBRARY_PATH=$PWD/lib PATH=$PWD/bin:$PWD/devel-tools:$PATH
-          regtrun.sh 1 || { cat testcases/test1/diffs; exit 1; }
-
-      - name: Path tests
-        run: devel-tools/pathtest.sh
+      - name: Test
+        run: make -C src test CXX="${{ matrix.cxx }}"

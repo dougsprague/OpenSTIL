@@ -1,0 +1,43 @@
+// A procedure called from inside a loop
+STIL 1.0;
+
+Signals { CLK In; SEN In; AIN In; SCI In { ScanIn 4; } SCO Out { ScanOut 4; } BOUT Out; }
+
+ScanStructures {
+  ScanChain "c1" { ScanLength 4; ScanIn SCI; ScanOut SCO; ScanMasterClock CLK; }
+}
+
+Timing tim {
+  WaveformTable wft {
+    Period '100ns';
+    Waveforms {
+      CLK  { 0   { '0ns' D; } P { '0ns' D; '40ns' U; '60ns' D; } }
+      SEN  { 01  { '0ns' D/U; } }
+      AIN  { 01  { '0ns' D/U; } }
+      SCI  { 01  { '0ns' D/U; } }
+      SCO  { LHX { '0ns' Z; '30ns' L/H/X; } }
+      BOUT { LHX { '0ns' Z; '30ns' L/H/X; } }
+    }
+  }
+}
+
+Procedures {
+  "load" {
+    W wft;
+    C { SEN=1; AIN=0; BOUT=X; }
+    Shift { V { CLK=P; SCI=#; SCO=#; } }
+  }
+}
+
+PatternBurst "b1" { PatList { "p1"; } }
+PatternExec { Timing tim; PatternBurst "b1"; }
+
+Pattern "p1" {
+  W wft;
+  V { CLK=0; SEN=0; AIN=1; SCI=0; SCO=X; BOUT=X; }
+  Loop 2 {
+    Call "load" { SCI=0101; SCO=LHLH; }
+  }
+  V { CLK=P; SEN=0; AIN=0; SCI=0; SCO=X; BOUT=H; }
+  Stop;
+}

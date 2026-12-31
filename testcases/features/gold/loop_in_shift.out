@@ -1,0 +1,55 @@
+ vec {
+ CLK->D@0ns,
+ SEN->D@0ns,
+ AIN->U@0ns,
+ SCI->D@0ns,
+ SCO->Z@0ns,X@30ns,
+ BOUT->Z@0ns,X@30ns,
+ } // end vec
+ proc {
+  shift {
+    vec {
+    CLK->D@0ns,U@40ns,D@60ns,
+    SCI->D@0ns,
+    SCO->Z@0ns,L@30ns,
+    } // end vec
+    loop {
+      vec {
+      CLK->D@0ns,
+      } // end vec
+    } // loop end
+    vec {
+    CLK->D@0ns,U@40ns,D@60ns,
+    SCI->U@0ns,
+    SCO->Z@0ns,H@30ns,
+    } // end vec
+    loop {
+      vec {
+      CLK->D@0ns,
+      } // end vec
+    } // loop end
+  } // shift end
+  loop {
+    vec {
+    CLK->D@0ns,U@40ns,D@60ns,
+    } // end vec
+  } // loop end
+ } // proc end
+ proc_return_condition {
+  vec {
+  CLK->D@0ns,
+  SEN->D@0ns,
+  AIN->U@0ns,
+  SCI->D@0ns,
+  SCO->Z@0ns,X@30ns,
+  BOUT->Z@0ns,X@30ns,
+  } // end vec
+ } // proc_return_condition end
+ vec {
+ CLK->D@0ns,U@40ns,D@60ns,
+ SEN->D@0ns,
+ AIN->D@0ns,
+ SCI->D@0ns,
+ SCO->Z@0ns,X@30ns,
+ BOUT->Z@0ns,H@30ns,
+ } // end vec

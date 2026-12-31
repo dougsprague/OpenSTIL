@@ -1,0 +1,33 @@
+// Calls a procedure that is not defined
+STIL 1.0;
+
+Signals { CLK In; SEN In; AIN In; SCI In { ScanIn 4; } SCO Out { ScanOut 4; } BOUT Out; }
+
+ScanStructures {
+  ScanChain "c1" { ScanLength 4; ScanIn SCI; ScanOut SCO; ScanMasterClock CLK; }
+}
+
+Timing tim {
+  WaveformTable wft {
+    Period '100ns';
+    Waveforms {
+      CLK  { 0   { '0ns' D; } P { '0ns' D; '40ns' U; '60ns' D; } }
+      SEN  { 01  { '0ns' D/U; } }
+      AIN  { 01  { '0ns' D/U; } }
+      SCI  { 01  { '0ns' D/U; } }
+      SCO  { LHX { '0ns' Z; '30ns' L/H/X; } }
+      BOUT { LHX { '0ns' Z; '30ns' L/H/X; } }
+    }
+  }
+}
+
+PatternBurst "b1" { PatList { "p1"; } }
+PatternExec { Timing tim; PatternBurst "b1"; }
+
+Pattern "p1" {
+  W wft;
+  V { CLK=0; SEN=0; AIN=1; SCI=0; SCO=X; BOUT=X; }
+  Call "missing" { SCI=0101; }
+  V { CLK=P; SEN=0; AIN=0; SCI=0; SCO=X; BOUT=H; }
+  Stop;
+}

@@ -236,6 +236,12 @@ $(BIN)/stil2wave: \
 	$(CXX) $(LDFLAGS) $(OBJ)/stil2wave.o $(OBJ)/stil2wavepatterneval.o -L$(LIB) -lstil -o $(BIN)/stil2wave
 
 
+# Test program, only built by "make test"
+$(BIN)/stilcopytest: \
+	  $(OBJ)/stilcopytest.o \
+	  $(LIB)/libstil.$(LIBEXT)
+	$(CXX) $(LDFLAGS) $(OBJ)/stilcopytest.o -L$(LIB) -lstil -o $(BIN)/stilcopytest
+
 include stil.deps
 
 stil.deps:
@@ -269,6 +275,12 @@ clean:
 	# Files from before seperate lib/bin/obj dirs:
 	rm -f *.o libstil.$(LIBEXT) stileval stilbench stil2wave stilverify
 
-test:
+# Run all tests
+test: all $(BIN)/stilcopytest
 	./stiltest.sh
+	../devel-tools/featuretest.sh
+	../devel-tools/pathtest.sh
+	export STILROOT=$(abspath ..) LD_LIBRARY_PATH=$(abspath ../lib) \
+	  PATH="$(abspath ../bin):$(abspath ../devel-tools):$$PATH"; \
+	  regtrun.sh 1 || { cat ../testcases/test1/diffs; exit 1; }
 
